@@ -143,8 +143,8 @@ def test_voice_speed_scales_the_whole_timeline() -> None:
     p = make_script_project()
     p = ops.apply(p, ops.RemoveSegment(segment_id=drop_outro_segments(p)[0]))
     normal, fast = plan_short(p, inputs()), plan_short(p, inputs(), speed=1.25)
-    assert cue(fast, "price").start_s == pytest.approx(
-        cue(normal, "price").start_s / 1.25, abs=0.01
-    )
+    # the sticker leads its word by a fixed 0.1 s that speed does not scale
+    word_normal = cue(normal, "price").start_s + 0.1
+    assert cue(fast, "price").start_s + 0.1 == pytest.approx(word_normal / 1.25, abs=0.01)
     assert fast.payoff_at_s is not None and normal.payoff_at_s is not None
     assert fast.payoff_at_s < normal.payoff_at_s
