@@ -113,6 +113,8 @@ class Project(BaseModel):
     assets: list[Asset] = Field(default_factory=list)
     transcripts: list[Transcript] = Field(default_factory=list)
     story: list[StorySegment] = Field(default_factory=list)
+    voice_speed: float = Field(default=1.1, ge=0.9, le=1.4)
+    captions: bool = True
     history: list[OpRecord] = Field(default_factory=list)
     redo: list[OpRecord] = Field(default_factory=list)
 

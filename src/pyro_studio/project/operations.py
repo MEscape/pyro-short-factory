@@ -37,11 +37,20 @@ class ReorderSegment(_Op):
     new_index: int = Field(ge=0)
 
 
-Operation = Annotated[SetStory | RemoveSegment | ReorderSegment, Field(discriminator="type")]
+class SetSettings(_Op):
+    """Build settings that change how the Short is made; reversible like a story edit."""
+
+    type: Literal["set_settings"] = "set_settings"
+    voice_speed: float = Field(ge=0.9, le=1.4)
+    captions: bool
+
+
+AnyOp = SetStory | RemoveSegment | ReorderSegment | SetSettings
+Operation = Annotated[AnyOp, Field(discriminator="type")]
 _adapter: TypeAdapter[Operation] = TypeAdapter(Operation)
 
 
-def parse_operation(data: dict[str, object]) -> SetStory | RemoveSegment | ReorderSegment:
+def parse_operation(data: dict[str, object]) -> AnyOp:
     return _adapter.validate_python(data)
 
 
@@ -95,41 +104,40 @@ def _result_story(
     return _renumber(current)
 
 
-def apply(
-    project: Project,
-    op: SetStory | RemoveSegment | ReorderSegment,
-    *,
-    actor: str = "user",
-    reason: str = "",
-) -> Project:
+def _step(project: Project, op: AnyOp) -> Project:
+    """The state after `op`, validated; history is handled by the callers."""
+    if isinstance(op, SetSettings):
+        return project.model_copy(update={"voice_speed": op.voice_speed, "captions": op.captions})
     story = _result_story(project, op)
     validate_speech_rule(project, story)
-    inverse = SetStory(segments=tuple(_ordered(project)))
+    return project.model_copy(update={"story": list(story)})
+
+
+def _inverse(project: Project, op: AnyOp) -> AnyOp:
+    if isinstance(op, SetSettings):
+        return SetSettings(voice_speed=project.voice_speed, captions=project.captions)
+    return SetStory(segments=tuple(_ordered(project)))
+
+
+def apply(project: Project, op: AnyOp, *, actor: str = "user", reason: str = "") -> Project:
+    after = _step(project, op)
     record = OpRecord(
         op_id=new_id("op"),
         op=op.model_dump(mode="json"),
-        inverse=inverse.model_dump(mode="json"),
+        inverse=_inverse(project, op).model_dump(mode="json"),
         actor=actor,
         reason=reason,
     )
-    return project.model_copy(
-        update={"story": list(story), "history": [*project.history, record], "redo": []}
-    )
+    return after.model_copy(update={"history": [*project.history, record], "redo": []})
 
 
 def undo(project: Project) -> Project:
     if not project.history:
         raise OperationError("nothing to undo")
     record = project.history[-1]
-    inverse = parse_operation(record.inverse)
-    story = _result_story(project, inverse)
-    validate_speech_rule(project, story)
-    return project.model_copy(
-        update={
-            "story": list(story),
-            "history": project.history[:-1],
-            "redo": [*project.redo, record],
-        }
+    after = _step(project, parse_operation(record.inverse))
+    return after.model_copy(
+        update={"history": project.history[:-1], "redo": [*project.redo, record]}
     )
 
 
@@ -137,12 +145,7 @@ def redo(project: Project) -> Project:
     if not project.redo:
         raise OperationError("nothing to redo")
     record = project.redo[-1]
-    story = _result_story(project, parse_operation(record.op))
-    validate_speech_rule(project, story)
-    return project.model_copy(
-        update={
-            "story": list(story),
-            "history": [*project.history, record],
-            "redo": project.redo[:-1],
-        }
+    after = _step(project, parse_operation(record.op))
+    return after.model_copy(
+        update={"history": [*project.history, record], "redo": project.redo[:-1]}
     )

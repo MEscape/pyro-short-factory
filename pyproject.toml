@@ -52,6 +52,7 @@ ignore = ["S603", "S607"]
 "src/pyro_studio/ai/*.py" = ["E501"]  # SQL strings and one-line payload dicts
 "src/pyro_studio/cli.py" = ["T20", "E501"]
 "src/pyro_studio/creative/review.py" = ["E501"]  # the prompt is prose
+"src/pyro_studio/creative/chat_edit.py" = ["E501"]  # the prompt is prose
 
 [tool.mypy]
 strict = true

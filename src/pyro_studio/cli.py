@@ -14,6 +14,7 @@ from pyro_studio.ai.registry import RegistryError, load_registry
 from pyro_studio.ai.router import BudgetExceededError, Router
 from pyro_studio.assets.fetch import FetchError, fetch_footage, fetch_image, openly_licensed
 from pyro_studio.creative.build import BuildError, build_short
+from pyro_studio.creative.chat_edit import apply_proposal, propose
 from pyro_studio.creative.pipeline import make_short
 from pyro_studio.creative.plan import ScenePlan
 from pyro_studio.creative.review import review_plan
@@ -88,7 +89,7 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--payoff", help="asset id of the footage shown at the end")
     build.add_argument("--payoff-start", type=float, default=17.2)
     build.add_argument("--payoff-seconds", type=float, default=8.6)
-    build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
+    build.add_argument("--voice-speed", type=float, default=None, help="1.1 tightens slow delivery")
     build.add_argument("--no-captions", action="store_true", help="hide the spoken-word captions")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
     make = sub.add_parser("make", help="raw recording to finished Short in one go")
@@ -97,9 +98,16 @@ def _parser() -> argparse.ArgumentParser:
     make.add_argument("--payoff-url", help="third-party clip shown at the end, credited")
     make.add_argument("--payoff-start", type=float, default=17.2)
     make.add_argument("--payoff-seconds", type=float, default=8.6)
-    make.add_argument("--voice-speed", type=float, default=1.1)
+    make.add_argument(
+        "--voice-speed", type=float, default=None, help="default: the project's setting"
+    )
     make.add_argument("--no-captions", action="store_true")
     make.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
+    chat = sub.add_parser("chat", help="change the edit with a plain-language request")
+    chat.add_argument("request")
+    chat.add_argument(
+        "--dry-run", action="store_true", help="show the proposal without applying it"
+    )
     review = sub.add_parser("review", help="independent model review of a built Short's plan")
     review.add_argument("built", type=Path, help="the video written by build-short")
     sub.add_parser("ai-usage", help="what the models cost so far in this project")
@@ -123,7 +131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 payoff_seconds=args.payoff_seconds,
                 voice_speed=args.voice_speed,
                 quality=args.quality,
-                captions=not args.no_captions,
+                captions=False if args.no_captions else None,
             )
             for finding in result.report.findings:
                 print(f"[{finding.severity}] {finding.code}: {finding.message}")
@@ -191,7 +199,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 payoff_seconds=args.payoff_seconds,
                 quality=args.quality,
                 voice_speed=args.voice_speed,
-                captions=not args.no_captions,
+                captions=False if args.no_captions else None,
             )
             project = result.project
             for cue in result.plan.scene.cues:
@@ -199,6 +207,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             for finding in result.report.findings:
                 print(f"[{finding.severity}] {finding.code}: {finding.message}")
             print(f"{result.video} ({'QC ok' if result.report.ok else 'QC FAILED'})")
+        elif args.cmd == "chat":
+            router = Router(
+                load_registry(), Ledger(args.project / "ai_ledger.db"), project=project.id
+            )
+            proposal = propose(router, project, args.request)
+            print(proposal.explanation)
+            if not proposal.actions:
+                print("(no changes)")
+            elif args.dry_run:
+                for action in proposal.actions:
+                    print(f"would: {action.model_dump_json()}")
+                print("(dry run: nothing applied)")
+            else:
+                project, applied = apply_proposal(project, proposal)
+                for line in applied:
+                    print(f"done: {line}")
+                print("undo with: undo (one step per action)")
         elif args.cmd == "review":
             saved = json.loads(args.built.with_suffix(".plan.json").read_text(encoding="utf-8"))
             router = Router(
@@ -226,7 +251,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 text = " ".join(transcript_words[w] for w in seg.word_ids)
                 start, end = seg.source_range.start_us / 1e6, seg.source_range.end_us / 1e6
                 print(f"{seg.order:2d} {seg.id} [{start:6.2f}-{end:6.2f}] {text}")
-        if args.cmd not in {"show", "review", "ai-usage"}:
+        if args.cmd not in {"show", "review", "ai-usage"} and not (
+            args.cmd == "chat" and args.dry_run
+        ):
             store.save(project)
         return 0
     except (

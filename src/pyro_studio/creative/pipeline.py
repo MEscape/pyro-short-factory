@@ -75,13 +75,14 @@ def make_short(
     payoff_url: str | None = None,
     payoff_start_s: float = 17.2,
     payoff_seconds: float = 8.6,
-    voice_speed: float = 1.1,
+    voice_speed: float | None = None,
     quality: str = "looks",
-    captions: bool = True,
+    captions: bool | None = None,
     log: Log = print,
 ) -> BuildResult:
     store = ProjectStore(project_dir)
     project = store.load() if store.file.exists() else store.create(raw_video.stem)
+    # explicit arguments win; otherwise the project remembers earlier edits (chat, studio)
     if not project.sources:
         log("source: hashing and probing the recording")
         project.sources.append(make_source("src_main", raw_video, _duration_us(raw_video)))
@@ -129,6 +130,8 @@ def make_short(
             project.assets.append(known)
         payoff_asset = known.id
     store.save(project)
+    voice_speed = project.voice_speed if voice_speed is None else voice_speed
+    captions = project.captions if captions is None else captions
 
     log(f"build: {len(cut_list(project))} cuts, voice x{voice_speed}, quality {quality}")
     result = build_short(

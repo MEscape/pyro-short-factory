@@ -60,10 +60,12 @@ def build_short(
     payoff_start_s: float = 17.2,
     payoff_seconds: float = 8.6,
     quality: str = "looks",
-    voice_speed: float = 1.0,
-    captions: bool = True,
+    voice_speed: float | None = None,
+    captions: bool | None = None,
 ) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
+    voice_speed = project.voice_speed if voice_speed is None else voice_speed
+    captions = project.captions if captions is None else captions
     if not project.story:
         raise BuildError("the project has no story yet: run transcribe and plan first")
     for seg_id in drop_outro_segments(project):  # logged and reversible like any edit

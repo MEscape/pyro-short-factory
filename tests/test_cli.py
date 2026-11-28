@@ -51,3 +51,9 @@ def test_item_pairs_are_parsed_and_malformed_ones_rejected() -> None:
     for bad in ("nope", "=ast_1", "name="):
         with pytest.raises(BuildError):
             _parse_items([bad])
+
+
+def test_chat_and_review_commands_parse() -> None:
+    parser = _parser()
+    assert parser.parse_args(["--project", "p", "chat", "mach es schneller", "--dry-run"]).dry_run
+    assert parser.parse_args(["--project", "p", "make", "r.mp4", "o.mp4"]).voice_speed is None
