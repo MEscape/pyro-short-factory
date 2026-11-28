@@ -1,0 +1,92 @@
+"""Cut list and FFmpeg render of the story: the voice track and an optional 9:16 picture."""
+
+import subprocess
+from pathlib import Path
+
+from pyro_studio.project.models import Project
+
+FADE_S = 0.012  # short fades at every join avoid clicks
+
+
+class RenderError(RuntimeError):
+    pass
+
+
+def cut_list(project: Project, *, pad_us: int = 60_000) -> list[tuple[str, int, int]]:
+    """Ordered (source_id, start_us, end_us) ranges: padded, clamped, touching ranges merged."""
+    durations = {s.id: s.duration_us for s in project.sources}
+    ranges: list[tuple[str, int, int]] = []
+    for seg in sorted(project.story, key=lambda s: s.order):
+        start = max(0, seg.source_range.start_us - pad_us)
+        end = min(durations[seg.source_id], seg.source_range.end_us + pad_us)
+        if (
+            ranges
+            and ranges[-1][0] == seg.source_id
+            and start <= ranges[-1][2]
+            and start >= ranges[-1][1]
+        ):
+            ranges[-1] = (seg.source_id, ranges[-1][1], max(end, ranges[-1][2]))
+        else:
+            ranges.append((seg.source_id, start, end))
+    return ranges
+
+
+def render_cut(
+    project: Project, out: Path, *, vertical: bool = False, pad_us: int = 60_000
+) -> Path:
+    ranges = cut_list(project, pad_us=pad_us)
+    if not ranges:
+        raise RenderError("story is empty")
+    if len({r[0] for r in ranges}) != 1:
+        raise RenderError("one source per render is supported for now")
+    source = next(s for s in project.sources if s.id == ranges[0][0])
+    parts, labels = [], []
+    for i, (_, start, end) in enumerate(ranges):
+        a, b = start / 1e6, end / 1e6
+        fade_out = max(0.0, (b - a) - FADE_S)
+        parts.append(f"[0:v]trim=start={a:.6f}:end={b:.6f},setpts=PTS-STARTPTS[v{i}]")
+        parts.append(
+            f"[0:a]atrim=start={a:.6f}:end={b:.6f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:d={FADE_S},afade=t=out:st={fade_out:.6f}:d={FADE_S}[a{i}]"
+        )
+        labels.append(f"[v{i}][a{i}]")
+    tail = ",crop=ih*9/16:ih,scale=1080:1920,setsar=1" if vertical else ""
+    parts.append(f"{''.join(labels)}concat=n={len(ranges)}:v=1:a=1[vc][ac]")
+    parts.append(f"[vc]null{tail}[vout]" if tail else "[vc]null[vout]")
+    parts.append("[ac]loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        source.path,
+        "-filter_complex",
+        ";".join(parts),
+        "-map",
+        "[vout]",
+        "-map",
+        "[aout]",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-ar",
+        "48000",
+        "-movflags",
+        "+faststart",
+        str(out),
+    ]
+    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise RenderError(done.stderr.strip()[-600:])
+    return out

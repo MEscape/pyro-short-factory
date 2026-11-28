@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyro-studio"
+version = "0.1.0"
+description = "Local-first AI production studio for explanatory fireworks Shorts."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.9,<3",
+    # Uses the OS certificate store; needed behind TLS-inspecting proxies (this machine).
+    "truststore>=0.10",
+    # Downloads third-party footage from a URL (used as a Python module; the .exe launcher is
+    # blocked by Windows application control on this machine).
+    "yt-dlp>=2026.11.23",
+]
+
+[project.scripts]
+pyro-studio = "pyro_studio.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "mypy>=1.13", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyro_studio"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "DTZ", "SIM", "TID", "PTH", "RET", "S", "BLE", "RUF"]
+# ffmpeg and ffprobe are fixed commands run without a shell
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]
+"src/pyro_studio/cli.py" = ["T20"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+python_version = "3.13"
+
+[[tool.mypy.overrides]]
+module = ["yt_dlp", "yt_dlp.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
