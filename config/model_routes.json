@@ -8,8 +8,8 @@
     "story_plan":          {"candidates": ["anthropic/claude-sonnet-5.5", "google/gemini-3.1-pro-preview"], "needs": ["json"],         "max_output_tokens": 2500, "temperature": 0.3},
     "creative_direction":  {"candidates": ["anthropic/claude-sonnet-5.5", "anthropic/claude-opus-5.5"],   "needs": ["json"],           "max_output_tokens": 3000, "temperature": 0.5},
     "asset_check":         {"candidates": ["google/gemini-2.5-flash-lite", "anthropic/claude-haiku-5.5"], "needs": ["vision", "json"], "max_output_tokens": 500, "temperature": 0.0},
-    "frame_review":        {"candidates": ["google/gemini-3.1-pro-preview", "anthropic/claude-sonnet-5.5"], "needs": ["vision", "json"], "max_output_tokens": 2500, "temperature": 0.2},
-    "director_plan":       {"candidates": ["anthropic/claude-sonnet-5.5", "google/gemini-3.1-pro-preview"], "needs": ["vision", "json"], "max_output_tokens": 6000, "temperature": 0.5},
+    "frame_review":        {"candidates": ["google/gemini-3.1-pro-preview", "anthropic/claude-sonnet-5.5"], "needs": ["vision", "json"], "max_output_tokens": 7000, "temperature": 0.2},
+    "director_plan":       {"candidates": ["anthropic/claude-sonnet-5.5", "google/gemini-3.1-pro-preview"], "needs": ["vision", "json"], "max_output_tokens": 14000, "temperature": 0.5},
     "creative_review":     {"candidates": ["google/gemini-3.1-pro-preview", "deepseek/deepseek-v4-pro"],  "needs": ["json"],           "max_output_tokens": 2000, "temperature": 0.2}
   }
 }

@@ -64,7 +64,7 @@ Rules:
 - Targets the review will check: at least 4 different transition kinds, at least 25 % of the time real footage (stock_video, product_video), the speaker at most 35 %, never two headlines at the same position in a shot, no more than 3 graphics per shot, a price tag only together with the product it belongs to.
 - Camera: {sorted(CAMERA_ZOOM)}; transition into a shot: cut (most), {", ".join(TRANSITIONS)}; give a transition only where it feels motivated (a change of subject, a hit).
 - music_mood: one of sleepless, atmospheric, driving, hype, chill, epic.
-Answer with JSON only: {{"concept": str, "music_mood": str, "avoid": [str], "shots": [{{"first": word index, "last": word index, "visual": {{"kind": ..., "label": str, "query": str}}, "camera": str, "transition": str, "graphics": [{{"skin": str, "text": str, "value": number|null, "price": str, "position": str, "target": str, "angle": number, "at": seconds after shot start, "dur": seconds}}], "intent": str, "reason": str}}]}}"""
+Be compact: "reason" and "intent" at most 10 words each, no empty graphic fields, omit fields that keep their default. Answer with JSON only: {{"concept": str, "music_mood": str, "avoid": [str], "shots": [{{"first": word index, "last": word index, "visual": {{"kind": ..., "label": str, "query": str}}, "camera": str, "transition": str, "graphics": [{{"skin": str, "text": str, "value": number|null, "price": str, "position": str, "target": str, "angle": number, "at": seconds after shot start, "dur": seconds}}], "intent": str, "reason": str}}]}}"""
 
 
 class _Visual(BaseModel):

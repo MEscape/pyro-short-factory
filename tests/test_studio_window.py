@@ -12,6 +12,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import QApplication
 
+from pyro_studio.director.plan import DirectorPlan, Shot, Visual
+from pyro_studio.project import operations as ops
+from pyro_studio.project import plan_ops
 from pyro_studio.project.store import ProjectStore
 from pyro_studio.studio.model import StudioModel
 from pyro_studio.studio.window import StudioWindow
@@ -75,6 +78,12 @@ def test_it_lists_projects_and_shows_story_graphics_and_tabs(window: StudioWindo
         "Chat",
         "Quality",
         "Agents",
+        "Timeline",
+        "Graphics browser",
+        "Assets",
+        "Audio",
+        "Captions",
+        "Export",
     ]
     assert window.windowTitle().endswith("demo")
 
@@ -204,3 +213,41 @@ def test_selection_role_carries_the_segment_id(window: StudioWindow) -> None:
     open_demo(window)
     ids = [window.story.item(i).data(Qt.ItemDataRole.UserRole) for i in range(3)]
     assert ids == [r.id for r in window.model.story_rows()]
+
+
+def _plan() -> "DirectorPlan":
+    return DirectorPlan(
+        duration_s=6.0,
+        shots=[Shot(id=f"s{i}", start_s=i * 2.0, end_s=(i + 1) * 2.0, visual=Visual(kind="speaker")) for i in range(3)],
+    )
+
+
+def test_scene_editor_timeline_captions_and_versions_work_through_operations(window: StudioWindow) -> None:
+    open_demo(window)
+    assert window.scenes.table.rowCount() == 0 and not window.editor.has_plan()
+    window.model._commit(ops.apply(window.model._current(), plan_ops.SetPlan(plan=_plan()), actor="system"))
+    window.refresh()
+    assert window.scenes.table.rowCount() == 3
+    window.timeline.selected.emit("s1")
+    assert window.scenes.selected() == "s1"
+    window.scenes.kind.setCurrentText("stock_video")
+    window.scenes.query.setText("fireworks")
+    window.scenes.assign()
+    assert window.scenes.table.item(1, 3).text() == "stock_video" and window.scenes.table.item(1, 8).text() == "yes"
+    window.scenes.transition.setCurrentText("whip")
+    window.scenes.set_transition()
+    assert window.scenes.table.item(1, 5).text() == "whip"
+    window.scenes.add_graphic()
+    assert window.scenes.graphics.count() == 1
+    window.undo()  # the studio's undo reverts the last scene operation
+    assert window.scenes.graphics.count() == 0
+    window.captions_panel.size.setValue(90)
+    window.captions_panel.apply()
+    assert window.model._current().captions_config.size == 90
+    window.export_panel.snapshot()
+    assert window.export_panel.versions.count() == 1
+    window.catalogue_panel.category.setCurrentIndex(1)
+    assert window.catalogue_panel.table.rowCount() >= 1
+    window.scenes.table.selectRow(0)
+    window.scenes.remove()
+    assert window.scenes.table.rowCount() == 2

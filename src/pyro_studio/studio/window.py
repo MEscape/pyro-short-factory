@@ -155,6 +155,7 @@ class StudioWindow(QMainWindow):
         self.tabs.addTab(self._chat_tab(), "Chat")
         self.tabs.addTab(self._quality_tab(), "Quality")
         self.tabs.addTab(self._agents_tab(), "Agents")
+        self._plan_tabs()
 
         split = QSplitter()
         split.addWidget(left)
@@ -210,6 +211,54 @@ class StudioWindow(QMainWindow):
         layout.addWidget(QLabel("History (undo reverts the newest)"))
         layout.addWidget(self.history, 1)
         return tab
+
+    def _plan_tabs(self) -> None:
+        """Timeline, scene editor, graphics and asset browsers, audio, captions and export."""
+        from pyro_studio.studio import panels
+        from pyro_studio.studio.plan_model import PlanEditor
+
+        self.editor = PlanEditor(self.model)
+        self.timeline = panels.TimelineWidget(self.editor)
+        self.scenes = panels.ScenePanel(self.editor, self.refresh)
+        self.timeline.selected.connect(self.scenes.select)
+        scene_tab = QWidget()
+        box = QVBoxLayout(scene_tab)
+        box.addWidget(self.timeline)
+        box.addWidget(self.scenes, 1)
+        self.catalogue_panel = panels.CataloguePanel(self.editor)
+        self.assets_panel = panels.AssetPanel(self.editor)
+        self.audio_panel = panels.AudioPanel(self.editor, self.refresh)
+        self.captions_panel = panels.CaptionsPanel(self.editor, self.refresh)
+        self.export_panel = panels.ExportPanel(self.editor, {"Export for DaVinci Resolve (FCPXML)": self.export_resolve}, self.refresh)
+        for widget, name in (
+            (scene_tab, "Timeline"), (self.catalogue_panel, "Graphics browser"), (self.assets_panel, "Assets"),
+            (self.audio_panel, "Audio"), (self.captions_panel, "Captions"), (self.export_panel, "Export"),
+        ):  # fmt: skip
+            self.tabs.addTab(widget, name)
+
+    def export_resolve(self) -> None:
+        import json
+
+        from pyro_studio.resolve_export import export_fcpxml, validate_fcpxml
+
+        folder = self.model.folder()
+        plan = self.model._current().director_plan
+        record_file = next(iter(sorted(folder.glob("*.render.json"))), None)
+        base = folder / "build2" / "base.mp4"
+        if plan is None or record_file is None or not base.exists():
+            self.say("build the Short first: there is nothing to export yet")
+            return
+        record = json.loads(record_file.read_text(encoding="utf-8"))
+        media: dict = {s.id: base for s in plan.shots} | {f"{s.id}#in": s.start_s for s in plan.shots}
+        overlay = next(iter(sorted((folder / "build2" / "cache").glob("overlay_*.webm"))), None)
+        soundtrack = folder / "build2" / "soundtrack.wav"
+        if overlay:
+            media["overlay"] = overlay
+        if soundtrack.exists():
+            media["soundtrack"] = soundtrack
+        out = export_fcpxml(plan.model_dump(mode="json"), record, media, self.editor.export_folder() / "short.fcpxml")
+        problems = validate_fcpxml(out, len(plan.shots), plan.duration_s)
+        self.say(f"Resolve export written to {out}" + (f" with problems: {problems}" if problems else " and validated"))
 
     def _graphics_tab(self) -> QWidget:
         self.cues = QTableWidget(0, 5)
@@ -341,6 +390,9 @@ class StudioWindow(QMainWindow):
             f" · longest still {metrics.longest_still_s} s"
         )
         self.stale.setVisible(self.model.is_stale())
+        for panel in (self.scenes, self.audio_panel, self.captions_panel, self.export_panel, self.assets_panel):
+            panel.refresh()
+        self.timeline.update()
 
     def say(self, text: str) -> None:
         self.log.appendPlainText(text)
