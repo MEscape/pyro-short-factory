@@ -13,31 +13,31 @@ P0 = blocks everything, P1 = needed for M1, P2 = needed for a usable studio, P3 
 7. ~~Get the reference Shorts as files~~ done: downloaded and first-pass analyzed; transcripts and audio-event analysis still open.
 8. Decide TD-02 (path dependency now, pinned commit later).
 
-## Done so far (2026-11-28)
+## Status (2026-11-28, end of the autonomous run)
 
-Working end to end on the Lautester Hammer clip (87 s raw, 37 s Short, about 2 minutes to build, QC passes):
+Working and verified on the two supplied recordings (`make` takes a raw clip to a finished, QC-checked Short in 1.5 to 2.5 minutes):
 
-- Project model, reversible operations, undo/redo, atomic store with operation log (tests).
-- Groq Whisper transcription with word timestamps; phrase planner; voice-only cut with optional speed-up.
-- Third-party fetch (footage at 1080x1920 and images) with creator, source, licence and on-screen credit.
-- White-background product cutout, procedural paper texture, eight animated components plus captions on HyperFrames.
-- Rule-based planner: headline, no-licence pictogram, F2 and age badges, spec lines, price sticker, payoff clip, captions with one emphasised word, brand spelling lexicon.
-- Synthesized sound effects and music, speech-ducked mix, -14 LUFS with limiter.
-- QC: size, codec, loudness, clipping, silence, black frames, overlaps, safe area, claims spoken, licences. It caught real defects (a +0.3 dB peak) that are now fixed and tested.
-- 77 fast tests and 1 slow render test pass; ruff is clean.
+- Project model, reversible operations with grouped undo, build settings as operations, atomic store and operation log.
+- Speech recognition (Groq), phrase planner, voice-only cut with optional speed-up, product-name lexicon with sources.
+- Two formats: single product with a credited payoff clip, and an offer list (date card, ranked products with real images and prices, closing question). Spoken-word captions, synthesized music and effects, speech-ducked mix at -14 LUFS with limiter.
+- Third-party footage and images fetched by URL with creator, source, licence and on-screen credit.
+- QC, metrics (`evaluate`), independent model review, model registry/router/budget/ledger on OpenRouter.
+- Plain-language editing (`chat`) that becomes validated, reversible operations.
+- MCP server (12 tools) with visual feedback; template components that agents can create safely; sandbox, audit log and approval; Claude Agent SDK adapter verified live; Codex adapter built but unverified.
+- 204 fast tests, 2 slow render tests, ruff clean.
 
-Not done yet, in priority order:
+Not done, in priority order:
 
-1. Second target format: the Aldi list video (date card, several products with images and prices, closing question). Needs a multi-item template and real product images for Pyro-Superstars, Pyro-Kiste and Dicke Brummer XXL.
-2. Language-model creative director through OpenRouter (model registry, budgets, ledger), and a benchmark.
-3. PySide6 studio: preview, timeline, chat editing, version panel. Nothing exists yet.
-4. MCP server and in-app Claude Code / Codex agents with sandbox and the render-inspect loop.
-5. Render caching and scene-level previews; the whole Short is rebuilt every time.
-6. Frame-level visual QC (text cropped, unreadable contrast); current QC checks the plan geometry, not pixels.
-7. Licensed music and sound library; user music upload.
-8. DaVinci Resolve export through media-house.
-9. mypy cannot run here (TD-13).
-10. Reference analysis: audio events and fonts of the two PyroNord Shorts, more references.
+1. **PySide6 studio** (preview, scene editor, timeline, chat panel, agent picker). Nothing exists beyond the command line.
+2. Hammer Short pacing: 0.27 graphics per second, longest still 8.6 s. Needs more beats in the explanation.
+3. Render caching and scene-level previews; every build renders the whole Short.
+4. Frame-level visual QC (cropped text, contrast).
+5. Model benchmark across route candidates; labelled story-quality ground truth.
+6. Creative profile learning with approval; UI for stored knowledge.
+7. Licensed music library and user music upload; sound is judged by numbers, not by ear.
+8. Tracked blur, green screen and other VFX from the plan; DaVinci Resolve export through media-house.
+9. A command to promote an agent draft into the library; Codex live check.
+10. mypy cannot run on this machine (TD-13); the first commit `3d8b09b` mislabels the first code drop.
 
 ## P1 — Foundation and M1
 
