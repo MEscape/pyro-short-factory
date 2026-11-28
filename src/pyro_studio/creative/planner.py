@@ -93,6 +93,12 @@ class _Text:
         return hits
 
 
+def spoken_words(project: Project, *, pad_us: int = 90_000) -> list[tuple[str, float, float]]:
+    """(word, start_s, end_s) of every kept word on the finished timeline."""
+    ranges = cut_list(project, pad_us=pad_us)
+    return [(t.text, t.start_s, t.end_s) for t in _tokens(project, ranges)]
+
+
 def drop_outro_segments(project: Project) -> list[str]:
     """Ids of trailing segments that only thank the viewer, found from their own words."""
     words = {w.id: w.text for t in project.transcripts for w in t.words}
