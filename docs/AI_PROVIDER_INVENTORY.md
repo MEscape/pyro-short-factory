@@ -13,7 +13,7 @@ Date: 2026-11-28. **Names and status only. No secret values appear here or were 
 | media-house | `MEDIA_HOUSE_AI__ALLOW_THUMBNAIL_UPLOAD` | setting | set |
 | pyro-meme-factory | `OPENROUTER_API_KEY` | OpenRouter | set |
 
-**Not yet verified:** that any key is valid, has credit, or which models it can reach. A key test (one cheap request each) is a Phase 0b task and needs your go-ahead because it spends a small amount.
+**Verified 2026-11-28 with list-only calls (no spend):** the OpenRouter key (paid tier, no key limit; the same key is in both apps) and the Groq key answer and list their models (`whisper-large-v3`, `whisper-large-v3-turbo`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b`); the Gemini key lists `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-3-flash-preview` and image models. Live use since then: Groq for speech recognition, OpenRouter for review, chat edits and the agent. Gemini is not used by Pyro Studio yet.
 
 ## Integrations in code
 
