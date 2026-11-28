@@ -19,10 +19,13 @@ dependencies = [
     "numpy>=2",
     "mcp>=2.3.0",
     "claude-agent-sdk>=0.2.189",
+    "pyside6-essentials>=6.8,<7",
+    "pyside6-addons>=6.8,<7",
 ]
 
 [project.scripts]
 pyro-studio = "pyro_studio.cli:main"
+pyro-studio-gui = "pyro_studio.studio.app:main"
 
 [dependency-groups]
 dev = ["pytest>=8.3", "mypy>=1.13", "ruff>=0.8"]
@@ -49,6 +52,7 @@ ignore = ["S603", "S607"]
 # HTML, CSS and GSAP templates read better as long lines
 "src/pyro_studio/graphics/*.py" = ["E501"]
 "src/pyro_studio/agents/*.py" = ["E501"]  # prompts and command lines
+"src/pyro_studio/studio/*.py" = ["E501"]  # Qt style sheet and layouts
 "src/pyro_studio/ai/*.py" = ["E501"]  # SQL strings and one-line payload dicts
 "src/pyro_studio/cli.py" = ["T20", "E501"]
 "src/pyro_studio/creative/review.py" = ["E501"]  # the prompt is prose

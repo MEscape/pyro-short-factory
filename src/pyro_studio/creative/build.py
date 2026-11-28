@@ -142,6 +142,7 @@ def build_short(
     out.with_suffix(".plan.json").write_text(
         json.dumps(
             {
+                "revision": project.revision(),
                 "plan": plan.scene.model_dump(mode="json"),
                 "notes": plan.notes,
                 "spoken": " ".join(word for word, _, _ in spoken),

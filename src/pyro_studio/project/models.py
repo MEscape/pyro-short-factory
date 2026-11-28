@@ -4,6 +4,7 @@ Time is stored as integer microseconds in the source file. Every speech segment 
 transcript word ids it was built from, so no spoken text can exist without a source range.
 """
 
+import hashlib
 import secrets
 from typing import Any, Literal
 
@@ -118,6 +119,11 @@ class Project(BaseModel):
     captions: bool = True
     history: list[OpRecord] = Field(default_factory=list)
     redo: list[OpRecord] = Field(default_factory=list)
+
+    def revision(self) -> str:
+        """Identity of the current edit state: the applied operations plus the build settings."""
+        text = ",".join(r.op_id for r in self.history) + f"|{self.voice_speed}|{self.captions}"
+        return hashlib.sha1(text.encode(), usedforsecurity=False).hexdigest()[:12]
 
     def transcript_for(self, source_id: str) -> Transcript | None:
         return next((t for t in self.transcripts if t.source_id == source_id), None)

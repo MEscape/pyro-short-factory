@@ -10,7 +10,9 @@ from pyro_studio.agents.sandbox import Sandbox
 model, task = sys.argv[1], sys.argv[2]
 library = Path("library/components")
 box = Sandbox.create(library)
-agent = ClaudeCreativeAgent(box, Path("projects"), library, model=model, max_budget_usd=0.30, max_turns=20)
+agent = ClaudeCreativeAgent(
+    box, Path("projects"), library, model=model, max_budget_usd=0.30, max_turns=20
+)
 result = asyncio.run(agent.run(task))
 print("OK" if result.ok else "FAILED", f"turns={result.turns} usd={result.usd}")
 print("SUMMARY:", result.text[:700])
