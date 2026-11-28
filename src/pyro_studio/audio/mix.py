@@ -7,6 +7,8 @@ from pathlib import Path
 
 TARGET_LUFS = -14.0  # what Shorts platforms normalise to; avoids being turned down
 TRUE_PEAK = -1.0
+# loudnorm alone can overshoot with loud footage, and AAC adds about 1 dB: leave headroom
+LIMITER = "alimiter=limit=0.794:attack=2:release=40:level=disabled"
 STEREO = "aresample=48000,aformat=channel_layouts=stereo"
 DUCK = "sidechaincompress=threshold=0.015:ratio=12:attack=12:release=420:makeup=1"
 
@@ -64,7 +66,7 @@ def build_filter(
         mixed.append(f"[f{j}]")
     parts.append(
         f"{''.join(mixed)}amix=inputs={len(mixed)}:normalize=0:duration=longest,"
-        f"atrim=0:{d},loudnorm=I={TARGET_LUFS}:TP={TRUE_PEAK}:LRA=9[out]"
+        f"atrim=0:{d},loudnorm=I={TARGET_LUFS}:TP={TRUE_PEAK}:LRA=9,{LIMITER}[out]"
     )
     return ";".join(parts)
 

@@ -218,3 +218,64 @@ def test_voice_speed_shortens_speech_without_changing_pitch_length_math(tmp_path
             return handle.getnframes() / handle.getframerate()
 
     assert abs(length(fast) - length(normal) / 1.25) < 0.08
+
+
+def test_loud_footage_cannot_push_the_mix_into_clipping(tmp_path: Path) -> None:
+    voice = _tone(tmp_path / "voice.wav", 3.0, 300, 0.3)
+    music = synth.write_wav(tmp_path / "music.wav", synth.music_bed(5.0))
+    hot = tmp_path / "hot.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=64x64:r=25",
+            "-f",
+            "lavfi",
+            "-i",
+            "anoisesrc=color=white:amplitude=1.0:sample_rate=48000",
+            "-t",
+            "3",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            str(hot),
+        ],
+        check=True,
+    )
+    out = mix(
+        voice,
+        music,
+        [SfxHit(synth.render_effect("impact", tmp_path / "i.wav"), 3.0, 0.0)],
+        [FootageAudio(hot, 3.0, 0.0, 2.0, gain_db=0.0)],
+        5.0,
+        tmp_path / "m.wav",
+    )
+    with wave.open(str(out)) as handle:
+        peak = (
+            np.abs(np.frombuffer(handle.readframes(handle.getnframes()), dtype="<i2")).max() / 32768
+        )
+    assert peak <= 0.80
+    video = tmp_path / "v.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=64x64:r=25:d=5",
+            "-pix_fmt",
+            "yuv420p",
+            str(video),
+        ],
+        check=True,
+    )
+    assert _loudness(mux(video, out, tmp_path / "o.mp4"))["Peak"] <= -0.8
