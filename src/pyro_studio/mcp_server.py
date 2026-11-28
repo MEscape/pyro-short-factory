@@ -1,0 +1,127 @@
+"""MCP server for coding agents. Start it with `python -m pyro_studio.mcp_server <projects folder>`.
+
+It exposes the narrow tools of `agent_tools.Workspace` and nothing else: no shell, no file access,
+no environment, no network. Rendered frames come back as small JPEGs so an agent can look at its
+work without spending its context on 2 MB images.
+"""
+
+import functools
+import io
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from mcp.server.mcpserver import Image, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError as McpToolError
+from PIL import Image as PilImage
+
+from pyro_studio.agent_tools import ToolError, Workspace
+
+INSTRUCTIONS = (
+    "Pyro Studio builds explanatory fireworks Shorts. Inspect a project, read its plan, look at "
+    "frames with snapshot, run run_qc, and make reversible story edits. Judge graphics by looking "
+    "at frames, not by reading parameters. Spoken text is never invented: story edits only reorder "
+    "or remove existing speech."
+)
+FRAME_SIZE = (540, 960)
+
+
+def _guard[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
+    """Show the agent our own refusal message instead of a generic server error."""
+
+    @functools.wraps(fn)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        try:
+            return fn(*args, **kwargs)
+        except ToolError as error:
+            raise McpToolError(str(error)) from error
+
+    return wrapper
+
+
+def small_jpeg(path: Path) -> Image:
+    with PilImage.open(path) as frame:
+        buffer = io.BytesIO()
+        frame.convert("RGB").resize(FRAME_SIZE, PilImage.Resampling.LANCZOS).save(
+            buffer, "JPEG", quality=82
+        )
+    return Image(data=buffer.getvalue(), format="jpeg")
+
+
+def create_server(root: Path) -> MCPServer:
+    workspace = Workspace(root)
+    server = MCPServer("pyro-studio", instructions=INSTRUCTIONS)
+
+    @server.tool()
+    @_guard
+    def list_projects() -> list[str]:
+        """Names of the projects in the projects folder."""
+        return workspace.list_projects()
+
+    @server.tool()
+    @_guard
+    def inspect_project(name: str) -> dict[str, Any]:
+        """Story segments with their text and times, assets with credit and licence, undo depth."""
+        return workspace.inspect_project(name)
+
+    @server.tool()
+    @_guard
+    def read_plan(name: str, built: str = "short") -> dict[str, Any]:
+        """The graphics cues of a built Short with times, parameters and the reason for each."""
+        return workspace.read_plan(name, built)
+
+    @server.tool()
+    @_guard
+    def search_assets(name: str, query: str) -> list[dict[str, Any]]:
+        """Assets whose id, kind, creator, credit or source contains the query."""
+        return workspace.search_assets(name, query)
+
+    @server.tool()
+    @_guard
+    def list_components() -> list[dict[str, Any]]:
+        """The animated graphics components with the JSON schema of their parameters."""
+        return workspace.list_components()
+
+    @server.tool()
+    @_guard
+    def snapshot(name: str, times_s: list[float]) -> list[Image]:
+        """Rendered frames (1 to 6) of the last built scene at the given seconds, as JPEG."""
+        return [small_jpeg(p) for p in workspace.snapshot(name, times_s)]
+
+    @server.tool()
+    @_guard
+    def run_qc(name: str, built: str = "short") -> dict[str, Any]:
+        """Quality control of a built Short: size, loudness, overlaps, claims, licences."""
+        return workspace.run_qc(name, built)
+
+    @server.tool()
+    @_guard
+    def story_edit(name: str, operation: dict[str, Any], reason: str) -> dict[str, Any]:
+        """Remove or reorder an existing speech segment. Reversible with undo.
+
+        operation is {"type": "remove_segment", "segment_id": id} or
+        {"type": "reorder_segment", "segment_id": id, "new_index": n}.
+        """
+        return workspace.story_edit(name, operation, reason)
+
+    @server.tool()
+    @_guard
+    def undo(name: str) -> dict[str, Any]:
+        """Undo the last story edit."""
+        return workspace.undo(name)
+
+    return server
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("usage: python -m pyro_studio.mcp_server <projects folder>", file=sys.stderr)
+        return 2
+    create_server(Path(args[0])).run("stdio")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

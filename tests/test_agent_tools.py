@@ -1,0 +1,170 @@
+import asyncio
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from pyro_studio.agent_tools import ToolError, Workspace
+from pyro_studio.creative.plan import AssetRef, Cue, ScenePlan
+from pyro_studio.mcp_server import create_server
+from pyro_studio.project.models import Asset
+from pyro_studio.project.store import ProjectStore
+from tests.test_planner import make_script_project
+
+
+@pytest.fixture
+def workspace(tmp_path: Path) -> Workspace:
+    project = make_script_project(["Der Pack kostet 16 Euro.", "Aber jetzt los."])
+    project.assets.append(
+        Asset(
+            id="ast_1",
+            kind="image",
+            path="x.jpg",
+            sha256="0",
+            origin="third_party",
+            source_url="https://shop/x",
+            creator="Roeder Feuerwerk",
+            credit_text="Bild: Roeder Feuerwerk",
+        )
+    )
+    ProjectStore(tmp_path / "demo").save(project)
+    plan = ScenePlan(
+        duration_s=5,
+        background="bg",
+        assets={"bg": AssetRef(path="b.png")},
+        cues=(
+            Cue(
+                id="price",
+                component="price_tag",
+                start_s=1,
+                end_s=3,
+                params={"text": "16 €"},
+                reason="spoken",
+            ),
+            Cue(id="cap_0", component="caption", start_s=0, end_s=1, params={"words": ["x"]}),
+        ),
+    )
+    (tmp_path / "demo" / "short.plan.json").write_text(
+        json.dumps({"plan": plan.model_dump(mode="json"), "notes": ["n"], "words": []})
+    )
+    return Workspace(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "bad", ["..", "../x", "a/b", "a\b", "", "x" * 80, "demo/..", r"C:\Windows"]
+)
+def test_project_names_cannot_leave_the_projects_folder(workspace: Workspace, bad: str) -> None:
+    with pytest.raises(ToolError):
+        workspace.inspect_project(bad)
+
+
+def test_unknown_project_and_unknown_plan_are_refused(workspace: Workspace) -> None:
+    with pytest.raises(ToolError, match="no project"):
+        workspace.inspect_project("nope")
+    with pytest.raises(ToolError, match="does not exist"):
+        workspace.read_plan("demo", "missing")
+    with pytest.raises(ToolError, match="file name without extension"):
+        workspace.read_plan("demo", "../short")
+
+
+def test_inspect_plan_and_assets(workspace: Workspace) -> None:
+    info = workspace.inspect_project("demo")
+    assert [s["text"].split()[0] for s in info["story"]] == ["Der", "Aber"]
+    assert info["assets"][0]["credit"] == "Bild: Roeder Feuerwerk"
+    assert "path" not in info["assets"][0]
+    plan = workspace.read_plan("demo")
+    assert [c["id"] for c in plan["cues"]] == ["price"]
+    assert plan["caption_count"] == 1
+    assert workspace.search_assets("demo", "roeder")[0]["id"] == "ast_1"
+    assert workspace.search_assets("demo", "nothing") == []
+    with pytest.raises(ToolError):
+        workspace.search_assets("demo", "  ")
+
+
+def test_components_come_with_parameter_schemas(workspace: Workspace) -> None:
+    components = {c["name"]: c for c in workspace.list_components()}
+    assert "price_tag" in components
+    assert "text" in components["price_tag"]["parameters"]["properties"]
+
+
+def test_story_edit_is_reversible_attributed_and_limited(workspace: Workspace) -> None:
+    first = workspace.inspect_project("demo")["story"][0]["id"]
+    after = workspace.story_edit(
+        "demo", {"type": "remove_segment", "segment_id": first}, "cut the filler"
+    )
+    assert len(after["story"]) == 1
+    assert after["undo_available"] == 2
+    restored = workspace.undo("demo")
+    assert len(restored["story"]) == 2
+    log = (Path(workspace.root) / "demo" / "ops.jsonl").read_text()
+    assert '"actor": "agent"' in log
+    assert "cut the filler" in log
+
+
+def test_agents_cannot_replace_the_whole_story_or_edit_without_a_reason(
+    workspace: Workspace,
+) -> None:
+    with pytest.raises(ToolError, match="may only use"):
+        workspace.story_edit("demo", {"type": "set_story", "segments": []}, "x")
+    with pytest.raises(ToolError, match="reason"):
+        workspace.story_edit("demo", {"type": "remove_segment", "segment_id": "x"}, "  ")
+    with pytest.raises(ToolError, match="unknown segment"):
+        workspace.story_edit("demo", {"type": "remove_segment", "segment_id": "seg_nope"}, "why")
+
+
+def test_snapshot_limits_and_missing_build(workspace: Workspace) -> None:
+    with pytest.raises(ToolError, match="1 to 6"):
+        workspace.snapshot("demo", [])
+    with pytest.raises(ToolError, match="1 to 6"):
+        workspace.snapshot("demo", [0.0] * 7)
+    with pytest.raises(ToolError, match="no built scene"):
+        workspace.snapshot("demo", [1.0])
+
+
+def test_mcp_server_exposes_exactly_the_narrow_tools_and_answers(workspace: Workspace) -> None:
+    server = create_server(workspace.root)
+
+    async def run() -> tuple[set[str], Any]:
+        tools = await server.list_tools()
+        result = await server.call_tool("inspect_project", {"name": "demo"})
+        return {t.name for t in tools}, result
+
+    names, result = asyncio.run(run())
+    assert names == {
+        "list_projects",
+        "inspect_project",
+        "read_plan",
+        "search_assets",
+        "list_components",
+        "snapshot",
+        "run_qc",
+        "story_edit",
+        "undo",
+    }
+    assert "Der Pack" in str(result)
+
+
+def test_refusals_reach_the_agent_with_our_message(workspace: Workspace) -> None:
+    server = create_server(workspace.root)
+
+    async def run() -> str:
+        try:
+            await server.call_tool("inspect_project", {"name": "../x"})
+        except Exception as error:  # noqa: BLE001
+            return str(error)
+        return ""
+
+    assert "letters, digits" in asyncio.run(run())
+
+
+def test_frames_are_returned_as_small_jpegs(tmp_path: Path) -> None:
+    from PIL import Image as PilImage
+
+    from pyro_studio.mcp_server import small_jpeg
+
+    frame = tmp_path / "f.png"
+    PilImage.new("RGB", (1080, 1920), (200, 100, 50)).save(frame)
+    image = small_jpeg(frame)
+    assert image._format == "jpeg"
+    assert len(image.data or b"") < 50_000

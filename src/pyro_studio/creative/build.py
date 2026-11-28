@@ -143,6 +143,7 @@ def build_short(
                 "plan": plan.scene.model_dump(mode="json"),
                 "notes": plan.notes,
                 "spoken": " ".join(word for word, _, _ in spoken),
+                "words": [[w, round(s, 3), round(e, 3)] for w, s, e in spoken],
             },
             ensure_ascii=False,
             indent=1,

@@ -17,6 +17,7 @@ dependencies = [
     "yt-dlp>=2026.11.23",
     "pillow>=11",
     "numpy>=2",
+    "mcp>=2.3.0",
 ]
 
 [project.scripts]
