@@ -1,0 +1,62 @@
+# Technical Decisions
+
+Format: ID, decision, status, reason, consequence. Status is `decided` (user confirmed), `proposed` (my recommendation, needs confirmation) or `open`.
+
+## TD-01 Foundation stack: Python 3.13 + PySide6, reusing media-house — decided
+
+Confirmed by the user on 2026-11-28.
+
+- **Reason:** Both existing apps are Python + PySide6. media-house already contains the engine layers Pyro Studio needs (see `REPOSITORY_AUDIT.md` §3.1). Rebuilding them in a web stack would discard most of the working code.
+- **Consequence:** The master prompt's Remotion and React assumptions are replaced:
+  - Remotion is replaced by **HyperFrames** (HTML/GSAP compositions rendered in headless Chrome), which media-house already pins and uses for motion graphics. Remotion is not evaluated further unless HyperFrames fails a quality or licence check.
+  - The "frontend" is a PySide6 desktop UI, following media-house's presentation rules.
+  - FFmpeg stays the assembly, audio and encoding tool.
+  - MCP tools are served by a small Python MCP server.
+
+## TD-02 How Pyro Studio consumes media-house code — proposed
+
+Options:
+
+| Option | Pros | Cons |
+|---|---|---|
+| A. uv path dependency on `../media-house` | zero copy, no edits to media-house | reads the live working tree with 625 uncommitted paths; breaks when media-house changes; media-house's architecture tests do not protect Pyro Studio |
+| B. uv git dependency pinned to a commit | reproducible | requires the user to commit media-house first; still a proprietary repo reference |
+| C. Vendor a snapshot into `packages/` and own it | full control, stable | duplicates ~275k lines; fixes do not flow back |
+
+**Recommendation:** start with **A** for Phase 1 only (fast, read-only), then move to **B** after the user commits or tags a media-house state. Choose **C** for individual modules only if Pyro Studio must change them. Pyro Studio imports media-house only through `application.contracts` and never edits media-house.
+
+## TD-03 pyro-meme-factory code is ported, not depended on — proposed
+
+pyro-meme-factory is not a package, has no git history and ties logic to its UI and DB. Port the small, self-contained pieces (cutout, greenscreen, tracking, textmotion, compositor ideas) into Pyro Studio modules with tests. Do not import from it. It is now under version control (20 commits, 2026-11-28), so it serves as its own backup.
+
+## TD-04 Architecture style — proposed
+
+Follow media-house's rules: modular monolith, hexagonal layers per module, dependency rule enforced by architecture tests, strict typing, ruff, absolute imports, SQLite behind ports. Same tooling (uv, pytest, mypy --strict) so code can move between the two repos.
+
+## TD-05 Project format — proposed
+
+Versioned JSON project document (pydantic v2 models), stable IDs, explicit timestamps, an append-only operation log for undo/redo and AI changes. media-house's `production_project` and `edit_plan_compiler` documents are inputs, not the master format. Details in `PROJECT_SCHEMA.md`.
+
+## TD-06 Model routing — proposed
+
+Extend media-house `content_intelligence` routing (task profiles, cost specs, ledger, remote policy) instead of writing a new router. Add a configurable model registry file, per-project budgets and a benchmark harness. OpenRouter remains the primary hosted gateway; Groq (speech and fast models) and Gemini keys already exist. Model choices are not made in Phase 0 because current prices and capabilities have not been researched yet (`AI_COST_STRATEGY.md`, later).
+
+## TD-07 In-app Claude Code via the Claude Agent SDK (Python) — proposed
+
+The Python package `claude-agent-sdk` embeds the Claude Code agent loop, with permission callbacks (`can_use_tool`), sessions and in-process MCP tools. Verified from the official docs (via context7): authentication is an Anthropic API key or a supported cloud provider (Amazon Bedrock, Google Vertex, Microsoft Foundry). **Not verified:** whether a consumer Claude subscription may be used for a third-party application. Treat it as not permitted until Anthropic's terms say otherwise. The agent is an optional extension and must never be required at runtime.
+
+## TD-08 Retrieval — proposed
+
+Start with SQLite FTS5 plus metadata filters. Revisit a vector store only after a measured need, using the evaluation in `KNOWLEDGE_AND_RETRIEVAL.md` (later).
+
+## TD-09 Local versus cloud — proposed
+
+No NVIDIA GPU on this machine. Default local: FFmpeg, OpenCV, MediaPipe, rembg on CPU, HyperFrames rendering. Cloud by choice: speech recognition (Groq Whisper is cheaper and faster than CPU WhisperX here; confirm by benchmark), vision and language models via OpenRouter, image generation. Every task records where it ran.
+
+## TD-10 DaVinci Resolve — decided by existing code, scope proposed
+
+media-house builds Resolve timelines through Resolve's scripting API (`resolve_adapter`, with Fusion cards) and has an export module. Pyro Studio reuses this as an optional exporter. Whether FCPXML or EDL interchange is also needed is open (Phase 7).
+
+## TD-11 Source control — proposed
+
+`pyro-short-factory` is now a git repository (initialized in Phase 0). Parallel agent work uses git worktrees and branches. Secrets are never committed; `.env` is ignored.
