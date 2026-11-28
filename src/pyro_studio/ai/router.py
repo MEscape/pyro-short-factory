@@ -1,0 +1,138 @@
+"""Task router: picks the model, enforces the project budget, falls back, validates JSON, logs cost."""
+
+import json
+import re
+import time
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from pyro_studio.ai.client import AiError, ChatResult, Transport, chat, http_transport
+from pyro_studio.ai.ledger import Ledger
+from pyro_studio.ai.registry import ModelSpec, Registry
+
+CHARS_PER_TOKEN = 3.0  # deliberately pessimistic, so the budget check errs on the safe side
+
+
+class BudgetExceededError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class Answer[T]:
+    value: T
+    model: str
+    usd: float
+    tried: tuple[str, ...]
+
+
+def parse_json(text: str) -> Any:
+    """JSON from an answer, tolerating a markdown fence or text around the object."""
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start, end = cleaned.find("{"), cleaned.rfind("}")
+        if start < 0 or end <= start:
+            raise
+        return json.loads(cleaned[start : end + 1])
+
+
+class Router:
+    def __init__(
+        self,
+        registry: Registry,
+        ledger: Ledger,
+        *,
+        project: str,
+        transport: Transport = http_transport,
+        budget_usd: float | None = None,
+    ) -> None:
+        self.registry, self.ledger, self.project = registry, ledger, project
+        self.transport = transport
+        self.budget = registry.project_budget_usd if budget_usd is None else budget_usd
+
+    def remaining(self) -> float:
+        return self.budget - self.ledger.spent(self.project)
+
+    def _estimate(self, spec: ModelSpec, messages: list[dict[str, Any]], max_out: int) -> float:
+        chars = sum(len(str(m.get("content", ""))) for m in messages)
+        return spec.cost(int(chars / CHARS_PER_TOKEN) + 50, max_out)
+
+    def complete[T: BaseModel](
+        self, task: str, messages: list[dict[str, Any]], schema: type[T]
+    ) -> Answer[T]:
+        route = self.registry.route(task)
+        tried: list[str] = []
+        last_error = "no candidate was affordable"
+        for spec in route.candidates:
+            estimate = self._estimate(spec, messages, route.max_output_tokens)
+            if estimate > self.remaining():
+                last_error = f"{spec.id} would exceed the budget (estimate ${estimate:.4f}, left ${self.remaining():.4f})"
+                continue
+            tried.append(spec.id)
+            started = time.monotonic()
+            try:
+                result: ChatResult = chat(
+                    spec.id,
+                    messages,
+                    max_tokens=route.max_output_tokens,
+                    temperature=route.temperature,
+                    json_mode="json" in route.needs,
+                    transport=self.transport,
+                )
+                usd = (
+                    result.usd
+                    if result.usd is not None
+                    else spec.cost(result.tokens_in, result.tokens_out)
+                )
+                value = schema.model_validate(parse_json(result.text))
+            except AiError as error:
+                self._log(task, spec, 0, 0, 0.0, started, False, str(error))
+                last_error = f"{spec.id}: {error}"
+                if not error.retryable:
+                    raise
+                continue
+            except (json.JSONDecodeError, ValidationError) as error:
+                # the call was paid for even though the answer is unusable
+                self._log(
+                    task,
+                    spec,
+                    result.tokens_in,
+                    result.tokens_out,
+                    usd,
+                    started,
+                    False,
+                    "invalid answer",
+                )
+                last_error = f"{spec.id}: answer did not match the schema ({type(error).__name__})"
+                continue
+            self._log(task, spec, result.tokens_in, result.tokens_out, usd, started, True, None)
+            return Answer(value, spec.id, usd, tuple(tried))
+        if not tried:
+            raise BudgetExceededError(last_error)
+        raise AiError(f"all candidates failed for {task}: {last_error}", retryable=False)
+
+    def _log(
+        self,
+        task: str,
+        spec: ModelSpec,
+        tin: int,
+        tout: int,
+        usd: float,
+        started: float,
+        ok: bool,
+        error: str | None,
+    ) -> None:
+        self.ledger.record(
+            project=self.project,
+            task=task,
+            model=spec.id,
+            tokens_in=tin,
+            tokens_out=tout,
+            usd=usd,
+            latency_ms=round((time.monotonic() - started) * 1000),
+            ok=ok,
+            error=error,
+        )
