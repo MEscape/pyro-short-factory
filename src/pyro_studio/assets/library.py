@@ -68,7 +68,7 @@ def perceptual_hash(path: Path) -> str | None:
             small = im.convert("L").resize((8, 8), Image.Resampling.BILINEAR)
     except OSError:
         return None
-    px = list(small.getdata())
+    px = list(small.tobytes())
     avg = sum(px) / 64
     return f"{sum(1 << i for i, v in enumerate(px) if v >= avg):016x}"
 

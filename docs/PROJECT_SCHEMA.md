@@ -75,3 +75,9 @@ Undo and redo walk the operation chain using `inverse`. A **version** is a named
 - Whether clip positions should allow sub-frame precision for audio (proposed: audio clips in microseconds, video in frames).
 - How to map media-house's `production_project` and edit-plan documents into this model (adapter, Phase 3).
 - Where the shared asset library stores cross-project records (app SQLite, proposed).
+
+## Schema v2 (2026-11-28)
+
+`schema_version` 2 adds to the project document: `director_plan` (the plan: scenes, graphics, sounds, effects, transitions), `captions_config` (position, size, colour, words per caption), `music` (track, mood, level, whether a person chose it), `render_settings` (fps, quality, grade, preview tier), `ai_decisions` (task, model, summary, approval) and `Asset.label`. Migration `1 to 2` (`project/store.py`) fills defaults and keeps `captions` in sync. Timeline, tracks, scenes and clips are projections of the plan (`studio/panels.py` draws picture, graphics, captions, sound and music tracks from it); the plan is the single source of truth for the UI, the AI, the preview and the render.
+
+Operations (all with inverses, grouped undo): story operations as before plus `SetCaptions`, `SetMusic`, `SetPlan`, `SplitShot`, `RemoveShot`, `ReorderShot`, `AssignAsset`, `SetShot` (also scene regeneration), `AddGraphic`, `ModifyGraphic` (timing, content, animation parameters), `RemoveGraphic`, `AddSfx`, `AddVfx`, `ChangeTransition`. Manual overrides are derived from the history (operations with actor `user`): an AI actor that touches a shot, the caption settings or the music a person set gets `OverrideLockedError`; undoing the manual operation releases the lock. Version history (`project/versions.py`): numbered snapshots, revert (the state before is kept as a version), backups before overwrites, autosave on change.

@@ -41,3 +41,21 @@ Speech recognition is not an OpenRouter task: Groq `whisper-large-v3-turbo` is c
 - Asset classification by vision is routed but no code calls it yet.
 - Prompt caching is not used (prompts are short; revisit when the director prompt grows).
 - Prices in the snapshot age; run `refresh_models.py` before relying on cost estimates.
+
+## Benchmark on fixed Pyro cases (2026-11-28)
+
+`scripts_dev/benchmark.py` runs every candidate of every benchmarked route on fixed cases (code: `ai/benchmark.py`, raw results `docs/AI_BENCHMARK.json`, table `docs/AI_BENCHMARK.md`). Scores are 0 to 1 from rule-based scorers, not from a judge model.
+
+| Route | Case | Result |
+|---|---|---|
+| `extract_metadata` | spoken facts (caliber, NEM, no invented price) | Haiku 5.5 and DeepSeek V4 Flash both 1.0; DeepSeek about 3x faster |
+| `speech_cleanup` | remove fillers, add nothing | Haiku and Gemini 2.5 Flash Lite both 1.0; Flash Lite cheapest |
+| `classify_asset` | vision, product photo | Gemini 2.5 Flash Lite 0.8, Haiku 5.5 only 0.2 (wrong tags): **route reordered, Flash Lite first** |
+| `frame_review` | finds defects in a real render | Gemini 3.1 Pro and Sonnet 5.5 both 1.0; Sonnet half the cost and a third of the time; Gemini often returns an answer cut by its own reasoning, so the route allows 7000 output tokens |
+| `director_plan` | Aldi shot list (fact check, coverage, variety) | Sonnet 5.5 0.7 at about 0.08 USD; Gemini 3.1 Pro failed twice (answer cut or invalid JSON), kept only as fallback |
+
+Cases not covered: `story_plan` and `creative_direction` (no labelled ground truth for story quality yet). A benchmark of five cases is a smoke test of the routes, not a ranking of the models.
+
+## Caching and duplicate requests
+
+`ai/cache.py`: identical requests (task, messages including images, candidate list) are answered from `ai_cache.db` of the project at no cost; concurrent identical requests make one call; routes with temperature above 0.3 (creative) are not cached unless the caller asks. Image parts count as a fixed 1500 tokens in the budget estimate, so a frame does not look like a 100 kB prompt. Context reduction: frames are sent at 300 to 400 px, the director sees numbered words instead of the whole transcript object.

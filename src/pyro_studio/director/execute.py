@@ -38,6 +38,7 @@ TRANSITION_SFX = {"whip": "whoosh", "whip_right": "whoosh", "slide_up": "whoosh"
                   "zoom": "impact", "flash": "impact", "radial": "swipe", "iris": "swipe", "pixel": "swipe",
                   "blur": "swipe", "slice": "swipe", "squeeze": "swipe", "fade": "", "dissolve": "", "dip": "", "cut": ""}  # fmt: skip
 MIN_SFX_GAP_S = 0.3
+GENERATED_SKINS = {"sc_flowchart", "sc_venn", "sc_blueprint", "sc_iso_blocks", "sc_blob_morph"}
 
 
 @dataclass(frozen=True)
@@ -294,6 +295,9 @@ def render_plan(
                     stage=g.stage,
                 )
             )
+        if any(g.skin in GENERATED_SKINS for g in shot.graphics) and not (r is not None and r.credit):
+            # a generated diagram or illustration is labelled as such (brief, part 10)
+            cues.append(SkinCue(f"{shot.id}_generated", "mesc_credit", shot.start_s, shot.duration_s, content={"text": "Grafik: erzeugt (Pyro Studio)"}))
         if r is not None and r.credit:
             cues.append(
                 SkinCue(

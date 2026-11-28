@@ -1,0 +1,47 @@
+"""Missing assets, failed render jobs, version recovery, caching: the unhappy paths."""
+
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from pyro_studio.ai.ledger import Ledger
+from pyro_studio.assets.library import LibAsset, Library, hamming, perceptual_hash
+from pyro_studio.director.pipeline import ProjectResolver
+from pyro_studio.director.plan import Visual
+from pyro_studio.director.resolve import LibraryResolver
+from pyro_studio.project.models import Asset, Project
+from pyro_studio.visibility import where_it_ran
+
+
+def test_a_missing_asset_is_not_resolved_and_offline_never_fetches(tmp_path: Path) -> None:
+    project = Project(title="x", assets=[Asset(id="a1", kind="image", path=str(tmp_path / "gone.png"), sha256="0" * 64, origin="user")])
+    resolver = LibraryResolver(Library(tmp_path / "lib"), ProjectResolver(project), online=False)
+    assert resolver.resolve(Visual(kind="product_image", asset_id="a1"), 1.0) is None  # file vanished
+    assert resolver.resolve(Visual(kind="stock_video", query="fireworks"), 1.0) is None  # nothing local, offline
+    assert resolver.resolve(Visual(kind="logo_card", label="Lidl"), 1.0) is None
+
+
+def test_library_finds_duplicates_and_keeps_manual_corrections(tmp_path: Path) -> None:
+    lib = Library(tmp_path / "lib")
+    img = tmp_path / "a.png"
+    Image.effect_mandelbrot((64, 64), (-3, -2.5, 2, 2.5), 100).convert("RGB").save(img)
+    big = tmp_path / "b.png"
+    Image.open(img).resize((256, 256)).save(big)  # the same picture, another size
+    first = lib.add(LibAsset(id="x1", kind="image", path=str(img), sha256="a" * 64, title="mandel", tags=("fractal",)))
+    again = lib.add(LibAsset(id="x2", kind="image", path=str(big), sha256="b" * 64, title="mandel big"))
+    assert again.id == first.id and hamming(perceptual_hash(img) or "0", perceptual_hash(big) or "0") <= 3
+    lib.set_manual("x1", tags=["my", "tags"])
+    assert lib.recognise("x1", ["ai", "guess"], "ignored").tags == ("my", "tags")  # a person's correction wins
+    assert [a.id for a in lib.search("tags")] == ["x1"]
+
+
+def test_where_it_ran_shows_local_cloud_and_network(tmp_path: Path) -> None:
+    (tmp_path / "project.json").write_text(json.dumps({
+        "transcripts": [{"engine": "whisper-large-v3", "ran_on": "groq"}],
+        "assets": [{"id": "a", "label": "Gaoo Hammer", "origin": "third_party", "source_url": "https://shop.example/x"}],
+    }), encoding="utf-8")  # fmt: skip
+    Ledger(tmp_path / "ai_ledger.db").record(project="p", task="director_plan", model="m/x", tokens_in=1, tokens_out=1, usd=0.05, latency_ms=10, ok=True, error=None)
+    steps = {(s.name, s.where) for s in where_it_ran(tmp_path)}
+    assert ("speech recognition", "cloud") in steps and ("model: director_plan", "cloud") in steps
+    assert ("asset Gaoo Hammer", "network") in steps and ("speech enhancement", "local") in steps

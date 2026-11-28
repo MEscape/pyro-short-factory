@@ -1,0 +1,500 @@
+{
+ "version": 1,
+ "source": "llm",
+ "duration_s": 21.768181818181816,
+ "shots": [
+  {
+   "id": "s00",
+   "start_s": 0.0,
+   "end_s": 1.219,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "AB DEM 3. DEZEMBER",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Hook mit Datum, Sprecher zeigt auf die Kamera",
+   "reason": "Das Gesicht und die Geste tragen den Einstieg."
+  },
+  {
+   "id": "s01",
+   "start_s": 1.219,
+   "end_s": 2.031,
+   "visual": {
+    "kind": "logo_card",
+    "asset_id": null,
+    "query": null,
+    "label": "Aldi Süd"
+   },
+   "camera": "push_in",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.8,
+     "content": {
+      "headline": "BEI ALDI SÜD",
+      "y": 260,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Händler zeigen, sobald er genannt wird",
+   "reason": "Aldi Süd wird in diesem Abschnitt gesprochen."
+  },
+  {
+   "id": "s02",
+   "start_s": 2.031,
+   "end_s": 3.424,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks bursting night sky",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.3,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "JUGENDFEUERWERK",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Echtes Feuerwerk zum Wort Jugendfeuerwerk",
+   "reason": "Das Bild passt wörtlich zum Gesagten und bringt Footage in den Schnitt."
+  },
+  {
+   "id": "s03",
+   "start_s": 3.424,
+   "end_s": 4.351,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "supermarket shelves aisle shopping",
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Kaufen im Supermarkt andeuten",
+   "reason": "Passt zu 'zu kaufen' und bleibt ohne Text im Bild."
+  },
+  {
+   "id": "s04",
+   "start_s": 4.351,
+   "end_s": 5.424,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "slice",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.9,
+     "content": {
+      "headline": "DIESE DREI ARTIKEL",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Die Zahl Drei groß setzen",
+   "reason": "Zeigt die Struktur des Videos."
+  },
+  {
+   "id": "s05",
+   "start_s": 5.424,
+   "end_s": 7.115,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.2,
+     "duration_s": 1.3,
+     "content": {
+      "headline": "BESSER GENAUER ANSEHEN",
+      "y": 260,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Direkte Ansprache mit Zeigegeste",
+   "reason": "Der Sprecher wendet sich an die Zuschauer."
+  },
+  {
+   "id": "s06",
+   "start_s": 7.115,
+   "end_s": 8.387,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "firework rockets launching",
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "sc_fx_speed_lines",
+     "at_s": 0.0,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Platz 3 ankündigen",
+   "reason": "Die Zahl und das Wort Platz wurden gesprochen."
+  },
+  {
+   "id": "s07",
+   "start_s": 8.387,
+   "end_s": 9.343,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.9,
+     "content": {
+      "headline": "PYRO SUPERSTARS",
+      "y": 260,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    },
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.3,
+     "duration_s": 0.7,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 45.0,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Produkt auf Platz 3 zeigen",
+   "reason": "Der Name fällt genau hier."
+  },
+  {
+   "id": "s08",
+   "start_s": 9.343,
+   "end_s": 10.405,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.0,
+     "duration_s": 1.0,
+     "content": {
+      "price": "8,99 EUR",
+      "headline": "PYRO SUPERSTARS"
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    },
+    {
+     "skin": "mesc_circle",
+     "at_s": 0.5,
+     "duration_s": 0.5,
+     "content": {
+      "x": 760,
+      "y": 1000,
+      "r": 190
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Preis auf dem Produkt",
+   "reason": "Der Preis gehört zum Produkt im Bild."
+  },
+  {
+   "id": "s09a",
+   "start_s": 10.405,
+   "end_s": 11.781,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks display",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "zoom",
+   "transition_s": 0.22,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": ""
+  },
+  {
+   "id": "s09b",
+   "start_s": 11.781,
+   "end_s": 13.246,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09c",
+   "start_s": 13.246,
+   "end_s": 14.624,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09d",
+   "start_s": 14.624,
+   "end_s": 16.087,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09e",
+   "start_s": 16.087,
+   "end_s": 17.468,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09f",
+   "start_s": 17.468,
+   "end_s": 18.927,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09g",
+   "start_s": 18.927,
+   "end_s": 20.311,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s09h",
+   "start_s": 20.311,
+   "end_s": 21.768,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "",
+   "reason": "split from s09: the picture changes framing, not standing still"
+  }
+ ],
+ "music_mood": "hype",
+ "music_query": "hype",
+ "avoid": [
+  "Logo oder Name eines anderen Händlers als Aldi Süd",
+  "Produktbild vor der Nennung des Produkts",
+  "Preis-Tag ohne das zugehörige Produkt",
+  "erfundene Specs, Brenndauer, Schusszahlen oder Rabatte",
+  "Stock-Clips mit Text im Bild, Menschen mit Gesicht in Nahaufnahme oder Marken",
+  "Gratis-Füllclips ohne Bezug zum gesprochenen Wort"
+ ],
+ "notes": [
+  "Schneller Aldi-Süd-Countdown: Der Sprecher macht den Hook, danach wechseln sich Feuerwerks-B-Roll, Produktbilder und MESC-Grafiken ab (Platz 3, Platz 2, persönliches Highlight). Die Preise erscheinen als gelbe Tags direkt auf dem passenden Produkt. Am Ende stellt der Sprecher die Frage an die Zuschauer.",
+  "last shot extended to the final word",
+  "s04: graphic dropped, it showed a number that was not spoken",
+  "s06: graphic dropped, it showed a number that was not spoken",
+  "7 extra match cuts from shots longer than 2.2s",
+  "1 cards replaced by footage",
+  "1 transitions added for variety",
+  "7 cuts aligned to the beat of the music"
+ ]
+}

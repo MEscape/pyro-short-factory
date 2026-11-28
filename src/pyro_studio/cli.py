@@ -93,6 +93,13 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--voice-speed", type=float, default=None, help="1.1 tightens slow delivery")
     build.add_argument("--no-captions", action="store_true", help="hide the spoken-word captions")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
+    direct = sub.add_parser("direct", help="directed Short: plan, render, review, improve (MESC look)")
+    direct.add_argument("raw", type=Path)
+    direct.add_argument("out", type=Path)
+    direct.add_argument("--rounds", type=int, default=3)
+    direct.add_argument("--no-llm", action="store_true", help="rules director only, no model cost")
+    direct.add_argument("--evidence", type=Path, default=None, help="folder for per-round metrics and sheets")
+    direct.add_argument("--budget", type=float, default=3.0, help="model budget in USD for this project")
     make = sub.add_parser("make", help="raw recording to finished Short in one go")
     make.add_argument("raw", type=Path)
     make.add_argument("out", type=Path)
@@ -126,6 +133,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     store = ProjectStore(args.project)
     try:
+        if args.cmd == "direct":
+            from pyro_studio.ai.session import make_router
+            from pyro_studio.assets.library import Library
+            from pyro_studio.assets.recognise import check_asset
+            from pyro_studio.director import loop
+            from pyro_studio.director.pipeline import ProjectResolver, prepare
+            from pyro_studio.director.resolve import LibraryResolver
+
+            prep = prepare(args.raw, args.project)
+            router = make_router(args.project, prep.project.id, budget_usd=args.budget)
+            resolver = LibraryResolver(
+                Library(), ProjectResolver(prep.project), checker=lambda p, q: check_asset(router, p, q)
+            )
+            rounds = loop.improve(
+                prep, args.raw, args.out, args.project / "build", args.evidence or args.project / "evidence",
+                resolver=resolver, router=None if args.no_llm else router, rounds=args.rounds,
+            )  # fmt: skip
+            last = rounds[-1]
+            print(f"{args.out}: {last.report.to_dict()}")
+            return 0 if not last.report.failures() else 2
         if args.cmd == "make":
             result = make_short(
                 args.raw,

@@ -29,7 +29,7 @@ def decode_frames(
     video: Path, fps: float = 4.0, alpha: bool = False, codec: str | None = None
 ) -> np.ndarray:
     """Frames as an array (n, H, W) luma, or (n, H, W) alpha for the graphics layer."""
-    vf = f"fps={fps},scale={W}:{H}" + (",alphaextract" if alpha else ",format=gray")
+    vf = (f"alphaextract,fps={fps},scale={W}:{H}" if alpha else f"fps={fps},scale={W}:{H},format=gray")
     cmd = ["ffmpeg", "-v", "error"]
     if codec:
         cmd += ["-c:v", codec]

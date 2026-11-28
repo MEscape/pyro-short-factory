@@ -86,3 +86,21 @@ Verified on this machine (2026-11-28): HyperFrames 0.9.5 and its headless Chrome
 ## TD-16 Rule-based creative director first — decided
 
 `creative/planner.py` turns spoken facts into graphics with regular expressions. It is deterministic, testable and cannot add a claim that was not said. A language-model director producing the same `ScenePlan` is the planned extension for formats the rules do not cover; it must pass the same QC.
+
+## Decisions of the director rebuild (2026-11-28)
+
+**TD-14: MESC identity by porting media-house skins, not by restyling.** The owner's channel identity (dark blue-black grid, white bold italic type with glow, yellow price tags, white arrows, logo cards) is carried by the media-house skin engine. `graphics/skins/*.js` are copies (the owner's own code, fonts under OFL) plus new `mesc_*` skins; the old paper, orange and yellow-sticker components stay only as legacy code. Consequence: the media-house planner and layout engine are not ported, only the skins and a small composer (`graphics/overlay.py`).
+
+**TD-15: ffmpeg picture track plus one transparent HyperFrames layer.** Shots, camera moves, grading, transitions and face-aware cropping are ffmpeg; all graphics are one WebM with alpha. Reason: frame-accurate cuts, cache per shot, xfade transitions that do not move cut points, and one browser render instead of one per graphic. Cost: the graphics layer is the slowest step.
+
+**TD-16: the render is a job graph.** `orchestrator.py` runs independent jobs in parallel with retries, cancel, persisted state and recovery; job ids carry content digests.
+
+**TD-17: stock footage only from sources that state a licence.** Wikimedia Commons, archive.org, YouTube CC BY (yt-dlp reports the licence), Pexels and Pixabay when a key exists. A vision model vets every clip (relevant, no text, no watermark) once; the verdict is stored in the library. Credit text (shortened) is shown while the material is on screen.
+
+**TD-18: music.** The owner states permission for the YouTube creator YungBrooke ("Yung Broke"); 17 original tracks (no remakes of other artists' songs) are catalogued with measured tempo, key, loudness and start point, and the licence note "owner states permission". Selection by mood and speaking pace; cuts align to beats within 90 ms; speech ducks the music; the synthesized bed is only the fallback. Audio files are never committed (`library/assets/` is git-ignored).
+
+**TD-19: plan data, not generated code.** The director produces a `DirectorPlan` (validated JSON). A model never writes JavaScript or ffmpeg graphs for a Short; skins and filters are reviewed code.
+
+**TD-20: face detection with the OpenCV Haar cascade.** Local, no model download, enough for a seated speaker; replaced by media-house's MediaPipe engines only if a moving speaker needs it.
+
+**TD-21: AI answer cache.** Identical requests (task, messages, candidates) are answered from SQLite and concurrent duplicates make one call; creative tasks with temperature above 0.3 are not cached unless asked.

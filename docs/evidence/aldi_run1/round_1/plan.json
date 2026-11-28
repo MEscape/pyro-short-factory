@@ -1,0 +1,591 @@
+{
+ "version": 1,
+ "source": "llm",
+ "duration_s": 21.768181818181816,
+ "shots": [
+  {
+   "id": "s00",
+   "start_s": 0.0,
+   "end_s": 1.219,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "AB DEM 3. DEZEMBER",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Hook mit Datum",
+   "reason": "Gesicht und Gestik tragen den Einstieg"
+  },
+  {
+   "id": "s01",
+   "start_s": 1.219,
+   "end_s": 2.031,
+   "visual": {
+    "kind": "logo_card",
+    "asset_id": null,
+    "query": null,
+    "label": "Aldi Süd"
+   },
+   "camera": "punch",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Händler nennen",
+   "reason": "Aldi Süd wird genannt"
+  },
+  {
+   "id": "s02",
+   "start_s": 2.031,
+   "end_s": 3.424,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks exploding night sky",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.2,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "JUGENDFEUERWERK",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Jugendfeuerwerk bebildern",
+   "reason": "Literal passende Feuerwerksszene"
+  },
+  {
+   "id": "s03",
+   "start_s": 3.424,
+   "end_s": 4.678,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "sc_fx_sparks",
+     "at_s": 0.0,
+     "duration_s": 1.2,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Übergang zur Liste",
+   "reason": "Funken als Energie-Beat ohne fremdes Motiv"
+  },
+  {
+   "id": "s04",
+   "start_s": 4.678,
+   "end_s": 5.896,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": "drei Artikel"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.2,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "DREI ARTIKEL",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Anzahl betonen",
+   "reason": "Die Zahl drei wurde gesagt"
+  },
+  {
+   "id": "s05",
+   "start_s": 5.896,
+   "end_s": 7.115,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Aufforderung mit Gestik",
+   "reason": "Direkte Ansprache, Hand zeigt mit"
+  },
+  {
+   "id": "s06",
+   "start_s": 7.115,
+   "end_s": 8.387,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": "Platz 3"
+   },
+   "camera": "punch",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "AUF PLATZ 3",
+      "y": 700,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Ranking eröffnen",
+   "reason": "Platzierung als Orientierung"
+  },
+  {
+   "id": "s07",
+   "start_s": 8.387,
+   "end_s": 9.343,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.2,
+     "duration_s": 0.8,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 90.0,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Produkt zeigen",
+   "reason": "Pyro Superstars wird genannt"
+  },
+  {
+   "id": "s08",
+   "start_s": 9.343,
+   "end_s": 10.405,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.05,
+     "duration_s": 0.95,
+     "content": {
+      "price": "8,99 EUR",
+      "headline": "PYRO SUPERSTARS"
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Preis zeigen",
+   "reason": "Preis wurde genannt"
+  },
+  {
+   "id": "s09",
+   "start_s": 10.405,
+   "end_s": 11.374,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": "Platz 2"
+   },
+   "camera": "punch",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.9,
+     "content": {
+      "headline": "AUF PLATZ 2",
+      "y": 700,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Nächster Rang",
+   "reason": "Rhythmus des Rankings halten"
+  },
+  {
+   "id": "s10",
+   "start_s": 11.374,
+   "end_s": 12.593,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_circle",
+     "at_s": 0.3,
+     "duration_s": 0.9,
+     "content": {
+      "x": 540,
+      "y": 800,
+      "r": 190
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Produkt zeigen",
+   "reason": "Pyrokiste wird genannt"
+  },
+  {
+   "id": "s11",
+   "start_s": 12.593,
+   "end_s": 14.533,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "drift",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.2,
+     "duration_s": 1.5,
+     "content": {
+      "price": "4,99 EUR",
+      "headline": "PYROKISTE"
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Preis zeigen",
+   "reason": "Preis wurde bei Wort 39 genannt"
+  },
+  {
+   "id": "s12",
+   "start_s": 14.533,
+   "end_s": 15.715,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "MEIN PERSÖNLICHES HIGHLIGHT",
+      "y": 1100,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Persönliche Empfehlung",
+   "reason": "Gesicht für Überzeugung, Kontrast zum Produktblock"
+  },
+  {
+   "id": "s13",
+   "start_s": 15.715,
+   "end_s": 16.933,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_e25c0793934d",
+    "query": null,
+    "label": "Dicke Brummer XXL"
+   },
+   "camera": "punch",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.2,
+     "duration_s": 0.9,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 90.0,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Highlight-Produkt",
+   "reason": "Dicke Brummer wird genannt"
+  },
+  {
+   "id": "s14",
+   "start_s": 16.933,
+   "end_s": 18.28,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_e25c0793934d",
+    "query": null,
+    "label": "Dicke Brummer XXL"
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.4,
+     "duration_s": 0.945,
+     "content": {
+      "price": "1,99 EUR",
+      "headline": "DICKE BRUMMER"
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Preis-Pointe",
+   "reason": "Niedrigster Preis, Pointe bei 1,99 Euro"
+  },
+  {
+   "id": "s15",
+   "start_s": 18.28,
+   "end_s": 19.093,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": "jetzt seid ihr dran"
+   },
+   "camera": "push_in",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.7,
+     "content": {
+      "headline": "JETZT SEID IHR DRAN",
+      "y": 700,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Call to Action",
+   "reason": "Übergang zur Frage"
+  },
+  {
+   "id": "s16",
+   "start_s": 19.093,
+   "end_s": 20.311,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": "Welchen Artikel"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "WELCHEN ARTIKEL WÜRDET IHR",
+      "y": 700,
+      "size": 150,
+      "highlight": []
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Frage visualisieren",
+   "reason": "Gesprochene Worte als Headline"
+  },
+  {
+   "id": "s17",
+   "start_s": 20.311,
+   "end_s": 21.768,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Schlussfrage an die Zuschauer",
+   "reason": "Offene Hände, direkter Blick zum Abschluss"
+  }
+ ],
+ "music_mood": "hype",
+ "music_query": "hype",
+ "avoid": [
+  "Logos anderer Händler als Aldi Süd",
+  "generische Stock-Clips von Menschen oder Einkaufswagen",
+  "erfundene Specs, Rabatte oder Produktnamen auf Grafiken",
+  "Produktbilder vor ihrer Nennung",
+  "Sprecher-Dauerbild ohne Gestik"
+ ],
+ "notes": [
+  "Schneller Aldi-Süd-Countdown mit drei Artikeln. Der Sprecher macht Hook, Reaktion und Schlussfrage. Dazwischen laufen Logo, Produktbilder, Preis-Tags und MESC-Grafiken, etwa alle 1,2 Sekunden ein neues Bild.",
+  "s04: graphic dropped, it showed a number that was not spoken",
+  "8 cuts aligned to the beat of the music"
+ ]
+}

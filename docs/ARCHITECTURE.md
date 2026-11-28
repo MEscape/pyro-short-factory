@@ -102,3 +102,7 @@ Safe execution:
 | Reference Shorts not analyzed | style guess | collect downloadable files (`REFERENCE_ANALYSIS.md`) |
 | Claude Agent SDK auth and cost | unusable or expensive | API key or cloud provider only, budget cap, optional feature |
 | Windows Smart App Control blocking native libs | analysis fails | graceful degradation, already present in media-house |
+
+## Director architecture (added 2026-11-28)
+
+See `docs/DIRECTOR.md` (flow and plan), `docs/RENDERING.md` (render graph, caches, tiers), `docs/COMPONENTS.md` (graphics catalogue), `docs/API.md` (examples). New packages: `director/` (plan, rules, llm, repair, execute, resolve, scene, edit_plan, review, loop), `render/` (shots, assemble, background, face, vfx, proxy helpers), `graphics/` (overlay, catalogue, skins), `assets/` (library, providers, stock, recognise), `audio/` (music_library, sfx_library), `quality/` (rhythm, pixel_qc), `orchestrator.py`, `knowledge.py`, `resolve_export.py`, `creative/` (plan_actions, learning), `agents/sessions.py`, `studio/` (plan_model, panels).

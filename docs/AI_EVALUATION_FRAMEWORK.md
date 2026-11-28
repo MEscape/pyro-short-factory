@@ -47,3 +47,16 @@ The references run at roughly 0.5 to 1 graphics per second. The Aldi Short is in
 ## Rule for changes to prompts, models and rules
 
 Compare against the existing recordings and tests before adopting a change; keep the old route or prompt until the comparison is written down. Learning from approvals may propose rule changes but never applies them without a person.
+
+## Layers added with the director (2026-11-28)
+
+| Layer | What | Where |
+|---|---|---|
+| Rhythm | shot changes per second, visual events per second, longest still, transition kinds, speaker and footage share, loudness; from the render record and from the pixels | `quality/rhythm.py`, targets in `docs/REFERENCE_ANALYSIS.md` |
+| Pixel and mix QC | black and frozen stretches, text touching the edge (alpha of the graphics layer), bright caption band, speech masking, music gaps, effect clutter, sfx overuse, repeated assets | `quality/pixel_qc.py` |
+| Independent vision review | two contact sheets plus metrics to a model of another family; scores for hook, rhythm, relevance, identity, readability, polish and a defect list with times | `director/review.py`, per round in `docs/evidence/<clip>/round_N/review.json` |
+| Asset check | each stock clip: relevant, no text, no watermark, quality | `assets/recognise.py` |
+| Model benchmark | fixed cases per route | `ai/benchmark.py`, `docs/AI_BENCHMARK.md` |
+| Approved and rejected decisions | creative profile with approval, scopes global, project, context | `creative/learning.py` |
+
+What the review cannot do: hear. Sound is judged by measurements only (loudness, masking, gaps, sfx density, sync of effects to cuts).

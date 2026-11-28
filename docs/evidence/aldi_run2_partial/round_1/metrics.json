@@ -1,0 +1,17 @@
+{
+ "duration_s": 21.768,
+ "shots": 17,
+ "shot_changes_per_s": 0.735,
+ "visual_events_per_s": 1.103,
+ "longest_still_s": 1.5,
+ "transition_kinds": 4,
+ "speaker_share": 0.134,
+ "footage_share": 0.228,
+ "pixel_cuts_per_s": 0.23,
+ "lufs": -14.1,
+ "failures": [
+  "visual events 1.10/s < 1.2"
+ ],
+ "plan_source": "llm",
+ "cost_usd": 0.1234
+}

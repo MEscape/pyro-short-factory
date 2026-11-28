@@ -1,0 +1,62 @@
+{
+ "scores": {
+  "hook": 6.0,
+  "rhythm": 6.0,
+  "relevance": 6.0,
+  "identity": 7.0,
+  "readability": 5.0,
+  "polish": 4.0
+ },
+ "verdict": "needs_work",
+ "summary": "The MESC look (dark blue grid, white italic headlines, yellow price tags) is in place and the cut rate is acceptable. The edit has real defects, though. Price tags show wrong or inconsistent values (0,64 EUR, 0,19 EUR) that contradict the spoken prices. Several frames are nearly empty with only a caption. Price tags and headlines are cropped at the edge. The Platz 3 price tag is missing or cut off at the top. Footage and transition variety are far below target. The headline overlays are partly garbled or overlapping, and some captions duplicate the headline.",
+ "issues": [
+  {
+   "time_s": 13.2,
+   "severity": "high",
+   "problem": "Price tag reads \"0,64 EUR\" and then a second tag \"4,99 EUR\" overlaps it. The wrong number contradicts the spoken 4,99 euro. The tags are also oversized and cropped at the right edge.",
+   "fix": "Show only one tag with the correct price (4,99 EUR), scaled to fit inside the frame, and remove the animation glitch that shows intermediate counter values."
+  },
+  {
+   "time_s": 17.7,
+   "severity": "high",
+   "problem": "Tag shows \"0,19 EUR\" while the speaker says 1,99 euro, and the tag covers most of the product. The price counts up or is wrong.",
+   "fix": "Show the final 1,99 EUR tag, smaller and placed beside or below the product, so the product stays visible."
+  },
+  {
+   "time_s": 9.5,
+   "severity": "high",
+   "problem": "The yellow price tag for 8,99 EUR is cut off at the top edge, with only the bottom sliver visible. The price exists only as a caption, so the key graphic is lost.",
+   "fix": "Move the whole tag into the frame and show it fully next to the Pyro Superstars box."
+  },
+  {
+   "time_s": 5.0,
+   "severity": "high",
+   "problem": "Empty or near-empty frames (4.1s sparkle, 5.0s, 5.9s, 10.4s, 11.3s, 18.6s, 19.5s) show only a faint headline and a caption on a blank blue grid. They read as dead frames and have no B-roll or product shot.",
+   "fix": "Fill these beats with fireworks B-roll, Aldi store shots, product images or the speaker. Footage is only 6% against a 20% target."
+  },
+  {
+   "time_s": 19.5,
+   "severity": "medium",
+   "problem": "Headline overlays are garbled and hard to read: \"MEIN PERSÖNLICHESHIGHLIGHT\" run together, \"WELCHEN ARTIKEL WÜRDET IHR\" with a tiny, faded \"IHR\", and \"JETZT SEID IHR\" with a ghosted word. They duplicate the caption below and the sizes are inconsistent.",
+   "fix": "Use one consistent headline size with correct word spacing and no ghost words. Avoid repeating the caption text in the headline."
+  },
+  {
+   "time_s": 0.5,
+   "severity": "medium",
+   "problem": "The headline \"AB DEM 3. DEZEMBER\" sits over the speaker's torso directly above an almost identical caption, so the text is doubled and cluttered. The caption also splits \"3\" from \"DEZEMBER\".",
+   "fix": "Keep the headline and drop the redundant caption, or move it clear of the speaker. Break captions at natural phrase boundaries."
+  },
+  {
+   "time_s": 2.3,
+   "severity": "medium",
+   "problem": "The fireworks B-roll carries a long credit line that is cut off at the edge (\"Creative Commons Attribution licens…\"). The ghosted \"JUGENDFEUERWERK\" headline is barely legible against the smoke.",
+   "fix": "Shorten the credit so it fits, and give the headline a solid white fill with a stronger glow or a dark backing."
+  },
+  {
+   "time_s": 12.2,
+   "severity": "low",
+   "problem": "Only 2 transition kinds are used, and the footage is mostly static product stills. The red circle on the Pyrokiste box covers the product name without adding anything.",
+   "fix": "Add varied transitions such as zoom, whip and glitch. Add motion to the product shots, and make the circle or arrow point at a meaningful detail."
+  }
+ ]
+}
