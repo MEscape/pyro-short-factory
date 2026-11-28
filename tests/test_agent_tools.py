@@ -141,6 +141,9 @@ def test_mcp_server_exposes_exactly_the_narrow_tools_and_answers(workspace: Work
         "run_qc",
         "story_edit",
         "undo",
+        "list_drafts",
+        "validate_draft",
+        "preview_draft",
     }
     assert "Der Pack" in str(result)
 
@@ -168,3 +171,60 @@ def test_frames_are_returned_as_small_jpegs(tmp_path: Path) -> None:
     image = small_jpeg(frame)
     assert image._format == "jpeg"
     assert len(image.data or b"") < 50_000
+
+
+GOOD_DRAFT = {
+    "name": "ember_chip",
+    "description": "Small orange chip with a short word, used by the tests.",
+    "params": {"word": {"type": "string", "default": "Hot"}},
+    "html": '<div [[attrs]] style="position:absolute;left:300px;top:800px;background:#ff5a1f;color:#fff">[[word]]</div>',
+    "js": ['tl.to("#[[node]]",{opacity:1,duration:0.3},[[start]]);'],
+}
+
+
+@pytest.fixture
+def drafts(workspace: Workspace, tmp_path: Path) -> Workspace:
+    folder = tmp_path / "drafts"
+    folder.mkdir()
+    (folder / "ember_chip.json").write_text(json.dumps(GOOD_DRAFT))
+    (folder / "bad_chip.json").write_text(
+        json.dumps({**GOOD_DRAFT, "name": "bad_chip", "html": "<script>x</script>[[attrs]]"})
+    )
+    return Workspace(workspace.root, folder)
+
+
+def test_drafts_are_listed_validated_and_bad_ones_explain_themselves(drafts: Workspace) -> None:
+    assert drafts.list_drafts() == ["bad_chip.json", "ember_chip.json"]
+    ok = drafts.validate_draft("ember_chip.json")
+    assert ok["ok"]
+    assert "word" in ok["parameters"]["properties"]
+    with pytest.raises(ToolError, match="scripts"):
+        drafts.validate_draft("bad_chip.json")
+
+
+@pytest.mark.parametrize(
+    "bad", ["../x.json", "a/b.json", "Ember.json", "ember_chip.txt", "x.json", "ember_chip.json/.."]
+)
+def test_draft_names_cannot_leave_the_drafts_folder(drafts: Workspace, bad: str) -> None:
+    with pytest.raises(ToolError):
+        drafts.validate_draft(bad)
+
+
+def test_without_a_drafts_folder_nothing_is_available(workspace: Workspace) -> None:
+    assert workspace.list_drafts() == []
+    with pytest.raises(ToolError, match="no drafts folder"):
+        workspace.validate_draft("ember_chip.json")
+
+
+def test_preview_time_is_limited(drafts: Workspace) -> None:
+    with pytest.raises(ToolError, match=r"between 0 and 2.6"):
+        drafts.preview_draft("ember_chip.json", {}, 9.0)
+
+
+@pytest.mark.slow
+def test_preview_renders_a_real_frame_of_a_draft(drafts: Workspace) -> None:
+    png = drafts.preview_draft("ember_chip.json", {"word": "Boom"}, 1.2)
+    from PIL import Image as PilImage
+
+    with PilImage.open(png) as image:
+        assert image.size == (1080, 1920)

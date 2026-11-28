@@ -8,12 +8,16 @@ is addressed by a plain name that is checked before use.
 
 import json
 import re
+import tempfile
 from pathlib import Path
 from typing import Any
 
-from pyro_studio.creative.plan import ScenePlan
+from pyro_studio.assets.textures import save_paper
+from pyro_studio.creative.plan import AssetRef, Cue, ScenePlan
 from pyro_studio.graphics import hyperframes
-from pyro_studio.graphics.components import CATALOG
+from pyro_studio.graphics.components import CATALOG, LIBRARY_RENDERERS
+from pyro_studio.graphics.compose import build_project
+from pyro_studio.graphics.templates import TemplateError, load_template
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import Project
 from pyro_studio.project.store import ProjectStore
@@ -22,6 +26,7 @@ from pyro_studio.quality.checks import check_video
 NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 STEM = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 MAX_FRAMES = 6
+DRAFT = re.compile(r"^[a-z][a-z0-9_]{2,31}\.json$")
 EDIT_OPS = {"remove_segment", "reorder_segment"}  # no wholesale set_story for agents
 
 
@@ -30,8 +35,9 @@ class ToolError(ValueError):
 
 
 class Workspace:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, drafts: Path | None = None) -> None:
         self.root = root.resolve()
+        self.drafts = drafts.resolve() if drafts else None
 
     def _dir(self, name: str) -> Path:
         if not NAME.match(name):
@@ -161,6 +167,67 @@ class Workspace:
         words = [(w, s, e) for w, s, e in saved.get("words", [])]
         report = check_video(video, ScenePlan.model_validate(saved["plan"]), project, words)
         return {"ok": report.ok, "findings": [vars(f) for f in report.findings]}
+
+    # ------------------------------------------------------------------ component drafts
+
+    def _draft(self, filename: str) -> Path:
+        if self.drafts is None:
+            raise ToolError("this server has no drafts folder")
+        if not DRAFT.match(filename):
+            raise ToolError(
+                "a draft file is named like 'ember_chip.json' (lower case, digits, '_')"
+            )
+        path = (self.drafts / filename).resolve()
+        if path.parent != self.drafts or not path.exists():
+            raise ToolError(f"{filename} does not exist in the drafts folder")
+        return path
+
+    def list_drafts(self) -> list[str]:
+        if self.drafts is None:
+            return []
+        return sorted(p.name for p in self.drafts.glob("*.json") if DRAFT.match(p.name))
+
+    def validate_draft(self, filename: str) -> dict[str, Any]:
+        try:
+            component = load_template(self._draft(filename))
+        except TemplateError as error:
+            raise ToolError(str(error)) from error
+        return {
+            "ok": True,
+            "name": component.spec.name,
+            "parameters": component.params.model_json_schema(),
+        }
+
+    def preview_draft(self, filename: str, params: dict[str, Any], at_s: float = 1.2) -> Path:
+        """Render the draft on the paper background and return one PNG frame of it."""
+        try:
+            component = load_template(self._draft(filename))
+        except TemplateError as error:
+            raise ToolError(str(error)) from error
+        if not 0.0 <= at_s <= 2.6:
+            raise ToolError("the preview lasts 3 seconds: choose at_s between 0 and 2.6")
+        name = component.spec.name
+        cue = Cue(id="preview", component=name, start_s=0.2, end_s=2.8, params=params)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            paper = save_paper(work / "paper.png")
+            plan = ScenePlan(
+                duration_s=3.0,
+                background="paper",
+                assets={"paper": AssetRef(path=str(paper))},
+                cues=(cue,),
+            )
+            LIBRARY_RENDERERS[name] = component.render
+            try:
+                scene = build_project(plan, work / "scene", gsap_js=hyperframes.locate().gsap)
+                frames = hyperframes.snapshot(scene, [at_s], work / "snap")
+                out = self.drafts / f"{name}.preview.png"  # type: ignore[union-attr]
+                out.write_bytes(frames[0].read_bytes())
+            except (TemplateError, hyperframes.RendererError, ValueError) as error:
+                raise ToolError(f"preview failed: {str(error)[:300]}") from error
+            finally:
+                LIBRARY_RENDERERS.pop(name, None)
+        return out
 
     # ------------------------------------------------------------------ reversible edits
 

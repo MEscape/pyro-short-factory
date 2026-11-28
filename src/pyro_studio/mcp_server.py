@@ -17,6 +17,7 @@ from mcp.server.mcpserver.exceptions import ToolError as McpToolError
 from PIL import Image as PilImage
 
 from pyro_studio.agent_tools import ToolError, Workspace
+from pyro_studio.graphics.templates import register_library
 
 INSTRUCTIONS = (
     "Pyro Studio builds explanatory fireworks Shorts. Inspect a project, read its plan, look at "
@@ -49,8 +50,10 @@ def small_jpeg(path: Path) -> Image:
     return Image(data=buffer.getvalue(), format="jpeg")
 
 
-def create_server(root: Path) -> MCPServer:
-    workspace = Workspace(root)
+def create_server(root: Path, drafts: Path | None = None, library: Path | None = None) -> MCPServer:
+    if library is not None and library.exists():
+        register_library(library)
+    workspace = Workspace(root, drafts)
     server = MCPServer("pyro-studio", instructions=INSTRUCTIONS)
 
     @server.tool()
@@ -91,6 +94,24 @@ def create_server(root: Path) -> MCPServer:
 
     @server.tool()
     @_guard
+    def list_drafts() -> list[str]:
+        """Component drafts (JSON files) the agent has written in its drafts folder."""
+        return workspace.list_drafts()
+
+    @server.tool()
+    @_guard
+    def validate_draft(filename: str) -> dict[str, Any]:
+        """Check a draft component and return its parameter schema, or say what to fix."""
+        return workspace.validate_draft(filename)
+
+    @server.tool()
+    @_guard
+    def preview_draft(filename: str, params: dict[str, Any], at_s: float = 1.2) -> Image:
+        """Render a draft component on the paper background and return one frame (JPEG)."""
+        return small_jpeg(workspace.preview_draft(filename, params, at_s))
+
+    @server.tool()
+    @_guard
     def run_qc(name: str, built: str = "short") -> dict[str, Any]:
         """Quality control of a built Short: size, loudness, overlaps, claims, licences."""
         return workspace.run_qc(name, built)
@@ -116,10 +137,14 @@ def create_server(root: Path) -> MCPServer:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if len(args) != 1:
-        print("usage: python -m pyro_studio.mcp_server <projects folder>", file=sys.stderr)
+    if not 1 <= len(args) <= 3:
+        print(
+            "usage: python -m pyro_studio.mcp_server <projects> [drafts] [library]", file=sys.stderr
+        )
         return 2
-    create_server(Path(args[0])).run("stdio")
+    drafts = Path(args[1]) if len(args) > 1 else None
+    library = Path(args[2]) if len(args) > 2 else None
+    create_server(Path(args[0]), drafts, library).run("stdio")
     return 0
 
 
