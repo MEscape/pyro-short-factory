@@ -7,6 +7,16 @@ from pyro_studio.project.models import Project
 
 FADE_S = 0.012  # short fades at every join avoid clicks
 
+# Speech enhancement, kept natural: rumble out, steady noise reduced by 12 dB (never more, it
+# makes voices watery), clicks and clipping repaired, a little mud out and presence in, sibilance
+# tamed, one gentle compressor for an even level. Loudness is set by the final mix.
+SPEECH_CHAIN = (
+    "highpass=f=80,afftdn=nr=12:nf=-30:tn=1,adeclick,adeclip,"
+    "equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.0:g=2,"
+    "deesser=i=0.35:f=0.5,"
+    "acompressor=threshold=-21dB:ratio=2.5:attack=12:release=180:makeup=2"
+)
+
 
 class RenderError(RuntimeError):
     pass
@@ -41,7 +51,9 @@ def to_output_s(ranges: list[tuple[str, int, int]], source_id: str, source_us: i
     return None
 
 
-def render_voice(project: Project, out: Path, *, pad_us: int = 60_000, speed: float = 1.0) -> Path:
+def render_voice(
+    project: Project, out: Path, *, pad_us: int = 60_000, speed: float = 1.0, enhance: bool = True
+) -> Path:
     """The cut speech as a 48 kHz mono WAV (audio only, so fast), levelled to -16 LUFS.
 
     `speed` > 1 speeds the speech up without changing its pitch; 1.1 tightens slow delivery.
@@ -61,7 +73,8 @@ def render_voice(project: Project, out: Path, *, pad_us: int = 60_000, speed: fl
         labels.append(f"[a{i}]")
     tempo = f"atempo={speed:.4f}," if abs(speed - 1.0) > 1e-6 else ""
     parts.append(
-        f"{''.join(labels)}concat=n={len(ranges)}:v=0:a=1,{tempo}highpass=f=80,"
+        f"{''.join(labels)}concat=n={len(ranges)}:v=0:a=1,{tempo}"
+        f"{SPEECH_CHAIN if enhance else 'highpass=f=80'},"
         "loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=mono[a]"
     )
     cmd = [
