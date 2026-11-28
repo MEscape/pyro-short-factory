@@ -45,3 +45,19 @@ def test_where_it_ran_shows_local_cloud_and_network(tmp_path: Path) -> None:
     steps = {(s.name, s.where) for s in where_it_ran(tmp_path)}
     assert ("speech recognition", "cloud") in steps and ("model: director_plan", "cloud") in steps
     assert ("asset Gaoo Hammer", "network") in steps and ("speech enhancement", "local") in steps
+
+
+def test_baked_in_black_bars_are_cropped_away(tmp_path: Path) -> None:
+    import subprocess
+
+    from pyro_studio.assets import stock
+
+    barred = tmp_path / "barred.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=3", "-vf", "pad=640:1136:0:388:black", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(barred)], check=True)
+    cropped = stock.autocrop(barred)
+    assert cropped != barred and cropped.exists()
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", str(cropped)], capture_output=True, text=True, check=True)
+    assert int(out.stdout.strip()) < 400  # the bars are gone
+    clean = tmp_path / "clean.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clean)], check=True)
+    assert stock.autocrop(clean) == clean

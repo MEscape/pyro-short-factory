@@ -119,3 +119,25 @@ def ensure_footage(plan: DirectorPlan, min_share: float = 0.22) -> DirectorPlan:
     if swapped:
         plan.notes.append(f"{swapped} cards replaced by footage")
     return plan
+
+
+def apply_constraints(plan: DirectorPlan, avoid: list[str]) -> DirectorPlan:
+    """Honour a brief's "do not show" list: memes, stock, logos, zoom, price tags, text."""
+    changed = 0
+    for shot in plan.shots:
+        kind = shot.visual.kind
+        if ("meme" in avoid and kind == "meme") or ("stock" in avoid and kind == "stock_video") or ("logo" in avoid and kind == "logo_card"):
+            shot.visual = Visual(kind="fx_card", query="sparks")
+            changed += 1
+        if "zoom" in avoid and (shot.camera != "static" or shot.transition_in == "zoom"):
+            shot.camera = "static"
+            if shot.transition_in == "zoom":
+                shot.transition_in, shot.transition_s = "cut", 0.0
+            changed += 1
+        keep = [g for g in shot.graphics if not (("preis" in avoid or "price" in avoid) and g.skin == "price_swing") and not ("text" in avoid and g.skin == "mesc_headline")]
+        if len(keep) != len(shot.graphics):
+            shot.graphics, changed = keep, changed + 1
+    if changed:
+        plan.avoid = sorted({*plan.avoid, *avoid})
+        plan.notes.append(f"{changed} changes to honour the brief: avoid {', '.join(avoid)}")
+    return plan

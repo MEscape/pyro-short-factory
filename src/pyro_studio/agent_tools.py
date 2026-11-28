@@ -28,6 +28,7 @@ STEM = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 MAX_FRAMES = 6
 DRAFT = re.compile(r"^[a-z][a-z0-9_]{2,31}\.json$")
 EDIT_OPS = {"remove_segment", "reorder_segment"}  # no wholesale set_story for agents
+PLAN_EDIT_OPS = {"split_shot", "remove_shot", "reorder_shot", "assign_asset", "add_graphic", "modify_graphic", "remove_graphic", "add_sfx", "add_vfx", "change_transition"}
 
 
 class ToolError(ValueError):
@@ -245,6 +246,38 @@ class Workspace:
             raise ToolError(str(error)) from error
         store.save(project)
         return self.inspect_project(name)
+
+    def read_director_plan(self, name: str) -> dict[str, Any]:
+        _, project = self._load(name)
+        if project.director_plan is None:
+            raise ToolError("this project has no director plan yet")
+        plan = project.director_plan
+        return {
+            "duration_s": plan.duration_s, "music_mood": plan.music_mood, "avoid": plan.avoid, "notes": plan.notes,
+            "locked_by_hand": sorted(ops.manual_overrides(project)),
+            "shots": [{"id": s.id, "from": s.start_s, "to": s.end_s, "visual": s.visual.model_dump(), "camera": s.camera,
+                       "transition": s.transition_in, "graphics": [g.skin for g in s.graphics], "reason": s.reason} for s in plan.shots],
+        }  # fmt: skip
+
+    def plan_edit(self, name: str, operation: dict[str, Any], reason: str) -> dict[str, Any]:
+        """A scene operation on the director plan by an agent: reversible, refused on what a person set."""
+        if operation.get("type") not in PLAN_EDIT_OPS:
+            raise ToolError(f"agents may only use {sorted(PLAN_EDIT_OPS)}")
+        if not reason.strip():
+            raise ToolError("give a reason: it is stored with the edit")
+        store, project = self._load(name)
+        try:
+            project = ops.apply(project, ops.parse_operation(operation), actor="agent", reason=reason.strip())
+        except (ops.OperationError, ValueError) as error:
+            raise ToolError(str(error)) from error
+        store.save(project)
+        return self.read_director_plan(name)
+
+    @staticmethod
+    def graphics_catalogue() -> list[dict[str, Any]]:
+        from pyro_studio.graphics import catalogue
+
+        return [{"id": e.id, "name": e.name, "category": e.category, "skin": e.skin, "params": e.params} for e in catalogue.ENTRIES]
 
     def undo(self, name: str) -> dict[str, Any]:
         store, project = self._load(name)

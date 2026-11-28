@@ -1,36 +1,35 @@
 # Pyro Studio: instructions for coding agents
 
-Local-first Python 3.13 application that turns a talking-head recording plus assets into an explanatory fireworks Short (1080x1920). Read `docs/ARCHITECTURE.md`, `docs/PROJECT_SCHEMA.md` and `docs/TECHNICAL_DECISIONS.md` first.
+Local-first Python 3.13 application that directs a finished 1080x1920 fireworks Short in the MESC look from a raw talking-head recording. Read `docs/DIRECTOR.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_SCHEMA.md` and `docs/TECHNICAL_DECISIONS.md` first. Repo skills are in `.claude/skills/` (render-and-review, edit-the-plan, add-graphic-skin, assets-and-licences, windows-quirks).
 
 ## Commands (Windows, behind a TLS-inspecting proxy)
 
 ```
 uv sync --system-certs
 uv run python -m pytest            # fast suite
-uv run python -m pytest -m slow    # real HyperFrames render, about 20 s
-uv run ruff format . && uv run ruff check .
-uv run python -m pyro_studio.cli --project projects/<name> <command>
+uv run python -m pytest -m slow    # real renders (about 2 minutes), includes tests/test_end_to_end.py
+uv run ruff format <files> && uv run ruff check .
+uv run python -m pyro_studio.cli --project projects/<name> direct raw.mp4 out.mp4 --rounds 3
 ```
 
-Use `python -m pytest`, not `pytest.exe`: Windows application control blocks some executables. mypy cannot start on this machine (blocked compiled library), so strict typing is unverified; do not claim it passed.
+Use `python -m pytest`, not `pytest.exe`: Windows application control blocks some executables. mypy cannot start on this machine (blocked compiled library), so strict typing is unverified; do not claim it passed. Keys (names only): `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, loaded by `ai/session.py` from media-house's `.env` (`MEDIA_HOUSE_SECRET_*`); never print or commit values.
 
 ## Rules
 
-- The project document (`project/models.py`) is the single source of truth. Change it only through validated operations in `project/operations.py`, each with an inverse. Never write editing decisions anywhere else.
-- Spoken text is never invented. A story segment must reference existing transcript word ids; `validate_speech_rule` enforces it.
-- Text on screen that states a fact (number, price, category) must be spoken near the moment it appears; `quality/checks.py` fails the build otherwise. Fix spelling of names only through `creative/lexicon.py` with a source.
-- Third-party material keeps `source_url`, `creator`, `license` and a visible credit (`assets/fetch.py`, TD-12). A credit is not a licence; QC warns when the licence is not open.
-- Original media is never modified. Secrets come from environment variables, never from files in the repo or logs.
-- Graphics are HTML and GSAP rendered by the HyperFrames install that media-house keeps in `%LOCALAPPDATA%` (`graphics/hyperframes.py`). Never judge a graphic by its code: render a snapshot or video and look at the frames.
-- Audio is synthesized (`audio/synth.py`) or user supplied; do not add music or sound files without a licence record.
+- The director plan (`director/plan.py`, `project.director_plan`) is the single source of truth for scenes, graphics, sounds, effects and transitions. Change a project only through validated operations in `project/operations.py` and `project/plan_ops.py`, each with an inverse. Manual overrides (actor `user`) are never replaced by an AI actor.
+- Spoken text is never invented. Numbers on screen must be spoken (`fact_violations`) or come from a source recorded with its provenance (`knowledge.py`). Fix spelling of names only through `creative/lexicon.py` with a source.
+- Third-party material keeps `source_url`, `creator`, `license` and a visible credit (`assets/`, TD-12, TD-17). A credit is not a licence. Music: only the curated YungBrooke set (owner states permission) or user uploads. Never commit audio or video; `library/assets/` and `references/` are git-ignored.
+- Original media is never modified. Secrets come from environment variables.
+- Graphics are skins (`graphics/skins/*.js`, ported from media-house, plus `mesc_*`) rendered in ONE transparent HyperFrames layer (`graphics/overlay.py`). Never judge a graphic by its code: render and LOOK at the frames. Metrics and QC alone missed most real defects.
+- Sound cannot be heard here: judge by measurements and say so.
+- Do not edit `../media-house` or `../pyro-meme-factory`; port code with attribution and tests.
 
 ## Workflow
 
-- Commits follow commitlint (conventional commits, body lines at most 100 characters); husky runs it. Group commits by feature and run the tests before committing.
-- Work in a git worktree or branch when another agent edits the same files.
-- Do not edit `../media-house` or `../pyro-meme-factory`; reuse through their contracts or port code with tests.
-- Helper scripts for development live in `scripts_dev/`.
+- Commits follow commitlint (conventional commits, header and body lines at most 100 characters); husky runs it. Group commits by feature; run `ruff format` on your files, `ruff check` and `python -m pytest` before committing; commit only your own files (`git commit -- paths`).
+- Bash heredocs mangle some content: write files with the Write tool and edit with Python scripts that assert `str.count(old) == 1`.
+- Helper scripts for development live in `scripts_dev/` (`run_loop.py`, `sheet.py`, `catalogue_preview.py`, `benchmark.py`, `ref_*.py`).
 
 ## Where things are
 
-`project/` model, operations, store. `studio/` PySide6 window and its Qt-free model. `agents/` sandbox and agent adapters. `ai/` model registry, router, ledger. `agent_tools.py` and `mcp_server.py` the tools for agents. `speech/` Groq transcription and phrase planner. `render/` cut list, voice render. `creative/` scene plan, rule-based planner, build pipeline, lexicon. `graphics/` components and composition builder. `audio/` synth and mix. `quality/` checks. `assets/` fetch, cutout, textures.
+`director/` plan, rules, llm, repair, execute, resolve, scene, edit_plan, analyse, review, loop. `render/` shots, assemble, background, face, vfx, cut. `graphics/` overlay, catalogue, skins, fonts. `assets/` library, providers, stock, recognise, fetch. `audio/` music_library, sfx_library, mix, synth. `quality/` rhythm, pixel_qc, checks. `project/` models, operations, plan_ops, versions, store. `creative/` older planner, chat_edit, plan_actions, learning. `ai/` router, cache, benchmark, session. `agents/` sandbox, adapters, sessions. `studio/` window, panels, plan_model, model. `orchestrator.py`, `knowledge.py`, `resolve_export.py`, `visibility.py`, `speech/`.

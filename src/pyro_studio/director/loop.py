@@ -19,10 +19,16 @@ from pyro_studio.ai.router import BudgetExceededError, Router
 from pyro_studio.creative.learning import Profile
 from pyro_studio.creative.planner import EMPHASIS_WORDS
 from pyro_studio.director import pipeline
+from pyro_studio.director.edit_plan import brief_constraints
 from pyro_studio.director.execute import Resolver
 from pyro_studio.director.llm import direct_with_llm
 from pyro_studio.director.plan import DirectorPlan
-from pyro_studio.director.repair import enforce_max_shot, ensure_footage, ensure_variety
+from pyro_studio.director.repair import (
+    apply_constraints,
+    enforce_max_shot,
+    ensure_footage,
+    ensure_variety,
+)
 from pyro_studio.director.review import FrameReview, review_video
 from pyro_studio.quality import rhythm
 
@@ -56,7 +62,8 @@ def _frame_times(prep: pipeline.Prepared, tokens: list, n: int = 6) -> list[tupl
 def improve(
     prep: pipeline.Prepared, raw: Path, out: Path, workdir: Path, evidence_dir: Path, *, resolver: Resolver,
     router: Router | None, rounds: int = 3, log: Log = print, budget_stop_usd: float = 99.0,
-    min_rounds: int = 3, quality: str = "looks",
+    min_rounds: int = 3,
+    brief: str = "", quality: str = "looks",
 ) -> list[Round]:  # fmt: skip
     speed = prep.project.voice_speed
     base_plan, tokens = pipeline.plan_for(prep, speed)
@@ -70,7 +77,7 @@ def improve(
             try:
                 plan, model = direct_with_llm(router, tokens, base_plan.duration_s, prep.product_assets, prep.retailer, raw, _frame_times(prep, tokens),
                                               previous=previous, feedback=feedback, footage={a.id: f"{a.label or a.creator or 'clip'}, credit {a.credit_text}" for a in prep.project.assets if a.kind == "footage"},
-                                              assets_note=Profile().brief(project=prep.project.id) + " Stock clips are searched by your query on Wikimedia Commons, archive.org and YouTube CC-BY; keep queries literal.")  # fmt: skip
+                                              assets_note=Profile().brief(project=prep.project.id) + (f" Owner brief: {brief}." if brief else "") + " Stock clips are searched by your query on Wikimedia Commons, archive.org and YouTube CC-BY; keep queries literal.")  # fmt: skip
                 log(
                     f"round {k}: plan by {model}: {len(plan.shots)} shots; {'; '.join(plan.notes[1:3])}"
                 )
@@ -79,7 +86,8 @@ def improve(
                     f"round {k}: language-model director failed ({type(error).__name__}: {str(error)[:120]}); using the rules plan"
                 )
                 plan = base_plan
-        plan = ensure_variety(ensure_footage(enforce_max_shot(plan)))
+        constraints = brief_constraints(brief) if brief else {"avoid": [], "require": []}
+        plan = apply_constraints(ensure_variety(ensure_footage(enforce_max_shot(plan))), constraints["avoid"])
         video = out.with_name(f"{out.stem}_r{k}{out.suffix}")
         plan, rendered = pipeline.direct(
             prep, video, workdir, resolver=resolver, plan=plan, quality=quality, log=log

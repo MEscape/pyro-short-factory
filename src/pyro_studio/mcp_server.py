@@ -128,6 +128,26 @@ def create_server(root: Path, drafts: Path | None = None, library: Path | None =
 
     @server.tool()
     @_guard
+    def read_director_plan(name: str) -> dict[str, Any]:
+        """The shot list of a project: pictures, cameras, transitions, graphics, what a person locked."""
+        return workspace.read_director_plan(name)
+
+    @server.tool()
+    @_guard
+    def plan_edit(name: str, operation: dict[str, Any], reason: str) -> dict[str, Any]:
+        """A reversible scene operation: split_shot, remove_shot, reorder_shot, assign_asset, add_graphic,
+        modify_graphic, remove_graphic, add_sfx, add_vfx, change_transition (see the plan_ops schema).
+        Refused on anything a person set by hand. Numbers on screen must have been spoken."""
+        return workspace.plan_edit(name, operation, reason)
+
+    @server.tool()
+    @_guard
+    def graphics_catalogue() -> list[dict[str, Any]]:
+        """Every graphic type with its skin and parameters; use the skin and params in add_graphic."""
+        return workspace.graphics_catalogue()
+
+    @server.tool()
+    @_guard
     def undo(name: str) -> dict[str, Any]:
         """Undo the last story edit."""
         return workspace.undo(name)

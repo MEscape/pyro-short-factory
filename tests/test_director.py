@@ -277,3 +277,20 @@ def test_stabilisation_is_optional_and_part_of_the_cache_key(tmp_path: Path) -> 
     steady = ShotSpec("speaker", 0.6, str(src), 0.1, fps="25", extra={"stabilise": "1"})
     a, b = render_shot(plain, tmp_path / "c"), render_shot(steady, tmp_path / "c")
     assert a != b and b.stat().st_size > 1000
+
+
+def test_brief_constraints_remove_what_the_owner_does_not_want() -> None:
+    from pyro_studio.director.edit_plan import brief_constraints
+    from pyro_studio.director.repair import apply_constraints
+
+    plan = DirectorPlan(
+        duration_s=4.0,
+        shots=[
+            Shot(id="a", start_s=0, end_s=2, visual=Visual(kind="meme", query="x"), camera="push_in",
+                 graphics=[GraphicSpec(skin="price_swing", duration_s=1, content={"price": "1 €"})]),
+            Shot(id="b", start_s=2, end_s=4, visual=Visual(kind="stock_video", query="y"), transition_in="zoom", transition_s=0.2),
+        ],
+    )  # fmt: skip
+    out = apply_constraints(plan, brief_constraints("Keine Memes, ohne Zoom, ohne Preis")["avoid"])
+    assert out.shots[0].visual.kind == "fx_card" and out.shots[0].camera == "static" and not out.shots[0].graphics
+    assert out.shots[1].transition_in == "cut" and "meme" in out.avoid

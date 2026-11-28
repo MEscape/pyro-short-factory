@@ -51,6 +51,23 @@ def best_start(path: Path, window_s: float) -> float:
     return max(range(len(sums)), key=sums.__getitem__) / 2
 
 
+def autocrop(path: Path) -> Path:
+    """Stock clips sometimes carry baked-in black bars (a landscape clip in a vertical frame, or the
+    reverse). Detect them and return a cropped copy beside the original; the original stays."""
+    err = subprocess.run(["ffmpeg", "-ss", "0.5", "-t", "4", "-i", str(path), "-vf", "cropdetect=24:2:0", "-f", "null", "-"], capture_output=True, text=True).stderr
+    found = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", err)
+    if not found:
+        return path
+    w, h, x, y = (int(v) for v in found[-1])
+    _, full_w, full_h = _probe(path)
+    if w * h > 0.92 * full_w * full_h or w < 160 or h < 160:
+        return path
+    out = path.with_name(f"{path.stem}_crop.mp4")
+    if not out.exists():
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf", f"crop={w - w % 2}:{h - h % 2}:{x}:{y}", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p", str(out)], check=True, capture_output=True)
+    return out
+
+
 def normalise_video(src: Path, dest: Path) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-t", str(MAX_SECONDS), "-an", "-vf", "scale='min(1080,iw)':-2,fps=30000/1001",

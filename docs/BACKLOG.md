@@ -13,32 +13,30 @@ P0 = blocks everything, P1 = needed for M1, P2 = needed for a usable studio, P3 
 7. ~~Get the reference Shorts as files~~ done: downloaded and first-pass analyzed; transcripts and audio-event analysis still open.
 8. Decide TD-02 (path dependency now, pinned commit later).
 
-## Status (2026-11-28, end of the autonomous run)
+## Status (2026-11-28, after the director rebuild)
 
-Working and verified on the two supplied recordings (`make` takes a raw clip to a finished, QC-checked Short in 1.5 to 2.5 minutes):
+Working and verified on the two supplied recordings (`direct` takes a raw clip to a directed, QC-checked Short; three rounds each with an independent vision review; numbers and contact sheets in `docs/evidence/README.md`):
 
-- Project model, reversible operations with grouped undo, build settings as operations, atomic store and operation log.
-- Speech recognition (Groq), phrase planner, voice-only cut with optional speed-up, product-name lexicon with sources.
-- Two formats: single product with a credited payoff clip, and an offer list (date card, ranked products with real images and prices, closing question). Spoken-word captions, synthesized music and effects, speech-ducked mix at -14 LUFS with limiter.
-- Third-party footage and images fetched by URL with creator, source, licence and on-screen credit.
-- QC, metrics (`evaluate`), independent model review, model registry/router/budget/ledger on OpenRouter.
-- Plain-language editing (`chat`) that becomes validated, reversible operations.
-- MCP server (12 tools) with visual feedback; template components that agents can create safely; sandbox, audit log and approval; Claude Agent SDK adapter verified live; Codex adapter built but unverified.
-- PySide6 studio window (model tested without Qt, window tested offscreen, playback probed on the real platform).
-- 222 fast tests, 2 slow render tests, ruff clean.
+- MESC identity through ported media-house skins and a grid ground; one transparent graphics layer; 39 catalogue graphics; MESC captions.
+- A Claude director (Sonnet via OpenRouter) writes a validated `DirectorPlan`; the rules director is the free fallback; repairs enforce the rhythm targets; the plan is data, edited by reversible operations, chat, timestamp plans, the studio and agents.
+- Stock footage, logos and product footage fetched with licence records and vetted by a vision model; shared SQLite asset library; 17 YungBrooke tracks catalogued, picked by mood and pace, cuts aligned to beats, speech ducks the music.
+- Speech enhancement chain, 23 synthesized effects in 14 categories placed at cuts and entrances, grading, optional stabilisation, face-aware reframing, source-aware frame rate.
+- VFX: tracked blur and mosaic, background removal, green screen, glow, grain, light leak.
+- Orchestrator (parallel jobs, retries, cancel, recovery), render cache, scene and tier previews, version history, backups, autosave, manual overrides.
+- Product knowledge with provenance, creative learning with approval, pixel-level QC, model benchmark, answer cache, agent sessions with approval and rollback, FCPXML export for Resolve, studio panels, five repo skills, docs and a 13-step end-to-end test.
 
-Not done, in priority order:
+Still weak or not done, in priority order:
 
-1. **Studio gaps:** the window exists (projects, video preview that decodes and plays, story edit with undo/redo, graphics list, chat, quality metrics, agent tab with approval) but has no timeline, no scene-level editing of graphics parameters, and no frame-accurate scrubbing of the plan. Only checked on Windows through screenshots and a playback probe, not by a person clicking through it.
-2. Hammer Short pacing: 0.27 graphics per second, longest still 8.6 s. Needs more beats in the explanation.
-3. Render caching and scene-level previews; every build renders the whole Short.
-4. Frame-level visual QC (cropped text, contrast).
-5. Model benchmark across route candidates; labelled story-quality ground truth.
-6. Creative profile learning with approval; UI for stored knowledge.
-7. Licensed music library and user music upload; sound is judged by numbers, not by ear.
-8. Tracked blur, green screen and other VFX from the plan; DaVinci Resolve export through media-house.
-9. A command to promote an agent draft into the library; Codex live check.
-10. mypy cannot run on this machine (TD-13); the first commit `3d8b09b` mislabels the first code drop.
+1. **Nobody has listened to or watched the result.** Sound is judged by measurements; the look by frames and a vision model. The owner's eye is the real test; the director's taste (shot length, B-roll choice) will need his corrections, which the learning profile can keep.
+2. **B-roll relevance depends on what is free.** Without a Pexels or Pixabay key the stock comes from Wikimedia, archive.org and YouTube CC BY; fireworks are covered, other topics (money, shops) are thin and sometimes rejected by the vision check. A Pexels key would change this most.
+3. **Memes** are only CC clips found by search or URLs the owner supplies; no curated meme set; no flyer search.
+4. **Graphics layer render time** (about 1.5 to 3 minutes per Short, headless Chrome without GPU) is the slowest step; the proxy tier is derived from a final render.
+5. **Studio:** timeline has no drag editing, VFX has no panel, preview tiers are not buttons, no settings tab, the creative profile has no UI; the window was tested offscreen, not clicked through by a person.
+6. **Resolve:** the FCPXML was validated but not imported into a running Resolve.
+7. **Director:** it does not choose VFX on its own; no model-written story restructure; the benchmark has five cases and no ground truth for story quality.
+8. **Label reading** (product facts from packaging pictures) has no extractor; product and logo recognition is by name.
+9. mypy cannot run on this machine (TD-13); the first commit `3d8b09b` mislabels the first code drop.
+10. Agents author template components, not skins; the Codex adapter is unverified live; MCP tools to modify graphics and render projects are missing (the operations exist in Python).
 
 ## P1 — Foundation and M1
 

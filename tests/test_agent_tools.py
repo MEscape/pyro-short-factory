@@ -141,6 +141,9 @@ def test_mcp_server_exposes_exactly_the_narrow_tools_and_answers(workspace: Work
         "run_qc",
         "story_edit",
         "undo",
+        "read_director_plan",
+        "plan_edit",
+        "graphics_catalogue",
         "list_drafts",
         "validate_draft",
         "preview_draft",
@@ -228,3 +231,23 @@ def test_preview_renders_a_real_frame_of_a_draft(drafts: Workspace) -> None:
 
     with PilImage.open(png) as image:
         assert image.size == (1080, 1920)
+
+
+def test_agents_edit_the_plan_but_not_what_a_person_set(workspace: Workspace) -> None:
+    from pyro_studio.director.plan import DirectorPlan, Shot, Visual
+    from pyro_studio.project import operations as ops
+    from pyro_studio.project import plan_ops
+
+    store, project = workspace._load("demo")
+    plan = DirectorPlan(duration_s=4.0, shots=[Shot(id=f"s{i}", start_s=i * 2.0, end_s=i * 2.0 + 2.0, visual=Visual(kind="speaker")) for i in range(2)])
+    project = ops.apply(project, plan_ops.SetPlan(plan=plan), actor="system")
+    project = ops.apply(project, plan_ops.AssignAsset(shot_id="s1", visual=Visual(kind="text_card")), actor="user")
+    store.save(project)
+    assert workspace.read_director_plan("demo")["locked_by_hand"] == ["shot:s1"]
+    out = workspace.plan_edit("demo", {"type": "assign_asset", "shot_id": "s0", "visual": {"kind": "fx_card", "query": "sparks"}}, "variety")
+    assert out["shots"][0]["visual"]["kind"] == "fx_card"
+    with pytest.raises(ToolError, match="set by hand"):
+        workspace.plan_edit("demo", {"type": "remove_shot", "shot_id": "s1"}, "tidy")
+    with pytest.raises(ToolError, match="agents may only use"):
+        workspace.plan_edit("demo", {"type": "set_plan", "plan": None}, "wipe")
+    assert any(e["id"] == "price_tag" for e in workspace.graphics_catalogue())

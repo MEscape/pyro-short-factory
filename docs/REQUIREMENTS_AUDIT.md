@@ -1,182 +1,176 @@
 # Requirements audit: what was asked, what exists
 
-Audit of the master prompt, the AI addendum, the in-app Claude Code addition and the later direction from the channel owner (MESC), against the repository on 2026-11-28 (commit `4b591c1`).
+Audit of the master prompt, the AI addendum, the in-app Claude Code addition and the direction of the channel owner (MESC), against the repository after the director rebuild (2026-11-28). Evidence is a test name, a command or a path. **OK** done, tested and run on real material; **PART** exists but is incomplete or not verified the way the row asks; **GAP** missing.
 
-Status: **OK** done and verified, **PART** exists but incomplete or unverified, **GAP** missing.
+Real runs: `docs/evidence/README.md` (metrics and contact sheets per round, both recordings). Fast tests: `python -m pytest`; slow tests (real renderer): `python -m pytest -m slow`. Nothing here was heard by a person: sound is judged by measurements, and the studio window was driven by tests and screenshots, not by someone clicking through it.
 
 ## Direction added later (highest priority)
 
-| Requirement | Status | Note |
+| Requirement | Status | Evidence |
 |---|---|---|
-| Visual identity is the owner's channel **MESC** (and the quality of the PyroStop Shorts), not PyroNord. Reuse media-house's identity: article cut-outs with glow, black grid background, its captions and motion graphics | GAP | Current look is paper texture, orange pills, yellow stickers: an invented style. media-house has `motion_graphics_engine` (scene parts: charts, creator, fx, interface, paper, process, typography; skins), `caption_engine`, and reference frames in `media-house/scratch/{mesc,pyrostop,PyroPhoenix}` |
-| Far more action: many matching, smooth, dynamic cuts, more motion graphics, stock video, B-roll; PyroStop-level rhythm | GAP | Aldi 0.67 graphics/s, Hammer 0.27, one static background, no cuts between visuals, no B-roll, no transitions |
-| A director that analyses the raw footage and conceives the concept (what belongs in, what not), integrated through the in-app Claude agent | GAP | Planner is regex rules; the agent can only draft one component |
-| Fetch assets, memes and product videos automatically and place them correctly | PART | Product photos for 4 lexicon products; no meme or product-video or stock search and placement |
-| Music from the YungBroke collection (owner states permission): a small curated set (sleepless, atmospheric, ...) | GAP | Only a synthesized bed |
-| Audio and video improvement, grading | GAP | highpass and loudnorm only; no denoise, no colour grade |
-| Fully autonomous, self-improving with many tries | PART | Build is automatic; no render-review-improve loop |
+| Visual identity is the owner's channel MESC, not an invented style | OK | media-house skins ported (`graphics/skins/`, `graphics/overlay.py`), new `mesc_*` skins, grid ground with diagonal bars and glow cards (`render/background.py`); frames in `docs/evidence/*/round_*/contact_sheet.jpg`, `docs/evidence/catalogue.jpg`; the independent review scores identity 9 of 10 in round 1 (`docs/evidence/aldi/round_1/review.json`). Judged by frames and a model, not by the owner. |
+| Far more action, matching cuts, stock, B-roll, product footage, memes, PyroStop rhythm | OK for cuts, graphics, stock and product footage; PART for memes | Aldi 0.67 graphics/s before; now 0.78 shot changes/s and 1.4 visual events/s, longest still 1.6 s, 7 transition kinds, 30 % footage (`docs/evidence/README.md`). Memes: only CC-licensed clips found by search or a URL the owner gives (`assets/fetch.py`); no curated meme set. |
+| Reference analysis of the brief's three Shorts, PyroStop and MESC, with measurable targets | OK | `docs/REFERENCE_ANALYSIS.md` (14 Shorts, cut rates, technique inventory, targets); targets checked by `quality/rhythm.py` (`tests/test_director.py::test_rhythm_metrics_from_a_record`) |
+| Director that analyses the raw footage and conceives the concept, through Claude | OK | `director/llm.py` (Claude Sonnet via OpenRouter, frames of the recording, `project_footage`, owner preferences, `avoid` list), `director/plan.py` (validated plan), `director/analyse.py`; tests `test_llm_answer_is_repaired_not_trusted`, `test_footage_analysis_measures...` |
+| Render-review-improve loop with an independent vision model, several rounds, metrics kept | OK | `director/loop.py`, `director/review.py`; `docs/evidence/<clip>/round_N/{metrics,review,plan}.json` |
+| Fetch and place product videos, stock video, memes, retailer logos, flyers with source, creator, licence, on-screen credit | PART | Logos (Wikimedia, public-domain text logos), stock (Wikimedia, archive.org, YouTube CC BY, Pexels and Pixabay when keyed), product footage through `payoff` assets with credit, vision vetting (`assets/providers.py`, `stock.py`, `recognise.py`, `director/resolve.py`); credit pill `mesc_credit`. No automatic flyer search (flyers must be supplied), memes see above, Pexels and Pixabay untested without keys. |
+| Music from YungBrooke: curated set, catalogue, BPM, loops, duck, cut to beat, user music, synth only as fallback | OK | 17 tracks downloaded with yt-dlp, analysed (`audio/music_library.py`, catalogue in `library/assets/music/catalogue.json`, git-ignored), pick by mood and pace, bed with fades, ducking in `audio/mix.py`, cuts aligned to beats (`director/repair.py::align_to_beats`), `add_user_track`; tests `test_music_analysis_finds_tempo_and_picks_by_mood`. Loop points are start points only (no seamless loops); the tracks were not listened to. |
+| Speech enhancement, SFX library, grading, stabilisation, face-aware reframing | OK | `render/cut.py::SPEECH_CHAIN` (measured on the Aldi recording: noise floor -57.5 dB already, so only -1.8 dB; `docs/evidence/audio_measure_aldi.json`), 23 effects in 14 categories (`audio/sfx_library.py`, `tests/test_director.py::test_sfx_catalogue_rotates_variants`), grading in `render/shots.py`, `deshake` option, OpenCV face crop (`render/face.py`). SFX are synthesized, not recorded. |
+| Autonomous, self-improving, many tries | OK | rounds 1 to 3 per clip with the review as the critic; the E2E test runs without a person |
 
 ## Part 1: Vision
 
-| Requirement | Status |
-|---|---|
-| Upload raw video and assets, optional brief, review, correct by language or editor, export | PART: CLI and studio; no brief input, no export panel |
-| Video and audio analysis | PART: ffprobe, loudness, silences; no video analysis (faces, gestures, scene change, quality) although media-house has it |
-| Transcription with word timestamps | OK (Groq Whisper) |
-| Audio enhancement | PART |
-| Remove mistakes, silences, unnecessary passages | PART: pauses and trailing thank-you only; no retake or repeat detection |
-| Story restructuring, hook optimisation | GAP |
-| Asset recognition and assignment, B-roll | GAP |
-| Motion graphics, animated captions | PART (captions OK; graphics not on-brand) |
-| VFX and compositing | GAP |
-| SFX and music selection and sync, transitions | PART: synthesized SFX synced to cues, no transitions, no curated music |
-| Final render, QA | OK for render; QA PART |
-| Reference analysis of the **three** original Shorts, persistent document | PART: the owner's two PyroNord Shorts were analysed; the three prompt URLs (`-8qtEfSlzTs`, `Oqo93p_uCO8`, `dgzUO2B17Cw`) and the PyroStop Shorts were never analysed |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Upload raw video and assets, optional brief, review, correct by language or editor, export | OK | `cli direct --brief`, studio panels, `director/edit_plan.py`, `creative/plan_actions.py`, FCPXML export; `tests/test_end_to_end.py` |
+| Video and audio analysis | OK | `director/analyse.py` (format, loudness, silences, gesture peaks, face, pace, fillers, retakes) |
+| Transcription with word timestamps | OK | Groq Whisper (`speech/groq_stt.py`) |
+| Audio enhancement | OK | see above |
+| Remove mistakes, silences, retakes | OK | pauses and outro as before, retakes and fillers suggested as operations (`analyse.suggest_story_ops`); not applied without a decision |
+| Story restructuring, hook optimisation | PART | hook suggestion by rule (`suggest_story_ops`), plain-language reorder; no model-written restructure |
+| Asset recognition, assignment, B-roll | OK | `assets/recognise.py`, `assets/library.py`, `director/resolve.py` |
+| Motion graphics, animated captions | OK | catalogue of 39 entries, `mesc_caption` |
+| VFX and compositing | OK | `render/vfx.py` (tracked blur, mosaic, background removal, green screen, glow, grain, light leak); layered compositing through the overlay; `tests/test_vfx.py`. Background removal (rembg) has no automated test because its model downloads on first use. |
+| SFX, music selection and sync, transitions | OK | 16 transition kinds (`render/assemble.py`), sfx at transitions and entrances, music pick |
+| Final render, QA | OK | `director/execute.py`, `quality/rhythm.py`, `quality/pixel_qc.py` |
+| Reference analysis | OK | see above |
 
 ## Part 2: Architecture and deployment
 
-| Requirement | Status |
-|---|---|
-| Local-first, hybrid cloud, clear local versus cloud visibility | PART: each transcript records `ran_on`; no overview |
-| Repository audit with reuse table | OK (structural; tests of both apps never run) |
-| Central orchestrator with dependencies, parallel jobs, retries, cancellation, recovery | GAP: `make_short` is a sequential function that skips finished steps |
-| 12 logical modules | PART: no media-analysis service, asset-management service, VFX engine, render manager |
-| Rendering: 1080x1920, **source-aware fps**, H.264, audio mix, layers, captions, VFX, **transitions**, overlays | PART: fixed 30 fps, no VFX, no transitions |
-| DaVinci Resolve optional export | GAP (media-house has `resolve_export` and `resolve_adapter`) |
-| Progressive timeline editor | GAP |
-| Shared persistent asset library across projects | GAP: assets are per project |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Local-first, hybrid cloud, clear local versus cloud visibility | OK | `visibility.py::where_it_ran`, `tests/test_resilience.py` |
+| Repository audit with reuse table | OK | `docs/REPOSITORY_AUDIT.md`, `docs/REUSE_STRATEGY.md` (tests of the two other apps were not run) |
+| Central orchestrator: dependencies, parallel jobs, retries, cancellation, recovery | OK | `orchestrator.py`, `tests/test_orchestrator.py`, used by `director/execute.py` |
+| 12 logical modules | OK | media analysis `director/analyse.py`, asset management `assets/`, VFX `render/vfx.py`, render manager `orchestrator.py` + `director/execute.py` + `director/scene.py` (mapping in `docs/ARCHITECTURE.md`) |
+| Rendering: 1080x1920, source-aware fps, H.264, audio mix, layers, captions, VFX, transitions, overlays | OK | `director/pipeline.py::source_fps`, `tests/test_director.py::test_frame_rate_follows_the_recording`, `docs/RENDERING.md` |
+| DaVinci Resolve export | PART | FCPXML 1.9 with clips, graphics lane, sound lane, markers, validated for files and durations (`resolve_export.py`); Resolve is installed on this machine but the file was not imported into a running Resolve |
+| Progressive timeline editor | PART | timeline widget (picture, graphics, captions, sound, music tracks, click to select) in `studio/panels.py`; no drag editing of clip edges |
+| Shared persistent asset library across projects | OK | `assets/library.py` (SQLite FTS5, duplicates by hash and perceptual hash, manual correction wins) |
 
 ## Part 3: Project model and versioning
 
-| Requirement | Status |
-|---|---|
-| Versioned document with metadata, video settings, timeline, tracks, scenes, clips, assets, audio, music, captions, graphics, VFX, creative profile, edit plan, AI decisions, overrides, render settings, history | PART: has sources, assets, transcripts, story, history, settings; the graphics plan, captions, music, SFX are derived into `*.plan.json`, not part of the model |
-| Single source of truth for UI, AI, preview, render | PART: story and settings yes, graphics no |
-| Stable IDs, schema validation, migrations | PART: IDs yes, validation yes, migration mechanism with no migrations |
-| Undo, redo, reversible AI edits | PART: story and settings only, grouped |
-| Version history with revert, scene regeneration, backups, autosave | GAP |
-| Manual overrides AI must not replace | GAP |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Versioned document with all listed parts | OK | schema v2: director plan (scenes, graphics, SFX, VFX, transitions), captions config, music, render settings, AI decisions, history (`project/models.py`, `docs/PROJECT_SCHEMA.md`). Timeline, tracks and clips are projections of the plan. |
+| Single source of truth for UI, AI, preview, render | OK | the plan; every consumer reads it |
+| Stable IDs, schema validation, migrations | OK | `project/store.py::_v1_to_v2`, `tests/test_plan_ops.py::test_v1_documents_migrate_to_v2` |
+| Undo, redo, reversible AI edits | OK | every operation has an inverse, grouped (`test_every_plan_operation_is_reversible`) |
+| Version history with revert, backups, autosave, scene regeneration | OK | `project/versions.py` (`test_versions_revert_backup_and_autosave`); scene regeneration is `SetShot` with a regenerated shot |
+| Manual overrides AI must not replace | OK | `operations.manual_overrides`, `OverrideLockedError` (`test_ai_cannot_override_a_manual_choice`) |
 
 ## Part 4: Agents and services
 
-| Agent | Status |
-|---|---|
-| Footage analyst (speech, silence, mistakes, repeats, pauses, expressions, gestures, camera, quality, scene changes) | PART: speech, pauses |
-| Speech and story editor (remove mistakes and repeats, move strong statements forward, hook, coherence check) | PART |
-| Asset manager (recognise products, logos, packaging, labels, memes, sound; associate with scenes; shared library; manual correction) | GAP |
-| Creative director (talking head, product photo or footage, graphics, diagrams, text, meme, comparison, generated illustration) | PART: rules, two formats |
-| Motion-graphics director | PART |
-| Sound designer | PART |
-| VFX director | GAP |
-| Quality controller | PART |
-| Render manager (previews, caching, jobs, exports) | GAP |
-| Structured operations: create scene, split clip, remove, reorder, assign asset, add graphic, modify animation, add VFX, add SFX, modify caption, change transition, render scene | PART: remove, reorder, set settings |
+| Agent | Status | Evidence |
+|---|---|---|
+| Footage analyst | OK | `director/analyse.py` |
+| Speech and story editor | PART | fillers, retakes, hook and dependent openings suggested; no model-written restructure |
+| Asset manager | OK | library, recognition, manual correction, duplicate detection |
+| Creative director | OK | `director/llm.py`, `director/rules.py` |
+| Motion-graphics director | OK | catalogue skins chosen by the director; agents can draft template components |
+| Sound designer | OK | `_sfx_events`, music pick, ducking |
+| VFX director | PART | effects are plan data and can be added by operation, chat or agent; the director does not choose effects on its own yet |
+| Quality controller | OK | `quality/rhythm.py`, `quality/pixel_qc.py`, review |
+| Render manager | OK | orchestrator, caches, scene and tier previews |
+| Structured operations (create scene, split, remove, reorder, assign asset, add graphic, modify animation, add VFX, add SFX, modify caption, change transition, render scene) | OK | `project/plan_ops.py`, `director/scene.py::render_scene` |
 
 ## Part 5: Product knowledge
 
-| Requirement | Status |
-|---|---|
-| Product layer: identity, manufacturer, retailer, price, shots, duration, caliber, effects, category, performance, price-performance | PART: a lexicon of 4 products; facts only as spoken |
-| Provenance classes: spoken, label, external source, AI interpretation | GAP |
-| Online research with source URLs; conflicts surfaced; user can inspect and correct | GAP |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Product layer with fields | OK | `knowledge.py` (price, shots, caliber, duration, NEM, category, effect, retailer, manufacturer, performance) |
+| Provenance classes spoken, label, external, AI | OK | `Knowledge.add`; AI facts never shown without a choice (`showable`); `tests/test_knowledge_learning.py`. Label reading from packaging pictures has no extractor yet (the class exists). |
+| Online research with source URLs, conflicts surfaced, user can inspect and correct | OK | `research()` keeps only facts whose quote is on the page; `conflicts`, `choose`, `remove` |
 
 ## Part 6: Motion graphics
 
-| Requirement | Status |
-|---|---|
-| Configurable component system | OK (code components plus declarative templates) |
-| Catalogue of about 22 types | PART: product, kicker, spec line, badge, price, pictogram, calendar, caption, cta, footage. Missing: price and product comparison, statistics, shot count, duration indicator, ranking and top lists, info cards, arrows and callouts, progress, timelines, diagrams, section and chapter transitions, end screens, emphasis animations |
-| Original, consistent identity (MESC) | GAP |
-| Black grid background, controlled glow, particles, depth, camera movement | GAP |
-| Preview, adjust parameters, presets, duplicate, modify, reuse across projects | PART: MCP preview of drafts only; no UI, presets or duplication |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Configurable component system | OK | skins plus template components |
+| Catalogue (price and product comparison, statistics, shot count, caliber, duration, effect description, ranking and top lists, info cards, arrows and callouts, progress, timelines, diagrams, section transitions, end screens, emphasis) | OK | `graphics/catalogue.py`, `docs/COMPONENTS.md`, `docs/evidence/catalogue.jpg` (39 entries rendered) |
+| Original consistent identity (MESC) | OK | see direction |
+| Grid ground, glow, particles, depth, camera movement | OK | `render/background.py`, fx skins, camera moves in `render/shots.py` |
+| Preview, adjust parameters, presets, duplicate, reuse across projects | OK | `catalogue.save_preset`, `duplicate`, studio Graphics browser and scene editor (`test_scene_editor_timeline_captions_and_versions...`). Parameter editing in the studio is by add and modify operations, not a form per skin. |
 
 ## Part 7: VFX
 
-All GAP: mosaic and selective blur, tracked blur masks, background removal, green screen, meme overlays, glow, light effects, particles, motion effects, masking, tracking, product separation, layered compositing. (pyro-meme-factory has cutout, greenscreen and tracking; media-house has VFX engine and background removal.)
+OK for mosaic and selective blur with OpenCV tracking, background removal (rembg), green screen, glow, light effects, particles (fx skins), masking by box, layered compositing, product separation (cut-outs on the grid): `render/vfx.py`, `tests/test_vfx.py`. PART: motion effects beyond camera moves, motion tracking of graphics to objects (labels that follow an object) are not done.
 
 ## Part 8: Audio
 
-| Requirement | Status |
-|---|---|
-| Speech enhancement (noise, clipping, consistency, clarity) | PART |
-| Categorised searchable SFX library (clicks, ticks, pops, whooshes, wipes, swipes, impacts, risers, builds, reveals, shines, sparkles, emphasis, ambience) | PART: 7 synthesized effects, no catalogue |
-| SFX synced to entrances, text, reveals, cuts, transitions | PART |
-| Music always present; curated licensed collection; user uploads; AI selection by content and pacing | GAP (synth bed only) |
-| Ducking, automation, fades, loudness | OK (ducking, loudnorm, limiter) |
-| Licence tracking for music and assets | PART: assets yes, music no |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Speech enhancement | OK | measured, see above |
+| Categorised searchable SFX library | OK | 23 effects, 14 categories (`audio/sfx_library.py`) |
+| SFX synced to entrances, text, reveals, cuts, transitions | OK | `director/execute.py::_sfx_events`, QC `sfx_sync` |
+| Music always present, curated, user uploads, AI selection by content and pacing | OK | see direction |
+| Ducking, automation, fades, loudness | OK | `audio/mix.py`; measured -14 LUFS in every round |
+| Licence tracking for music and assets | OK | track and asset records with source, creator, licence |
 
-## Part 9: Captions
+## Part 9 and 10: Captions and asset intelligence
 
-Word timing, emphasis of numbers and key words, consistent typography, readable: OK. Controls for typography, position, animation, emphasis in the UI: GAP.
-
-## Part 10: Asset intelligence
-
-Recognition, categorisation, product matching, logo recognition, duplicate detection, metadata, scene association, recommendations, manual correction: GAP. Generated diagrams and illustrations clearly labelled: GAP.
+Captions: OK, `mesc_caption` (word timing, emphasis of numbers and key words), controls (position, size, words per caption, colour) in the studio Captions tab (`SetCaptions` operation). Asset intelligence: OK for recognition, categorisation, duplicate detection, metadata, scene association and manual correction; product matching and logo recognition are by name from the speech and the lexicon, not by looking at the picture; generated diagrams are labelled "Grafik: erzeugt" (`GENERATED_SKINS`).
 
 ## Part 11: Editor
 
-| Requirement | Status |
-|---|---|
-| Dashboard, asset browser, preview, timeline, scene editor, graphics browser, VFX, audio, captions editor, chat, export, settings | PART: project list, preview, story, graphics list, chat, quality, agents |
-| Progressive multitrack timeline | GAP |
-| Natural-language edits | PART: 4 actions (remove, move, speed, captions) |
-| Edit plans (brief and timestamp plans) | GAP |
-| Show what changed, reject, refine | PART |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Dashboard, asset browser, preview, timeline, scene editor, graphics browser, VFX, audio, captions editor, chat, export, settings | PART | tabs: Story, Graphics, Chat, Quality, Agents, Timeline (scene editor), Graphics browser, Assets, Audio, Captions, Export; VFX is only reachable through chat and operations; no settings tab |
+| Progressive multitrack timeline | PART | see Part 2 |
+| Natural-language edits for all operations | OK | `creative/plan_actions.py` (13 action types) in `chat_edit` |
+| Edit plans (brief and timestamp) | OK | `director/edit_plan.py` (`test_timestamp_plan_becomes_reversible_operations`, `brief_constraints`, `apply_constraints`) |
+| Show what changed, reject, refine | OK | operation log, undo, reasons per operation |
 
 ## Part 12: Preview and performance
 
-Three preview tiers, proxies, render cache, dependency-aware rendering graph, scene-level rendering, cancellation, failure recovery: GAP. Only a full render and single-frame snapshots exist.
+OK: three tiers (stills, proxy, final) plus scene-level rendering (`director/scene.py`), per-shot render cache, job graph with cancellation and failure recovery, source proxies (`source_proxy`). PART: scene and tier previews are separate functions, not yet buttons in the studio.
 
 ## Part 13: Creative learning
 
-Persistent creative profile with approvals and rejections, scoped global/project/context: GAP.
+OK: `creative/learning.py`, scopes global, project, context; observations stay pending until the owner approves; the director reads approved entries (`tests/test_knowledge_learning.py::test_learning_needs_approval_before_it_is_used`). No UI to browse it yet.
 
 ## Part 14: Quality control
 
-| Area | Status |
-|---|---|
-| Visual: aspect, black frames, overlaps, safe area | PART (plan geometry, not pixels); missing media, cropped text, unreadable captions, excessive effects, inconsistent typography, wrong product image, discontinuities: GAP |
-| Audio: clipping, loudness, silence | PART; masked speech, sync, music interruptions, sfx overuse: GAP |
-| Story: coherence, missing context, repeats, weak pacing, unsupported claims | PART: claims and pacing metric only |
-| Technical: references, timestamps, render errors, incomplete files, serialisation | PART |
+| Area | Status | Evidence |
+|---|---|---|
+| Visual: aspect, black frames, cropped text, contrast, missing media, excessive effects, inconsistent typography, discontinuities | OK | `quality/pixel_qc.py` (decoded frames, alpha of the graphics layer, plan record); wrong product image is checked only through the vision review |
+| Audio: clipping, loudness, silence, masked speech, sync, music interruptions, sfx overuse | OK | `speech_masking_db`, `music_gaps`, `plan_findings`; limiter and loudness in the mix |
+| Story: coherence, missing context, repeats, pacing, unsupported claims | PART | repeats, dependent openings, pacing metric, fact check; no model coherence judgement |
+| Technical: references, timestamps, render errors, incomplete files, serialisation | OK | jobs report, `validate_fcpxml`, schema validation |
 
 ## Parts 15 to 19
 
-| Item | Status |
-|---|---|
-| Resolve export | GAP |
-| Docs for architecture, schema, decisions, AI | OK; component library docs, API docs, rendering docs, developer examples: GAP |
-| MCP server with narrow tools | OK (12 tools); tools to create or modify graphics in a project and render projects: GAP |
-| Phases 0 to 8 | Phase 0 OK, 1 PART, 2 PART, 3 PART, 4 PART, 5 GAP, 6 PART, 7 GAP, 8 PART |
-| Tests: project, serialisation, speech editing, graphics render, mix, undo, export | OK; asset recognition, preview updates, render caching, version recovery, missing assets, failed render jobs: GAP |
-| Complete example project with test footage and assets and an automated end-to-end test of all 13 steps | GAP |
+| Item | Status | Evidence |
+|---|---|---|
+| Resolve export | PART | see Part 2 |
+| Docs: architecture, schema, decisions, AI, components, API, rendering, examples | OK | `docs/ARCHITECTURE.md`, `PROJECT_SCHEMA.md`, `TECHNICAL_DECISIONS.md`, `DIRECTOR.md`, `RENDERING.md`, `COMPONENTS.md`, `API.md` |
+| MCP server with narrow tools | PART | 12 tools; tools to modify graphics in a project and render projects still missing (the operations exist in Python) |
+| Phases 0 to 8 | PART | all phases have working code; none is polished beyond what the evidence shows |
+| Tests: project, serialisation, speech editing, graphics render, mix, undo, export, asset recognition, preview updates, render caching, version recovery, missing assets, failed render jobs | OK | `tests/test_director.py` (caching), `test_orchestrator.py` (failed jobs, recovery), `test_resilience.py` (missing assets), `test_plan_ops.py` (versions), `test_catalogue.py`, `test_vfx.py`; preview updates are covered by the studio window test |
+| Complete example with generated footage and assets and an automated end-to-end test of the 13 steps | OK | `tests/test_end_to_end.py` (slow, passes) |
 
 ## Addendum: AI architecture
 
-| Requirement | Status |
-|---|---|
-| Provider inventory | OK |
-| OpenRouter gateway, registry, routing, fallback, budgets, ledger, privacy | OK |
-| Model benchmark on Pyro tasks | GAP |
-| Prompt caching, context reduction, duplicate-request avoidance | GAP |
-| `CLAUDE.md`, `AGENTS.md` | OK; `.claude/skills/` GAP |
-| Motion-graphics agent workflow including adding an approved component | PART: draft, validate, preview, approve; no command to promote, no test run step |
-| Jevgrep and local search tools | OK (evaluated, documented) |
-| Tool evaluation by category (speech, vision, image, motion, research) | PART |
-| Retrieval decision | OK (documented: SQLite FTS first) |
-| Persistent creative knowledge layer with source, date, confidence; user can inspect, correct, remove | GAP |
-| Evaluation system with approved and rejected decisions stored | PART: metrics yes, decision store no |
-| MCP tool set including inspect component, create graphic, render preview, inspect render | PART |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Provider inventory, OpenRouter gateway, registry, routing, fallback, budgets, ledger, privacy | OK | `docs/AI_PROVIDER_INVENTORY.md`, `ai/` |
+| Model benchmark on Pyro tasks | PART | `docs/AI_BENCHMARK.md`: five cases on six routes; story_plan and creative_direction have no labelled ground truth |
+| Prompt caching, context reduction, duplicate-request avoidance | OK | `ai/cache.py`, `tests/test_ai_cache.py` (provider-side prompt caching is not used) |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/skills/` | OK | five repo skills |
+| Motion-graphics agent workflow including adding an approved component | OK | draft, validate, preview, approve, replace with approval, rollback (`agents/sessions.py::ComponentLibrary`). Agents author template components, not skins (JavaScript). |
+| Tool evaluation by category | PART | `docs/AI_TOOL_EVALUATION.md` as before |
+| Persistent creative knowledge layer with source, date, confidence; user can inspect, correct, remove | OK | `knowledge.py` |
+| Evaluation system with approved and rejected decisions stored | OK | metrics per round, `creative/learning.py`, `AiDecision` in the project |
+| MCP tool set including inspect component, create graphic, render preview, inspect render | PART | see above |
 
 ## In-app Claude Code
 
-| Requirement | Status |
-|---|---|
-| Agent SDK integration with API key or OpenRouter, no subscription assumption | OK (verified live) |
-| Creative engineering: create components, transitions, effects, compositing, debug renders | PART: components only |
-| Visual feedback loop | OK for components; not for whole Shorts |
-| Persistent sessions, iterative feedback, approval before replacing existing work | GAP |
-| Safe execution: sandbox, allowlist, audit, approval, rollback of versioned component changes | PART: no versioned rollback |
-| Unified agent interface with capabilities (Claude, Codex, OpenRouter models) | OK (Codex unverified) |
-| Agent selection in UI, Pyro AI may delegate | PART: selection in the UI; no delegation |
-| Independence from agents | OK |
+| Requirement | Status | Evidence |
+|---|---|---|
+| Agent SDK integration with API key or OpenRouter, no subscription assumption | OK | verified live earlier, `agents/claude_agent.py` |
+| Creative engineering: components, transitions, effects, compositing, debug renders | PART | components only; transitions and effects come from reviewed code |
+| Visual feedback loop | OK | components with snapshots; whole Shorts through the director loop |
+| Persistent sessions, iterative feedback, approval before replacing | OK | `agents/sessions.py`, studio agent tab, `tests/test_agent_sessions.py` |
+| Safe execution: sandbox, allowlist, audit, approval, rollback of versioned changes | OK | sandbox as before, `ComponentLibrary` versions and `rollback` |
+| Unified agent interface, selection in UI, Pyro AI may delegate | OK | `agents/sessions.py::delegate` with a stated reason (Codex adapter still unverified live) |
+| Independence from agents | OK | the director also runs without any agent (`--no-llm`) |

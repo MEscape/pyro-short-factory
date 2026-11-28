@@ -46,7 +46,8 @@ class LibraryResolver:
         if kind == "video" and a.duration_s and a.duration_s > duration_s + 0.5:
             start = stock.best_start(Path(a.path), duration_s)
         credit = stock.short_credit(a.credit_text) if a.origin == "third_party" else None
-        return Resolved(Path(a.path), kind, credit, a.id, start)
+        path = stock.autocrop(Path(a.path)) if kind == "video" else Path(a.path)
+        return Resolved(path, kind, credit, a.id, start)
 
     def resolve(self, visual: Visual, duration_s: float) -> Resolved | None:
         found = self.project.resolve(visual, duration_s)
