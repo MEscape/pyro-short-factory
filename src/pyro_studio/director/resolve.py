@@ -62,13 +62,17 @@ class LibraryResolver:
             return None
         asset = self._from_library(visual.query, kinds)
         skip: set[str] = set()
-        for _ in range(4 if asset is None and self.online else 0):
-            fetched = stock.fetch_video(visual.query, self.lib, skip=skip)
-            if fetched is None:
-                break
-            skip.add(fetched.source_url or "")
-            if self._verified(fetched, visual.query) and fetched.id not in self.used:
-                asset = fetched
+        words = visual.query.split()
+        for query in dict.fromkeys([visual.query, " ".join(words[:2]), words[0]]):
+            for _ in range(5 if asset is None and self.online else 0):
+                fetched = stock.fetch_video(query, self.lib, skip=skip)
+                if fetched is None:
+                    break
+                skip.add(fetched.source_url or "")
+                if self._verified(fetched, visual.query) and fetched.id not in self.used:
+                    asset = fetched
+                    break
+            if asset is not None:
                 break
         if asset is None:  # every clip of this query is used up: reuse one, never a rejected one
             again = [

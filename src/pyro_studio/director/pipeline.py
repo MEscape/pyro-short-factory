@@ -17,6 +17,7 @@ from pyro_studio.creative.planner import _norm, drop_outro_segments
 from pyro_studio.director.beats import PAD_US, timeline_tokens
 from pyro_studio.director.execute import Context, Rendered, Resolved, Resolver, render_plan
 from pyro_studio.director.plan import DirectorPlan, Visual, fact_violations
+from pyro_studio.director.repair import align_to_beats
 from pyro_studio.director.rules import DirectorInputs, plan_rules
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import Project
@@ -147,6 +148,7 @@ def direct(
             music = music_library.prepare_bed(
                 chosen, plan.duration_s + 1.0, workdir / "music_bed.wav"
             )
+            plan = align_to_beats(plan, music_library.beat_times(chosen, 0.0, plan.duration_s))
             log(
                 f"music: {chosen.title} ({chosen.creator}, {chosen.bpm:.0f} BPM, {chosen.key}) for mood '{plan.music_mood}'"
             )

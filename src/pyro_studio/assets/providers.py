@@ -180,20 +180,29 @@ def youtube_cc(query: str, limit: int = 8, max_duration_s: int = 180) -> list[Ca
     return out
 
 
-def search_all(query: str, kind: str = "video") -> list[Candidate]:
-    """Every keyless provider plus keyed ones that are configured; failures of one never stop the rest."""
+def _score(c: Candidate, query: str) -> int:
+    words = [w for w in query.lower().split() if len(w) > 2]
+    title = c.title.lower()
+    return sum(w in title for w in words) * 2 + (1 if c.provider in {"pexels", "pixabay"} else 0)
+
+
+def search_all(query: str, kind: str = "video", *, youtube: bool = True) -> list[Candidate]:
+    """Candidates from every keyless provider plus keyed ones that are configured, best title match
+    first; one provider's outage never stops the others. YouTube CC BY joins when few are found."""
     found: list[Candidate] = []
-    for fn in (
-        pexels,
-        pixabay,
-        lambda q: wikimedia(q, kind),
-        archive_org if kind == "video" else (lambda q: []),
-    ):
+    for fn in (pexels, pixabay, lambda q: wikimedia(q, kind), archive_org if kind == "video" else (lambda q: [])):
         try:
             found += fn(query)
         except Exception:  # noqa: BLE001 - a provider outage must not stop the others
             continue
-    return found
+    if youtube and kind == "video" and len([c for c in found if _score(c, query) > 0]) < 3:
+        try:
+            found += youtube_cc(query, limit=4)
+        except Exception:  # noqa: BLE001
+            pass
+    ranked = sorted(found, key=lambda c: -_score(c, query))
+    relevant = [c for c in ranked if _score(c, query) > 0]
+    return relevant or ranked[:2]
 
 
 def download(c: Candidate, dest: Path) -> Path:

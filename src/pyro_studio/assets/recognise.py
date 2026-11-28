@@ -32,7 +32,7 @@ class AssetCheck(BaseModel):
     @property
     def usable(self) -> bool:
         return (
-            self.matches and not self.has_text_overlay and not self.watermark and self.quality >= 3
+            self.matches and not self.has_text_overlay and not self.watermark and self.quality >= 2
         )
 
 
@@ -50,8 +50,10 @@ def _duration(path: Path) -> float:
 
 def check_asset(router: Router, path: Path, request: str, *, is_video: bool = True) -> AssetCheck:
     if is_video:
-        d = _duration(path)
-        parts = [frame_part(path, d * f, width=320) for f in (0.15, 0.5, 0.85)]
+        from pyro_studio.assets.stock import best_start
+
+        start = best_start(path, 3.0)  # the most active seconds, not a dark gap between bursts
+        parts = [frame_part(path, start + t, width=320) for t in (0.4, 1.4, 2.4)]
     else:
         parts = [image_part(path, width=400)]
     messages = [

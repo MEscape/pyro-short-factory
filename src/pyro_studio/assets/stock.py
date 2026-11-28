@@ -18,8 +18,9 @@ MAX_SECONDS = 25
 
 
 def credit_for(creator: str, license_name: str) -> str:
-    who = re.sub(r"\s+", " ", creator).strip()[:40] or "unbekannt"
-    return f"Quelle: {who} ({license_name})"[:70]
+    who = re.sub(r"\s+", " ", creator).strip()[:34] or "unbekannt"
+    lic = re.sub(r"(?i)^creative commons attribution license.*", "CC BY", license_name.strip())
+    return f"Quelle: {who} ({lic})"[:70]
 
 
 def _probe(path: Path) -> tuple[float, int, int]:
