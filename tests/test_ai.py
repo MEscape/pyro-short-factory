@@ -173,3 +173,35 @@ def test_a_cheaper_candidate_is_used_when_the_first_is_too_expensive(
     fake = Fake(_reply('{"ok": true}'))
     answer = router(registry, tmp_path, fake, budget=budget).complete("story_plan", big, Verdict)
     assert answer.model in {c.id for c in route.candidates}
+
+
+def test_review_sends_graphics_without_captions_and_returns_a_validated_review(
+    registry, tmp_path: Path
+) -> None:
+    from pyro_studio.creative.plan import AssetRef, Cue, ScenePlan
+    from pyro_studio.creative.review import review_plan
+
+    plan = ScenePlan(
+        duration_s=5,
+        background="bg",
+        assets={"bg": AssetRef(path="b.png")},
+        cues=(
+            Cue(id="price", component="price_tag", start_s=1, end_s=3, params={"text": "~16 €"}),
+            Cue(id="cap_0", component="caption", start_s=0, end_s=1, params={"words": ["x"]}),
+        ),
+    )
+    seen: list[dict[str, Any]] = []
+
+    def transport(payload: dict[str, Any]) -> dict[str, Any]:
+        seen.append(payload)
+        body = '{"verdict": "needs_work", "summary": "hook is late", "issues": [{"cue_id": "price", "severity": "low", "problem": "p", "suggestion": "s"}]}'
+        return _reply(body)
+
+    r = Router(registry, Ledger(tmp_path / "l.db"), project="p", transport=transport)
+    answer = review_plan(r, plan, "der Pack kostet 16 Euro")
+    assert answer.value.verdict == "needs_work"
+    assert answer.value.issues[0].cue_id == "price"
+    sent = json.loads(seen[0]["messages"][1]["content"])
+    assert [g["id"] for g in sent["graphics"]] == ["price"]
+    assert sent["spoken_text"] == "der Pack kostet 16 Euro"
+    assert seen[0]["provider"]["data_collection"] == "deny"

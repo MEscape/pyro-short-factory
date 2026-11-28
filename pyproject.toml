@@ -43,11 +43,12 @@ ignore = ["S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603", "S607", "E501"]
-"src/pyro_studio/cli.py" = ["T20"]
 "scripts_dev/**" = ["T20", "S101"]
 # HTML, CSS and GSAP templates read better as long lines
 "src/pyro_studio/graphics/*.py" = ["E501"]
 "src/pyro_studio/ai/*.py" = ["E501"]  # SQL strings and one-line payload dicts
+"src/pyro_studio/cli.py" = ["T20", "E501"]
+"src/pyro_studio/creative/review.py" = ["E501"]  # the prompt is prose
 
 [tool.mypy]
 strict = true

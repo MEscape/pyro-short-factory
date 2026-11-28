@@ -8,8 +8,14 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from pyro_studio.ai.client import AiError
+from pyro_studio.ai.ledger import Ledger
+from pyro_studio.ai.registry import RegistryError, load_registry
+from pyro_studio.ai.router import BudgetExceededError, Router
 from pyro_studio.assets.fetch import FetchError, fetch_footage, fetch_image, openly_licensed
 from pyro_studio.creative.build import BuildError, build_short
+from pyro_studio.creative.plan import ScenePlan
+from pyro_studio.creative.review import review_plan
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import new_id
 from pyro_studio.project.store import ProjectStore, make_source
@@ -84,6 +90,9 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
     build.add_argument("--no-captions", action="store_true", help="hide the spoken-word captions")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
+    review = sub.add_parser("review", help="independent model review of a built Short's plan")
+    review.add_argument("built", type=Path, help="the video written by build-short")
+    sub.add_parser("ai-usage", help="what the models cost so far in this project")
     render = sub.add_parser("render")
     render.add_argument("out", type=Path)
     render.add_argument("--vertical", action="store_true")
@@ -164,6 +173,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             for finding in result.report.findings:
                 print(f"[{finding.severity}] {finding.code}: {finding.message}")
             print(f"{result.video} ({'QC ok' if result.report.ok else 'QC FAILED'})")
+        elif args.cmd == "review":
+            saved = json.loads(args.built.with_suffix(".plan.json").read_text(encoding="utf-8"))
+            router = Router(
+                load_registry(), Ledger(args.project / "ai_ledger.db"), project=project.id
+            )
+            answer = review_plan(router, ScenePlan.model_validate(saved["plan"]), saved["spoken"])
+            print(f"{answer.value.verdict}: {answer.value.summary}")
+            for issue in answer.value.issues:
+                print(
+                    f"[{issue.severity}] {issue.cue_id or '-'}: {issue.problem} -> {issue.suggestion}"
+                )
+            print(f"({answer.model}, ${answer.usd:.4f}, ${router.remaining():.2f} left)")
+        elif args.cmd == "ai-usage":
+            ledger = Ledger(args.project / "ai_ledger.db")
+            for use in ledger.by_model(project.id):
+                print(
+                    f"{use.model:40s} {use.calls:3d} calls {use.tokens_in:7d} in {use.tokens_out:6d} out ${use.usd:.4f}"
+                )
+            print(f"total ${ledger.spent(project.id):.4f}")
         elif args.cmd == "render":
             print(render_cut(project, args.out, vertical=args.vertical))
         if args.cmd in {"show", "plan"} or args.cmd in {"remove", "move", "undo", "redo"}:
@@ -172,7 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 text = " ".join(transcript_words[w] for w in seg.word_ids)
                 start, end = seg.source_range.start_us / 1e6, seg.source_range.end_us / 1e6
                 print(f"{seg.order:2d} {seg.id} [{start:6.2f}-{end:6.2f}] {text}")
-        if args.cmd != "show":
+        if args.cmd not in {"show", "review", "ai-usage"}:
             store.save(project)
         return 0
     except (
@@ -181,6 +209,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         RenderError,
         FetchError,
         BuildError,
+        AiError,
+        BudgetExceededError,
+        RegistryError,
         FileNotFoundError,
     ) as error:
         print(f"error: {error}", file=sys.stderr)

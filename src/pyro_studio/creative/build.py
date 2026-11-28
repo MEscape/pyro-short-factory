@@ -1,6 +1,7 @@
 """Build a finished Short: cut speech, planned graphics, picture, mixed sound and QC report."""
 
 import contextlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -134,8 +135,19 @@ def build_short(
     scene_dir = build_project(plan.scene, workdir / "scene", gsap_js=renderer.gsap)
     silent = hyperframes.render(scene_dir, workdir / "picture.mp4", quality=quality)
     video = mux(silent, soundtrack, out)
-    report = check_video(
-        video, plan.scene, project, spoken_words(project, pad_us=PAD_US, speed=voice_speed)
+    spoken = spoken_words(project, pad_us=PAD_US, speed=voice_speed)
+    report = check_video(video, plan.scene, project, spoken)
+    out.with_suffix(".plan.json").write_text(
+        json.dumps(
+            {
+                "plan": plan.scene.model_dump(mode="json"),
+                "notes": plan.notes,
+                "spoken": " ".join(word for word, _, _ in spoken),
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
     )
     out.with_suffix(".qc.json").write_text(report.to_json(), encoding="utf-8")
     return BuildResult(project, plan, video, report)
