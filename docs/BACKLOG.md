@@ -24,11 +24,12 @@ Working and verified on the two supplied recordings (`make` takes a raw clip to 
 - QC, metrics (`evaluate`), independent model review, model registry/router/budget/ledger on OpenRouter.
 - Plain-language editing (`chat`) that becomes validated, reversible operations.
 - MCP server (12 tools) with visual feedback; template components that agents can create safely; sandbox, audit log and approval; Claude Agent SDK adapter verified live; Codex adapter built but unverified.
-- 204 fast tests, 2 slow render tests, ruff clean.
+- PySide6 studio window (model tested without Qt, window tested offscreen, playback probed on the real platform).
+- 222 fast tests, 2 slow render tests, ruff clean.
 
 Not done, in priority order:
 
-1. **PySide6 studio** (preview, scene editor, timeline, chat panel, agent picker). Nothing exists beyond the command line.
+1. **Studio gaps:** the window exists (projects, video preview that decodes and plays, story edit with undo/redo, graphics list, chat, quality metrics, agent tab with approval) but has no timeline, no scene-level editing of graphics parameters, and no frame-accurate scrubbing of the plan. Only checked on Windows through screenshots and a playback probe, not by a person clicking through it.
 2. Hammer Short pacing: 0.27 graphics per second, longest still 8.6 s. Needs more beats in the explanation.
 3. Render caching and scene-level previews; every build renders the whole Short.
 4. Frame-level visual QC (cropped text, contrast).

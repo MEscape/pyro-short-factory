@@ -33,4 +33,4 @@ Use `python -m pytest`, not `pytest.exe`: Windows application control blocks som
 
 ## Where things are
 
-`project/` model, operations, store. `speech/` Groq transcription and phrase planner. `render/` cut list, voice render. `creative/` scene plan, rule-based planner, build pipeline, lexicon. `graphics/` components and composition builder. `audio/` synth and mix. `quality/` checks. `assets/` fetch, cutout, textures.
+`project/` model, operations, store. `studio/` PySide6 window and its Qt-free model. `agents/` sandbox and agent adapters. `ai/` model registry, router, ledger. `agent_tools.py` and `mcp_server.py` the tools for agents. `speech/` Groq transcription and phrase planner. `render/` cut list, voice render. `creative/` scene plan, rule-based planner, build pipeline, lexicon. `graphics/` components and composition builder. `audio/` synth and mix. `quality/` checks. `assets/` fetch, cutout, textures.
