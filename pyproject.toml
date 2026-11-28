@@ -21,6 +21,8 @@ dependencies = [
     "claude-agent-sdk>=0.2.189",
     "pyside6-essentials>=6.8,<7",
     "pyside6-addons>=6.8,<7",
+    "opencv-python-headless>=5.1.0.95",
+    "scipy>=1.18.1",
 ]
 
 [project.scripts]

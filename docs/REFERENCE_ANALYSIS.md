@@ -96,3 +96,42 @@ Useful additions (not seen here):
 ## Licensing note for assets
 
 Fetching these assets from the internet is possible, but the status differs: textures and icons can come from CC0 or licensed libraries; meme images, retailer logos, flyers, and manufacturer product photos are third-party material. For a published video the creator, not the software, takes the risk. Pyro Studio therefore stores `origin`, `license`, `source_url` and `retrieved_at` for every asset (see `PROJECT_SCHEMA.md`) and flags any asset without a clear licence in the quality report.
+
+## Second pass (2026-11-28): the three brief Shorts, PyroStop and MESC
+
+Downloaded with `scripts_dev/ref_download.py` into `references/shorts/` (git-ignored, 608 x 1080 or 480 x 854), measured with `scripts_dev/ref_metrics.py` (ffmpeg scene detection at 0.28, so fireworks flashes and fast sequences are counted as cuts; numbers are indicative, not exact). Frames were looked at as contact sheets (`scripts_dev/sheet.py`).
+
+| Short | Source | Length | Scene cuts | Cuts/s | Median shot | Longest | LUFS |
+|---|---|---|---|---|---|---|---|
+| `-8qtEfSlzTs` | brief | 42.1 s | 12 | 0.29 | 1.7 s | 12.3 s | -11.2 |
+| `Oqo93p_uCO8` | brief (Lidl price) | 26.8 s | 21 | 0.78 | 0.65 s | 9.4 s | -15.6 |
+| `dgzUO2B17Cw` | brief (F1 to F4 explainer) | 39.2 s | 31 | 0.79 | 0.38 s | 6.7 s | -21.2 |
+| `WFc5N_Nv0l4` | PyroStop (Bombastic Boom, Norma flyer) | 31.1 s | 23 | 0.74 | 1.18 s | 4.2 s | -11.9 |
+| `u8yl5nh_C5M` | PyroStop (66 lb compound) | 52.6 s | 88 | 1.67 | 0.17 s | 12.1 s | -10.4 |
+| `C7IuP_OGx70` | PyroStop (what fireworks cost) | 6.2 s | 13 | 2.10 | 0.14 s | 1.8 s | -7.9 |
+| `Wk60XvPC7ok`, `mUL1PsBVjVY`, `-ZRl-n_Ql7I`, `Ce_uQi_gK3c` | PyroStop | 11 to 60 s | 5 to 27 | 0.15 to 0.46 | 1.3 to 2.3 s | 3 to 13 s | -9 to -15 |
+| `ZFZ2BWVcLNE`, `wQQyBQfu0EU`, `7ArGuCXgbZs`, `n8T7lvJoEgk` | MESC | 9 to 55 s | 0 to 16 | 0 to 0.3 | 3 s and more | 7 to 20 s | -14 to -23 |
+
+Reading the numbers: the **explainer Shorts (the ones the owner wants to match)** change picture about 0.8 times per second in the dense parts and almost never hold one picture for more than 2 s; long "longest" values are the payoff footage (fireworks show) at the end. The MESC channel's own Shorts are slower vlog cuts; the MESC identity is therefore taken from its thumbnails and long videos (media-house `scratch/_sheet_mesc.jpg`), the rhythm from PyroStop and the brief Shorts.
+
+What the frames show (technique inventory):
+
+- **Picture changes at the speech beat**, mostly every 1 to 2 s: product held in a hand, flyer page (Norma, Lidl) with a red circle or arrow drawn on, hands counting money, a reaction person (crossed arms, shocked face), emoji pop-ups, meme dog inset, retailer logo card on a dark grid, big red price "2,49 EUR", shopping cart animation, pictogram rows with red arrows (F1 to F4), stop-hand sign, fast-forward icon, then real firework footage as payoff.
+- **Cuts are hard cuts matched to the word**, with a few speed ramps, zooms and white flashes; the F1 to F4 Short stacks 10 cuts within one second at the "Aldi queue" gag.
+- **Backgrounds:** crumpled white paper (brief Shorts), dark technical grid with vignette (Lidl price), photographic B-roll full-bleed. Graphics are always layered on top of footage or a background, never on a flat colour only.
+- **Captions:** 1 to 3 words at a time, bottom third (about 75 to 85 % of the height), condensed bold white with dark outline, the key word on a red or yellow box; they change every word.
+- **Marks:** red circle, red arrow, red price, yellow price tag with a euro sign, logo card with rounded corners.
+- **Sound** (measured only): loud, -8 to -16 LUFS integrated; peaks at impact moments; the brief Shorts are quieter than PyroStop.
+- **Camera moves:** slow push-in on stills, punch zooms at hits, handheld footage left as is.
+
+### Measurable targets (checked by `quality/rhythm.py` and `evaluate`)
+
+| Metric | Target | Why |
+|---|---|---|
+| Shot changes per second (picture cuts, whole Short) | at least 0.7 | brief Shorts 0.75 to 0.8, PyroStop explainers 0.74 to 1.7 |
+| Visual events per second (cuts + graphic entrances + caption groups excluded) | at least 1.2 | the Aldi build had 0.67, Hammer 0.27 |
+| Longest uninterrupted still picture (no cut, no new graphic) | at most 2.5 s (payoff footage up to 4 s) | references never hold longer than about 2 s outside footage |
+| Distinct transition kinds used | at least 4 | hard cut, punch zoom, whip, flash, slide, glitch |
+| Share of screen time that is not the speaker | 55 to 80 % | assets lead, the speaker punctuates |
+| Share of screen time with real footage, stock or product video | at least 20 % | payoff and B-roll |
+| Integrated loudness | -14 to -11 LUFS | references -8 to -16, platform normalisation |
