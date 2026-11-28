@@ -74,3 +74,15 @@ Requested by the user on 2026-11-28 for material the creator does not own (for e
 ## TD-13 Windows application control affects tooling — recorded
 
 Windows application control on this machine blocks some unsigned executables and compiled libraries. Observed: the `yt-dlp.exe` launcher (use `python -m yt_dlp` or the library), `pytest.exe` (use `python -m pytest`), and mypy's compiled `librt` extension (mypy cannot start, even built without mypyc). Consequence: ruff and pytest run; **mypy strict has not run on this code**. A type checker that runs here is an open task. TLS-inspecting proxy: Python needs `truststore`, uv needs `--native-tls`.
+
+## TD-14 Graphics render through the HyperFrames install that media-house keeps — decided
+
+Verified on this machine (2026-11-28): HyperFrames 0.9.5 and its headless Chrome render a 1080x1920, 30 fps composition (a 2 s smoke test took 41 s mostly in start-up; a 37 s Short takes about 2 minutes in total). Pyro Studio generates the HTML and GSAP itself (`graphics/components.py`, `graphics/compose.py`), so no media-house module is imported yet. It only reads the install; `PYRO_HYPERFRAMES_DIR` overrides the location. The renderer's telemetry was switched off in that install's home folder. TD-02 (depend on media-house code) is therefore not needed so far.
+
+## TD-15 Music and sound effects are synthesized — decided
+
+`audio/synth.py` generates seven effects and a music bed from mathematics, so they are our own audio with no licence question. The bed is simple (pad, bass, drums, plucks). A curated licensed library and user-uploaded music remain to be built; the mix accepts any WAV.
+
+## TD-16 Rule-based creative director first — decided
+
+`creative/planner.py` turns spoken facts into graphics with regular expressions. It is deterministic, testable and cannot add a claim that was not said. A language-model director producing the same `ScenePlan` is the planned extension for formats the rules do not cover; it must pass the same QC.

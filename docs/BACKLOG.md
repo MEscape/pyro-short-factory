@@ -15,11 +15,29 @@ P0 = blocks everything, P1 = needed for M1, P2 = needed for a usable studio, P3 
 
 ## Done so far (2026-11-28)
 
-- Project model, operations with inverse, undo/redo, atomic store with append-only log, schema migration check (20 tests pass).
-- Groq Whisper adapter with word timestamps; pause-based story planner; FFmpeg cut render with 9:16 crop and loudness normalisation.
-- Third-party footage fetch with creator credit (TD-12).
-- API keys checked: OpenRouter (paid tier, shared by both apps), Groq (Whisper and gpt-oss), Gemini (flash, pro, image models) all answer.
-- Known gaps: mypy cannot run here (TD-13); the render re-decodes the whole source for every segment (65 s for an 87 s clip); speech-to-text misspells product names, so captions need the product knowledge layer.
+Working end to end on the Lautester Hammer clip (87 s raw, 37 s Short, about 2 minutes to build, QC passes):
+
+- Project model, reversible operations, undo/redo, atomic store with operation log (tests).
+- Groq Whisper transcription with word timestamps; phrase planner; voice-only cut with optional speed-up.
+- Third-party fetch (footage at 1080x1920 and images) with creator, source, licence and on-screen credit.
+- White-background product cutout, procedural paper texture, eight animated components plus captions on HyperFrames.
+- Rule-based planner: headline, no-licence pictogram, F2 and age badges, spec lines, price sticker, payoff clip, captions with one emphasised word, brand spelling lexicon.
+- Synthesized sound effects and music, speech-ducked mix, -14 LUFS with limiter.
+- QC: size, codec, loudness, clipping, silence, black frames, overlaps, safe area, claims spoken, licences. It caught real defects (a +0.3 dB peak) that are now fixed and tested.
+- 77 fast tests and 1 slow render test pass; ruff is clean.
+
+Not done yet, in priority order:
+
+1. Second target format: the Aldi list video (date card, several products with images and prices, closing question). Needs a multi-item template and real product images for Pyro-Superstars, Pyro-Kiste and Dicke Brummer XXL.
+2. Language-model creative director through OpenRouter (model registry, budgets, ledger), and a benchmark.
+3. PySide6 studio: preview, timeline, chat editing, version panel. Nothing exists yet.
+4. MCP server and in-app Claude Code / Codex agents with sandbox and the render-inspect loop.
+5. Render caching and scene-level previews; the whole Short is rebuilt every time.
+6. Frame-level visual QC (text cropped, unreadable contrast); current QC checks the plan geometry, not pixels.
+7. Licensed music and sound library; user music upload.
+8. DaVinci Resolve export through media-house.
+9. mypy cannot run here (TD-13).
+10. Reference analysis: audio events and fonts of the two PyroNord Shorts, more references.
 
 ## P1 — Foundation and M1
 
