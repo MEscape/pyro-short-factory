@@ -60,9 +60,10 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("out", type=Path)
     build.add_argument("--product", required=True, help="asset id of the product photo")
     build.add_argument("--payoff", help="asset id of the footage shown at the end")
-    build.add_argument("--payoff-start", type=float, default=16.5)
-    build.add_argument("--payoff-seconds", type=float, default=8.5)
+    build.add_argument("--payoff-start", type=float, default=17.2)
+    build.add_argument("--payoff-seconds", type=float, default=8.6)
     build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
+    build.add_argument("--no-captions", action="store_true", help="hide the spoken-word captions")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
     render = sub.add_parser("render")
     render.add_argument("out", type=Path)
@@ -134,6 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 payoff_seconds=args.payoff_seconds,
                 quality=args.quality,
                 voice_speed=args.voice_speed,
+                captions=not args.no_captions,
             )
             project = result.project
             for cue in result.plan.scene.cues:

@@ -164,6 +164,32 @@ def cta(cue: Cue, p: CtaParams, ctx: Ctx) -> Fragment:
     return Fragment(markup, js)
 
 
+class CaptionParams(P):
+    words: tuple[str, ...] = Field(min_length=1)
+    emphasis: tuple[int, ...] = ()
+    y: float = 1500
+    size: float = 76
+
+
+def caption(cue: Cue, p: CaptionParams, ctx: Ctx) -> Fragment:
+    node, attrs = _attrs(cue)
+    spans = " ".join(
+        f'<span class="{"em" if i in p.emphasis else "w"}">{html.escape(word)}</span>'
+        for i, word in enumerate(p.words)
+    )
+    markup = (
+        f'<div {attrs} style="position:absolute;left:0;width:{W}px;top:{p.y:.0f}px;text-align:center">'
+        f'<div class="cap" style="font-size:{p.size:.0f}px">{spans}</div></div>'
+    )
+    end = cue.end_s - 0.07
+    js = (
+        f'tl.fromTo("#{node}",{{opacity:0,y:22,scale:0.94}},{{opacity:1,y:0,scale:1,duration:0.15,'
+        f'ease:"power2.out"}},{cue.start_s:.3f});\n'
+        f'tl.to("#{node}",{{opacity:0,duration:0.06}},{max(cue.start_s + 0.16, end):.3f});'
+    )
+    return Fragment(markup, js)
+
+
 # ---------------------------------------------------------------- stickers
 
 
@@ -338,6 +364,9 @@ CATALOG: dict[str, Component] = {
             "Illustration with optional label: no_license, question",
             PictoParams,
             pictogram,
+        ),
+        Component(
+            "caption", "Spoken words in short chunks, one emphasised word", CaptionParams, caption
         ),
         Component("cta", "Closing question pill for the comment prompt", CtaParams, cta),
         Component(

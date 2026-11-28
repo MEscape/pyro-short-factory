@@ -24,6 +24,8 @@ letter-spacing:1px;text-transform:uppercase;box-shadow:0 12px 24px rgba(0,0,0,.2
 .bar{{position:absolute;left:0;right:0;bottom:7%;height:46%;background:{YELLOW};transform-origin:0 50%;
 z-index:0;border-radius:8px}}
 .txt{{position:relative;z-index:1;font-weight:900;color:{INK};line-height:1.05;white-space:nowrap}}
+.cap{{font-weight:900;color:{INK};line-height:1.12;padding:0 70px;text-shadow:0 3px 0 rgba(255,255,255,.75)}}
+.cap .em{{color:{EMBER}}}
 .sub{{font-weight:900;font-size:58px;color:{INK};margin-top:6px}}
 .credit{{position:absolute;left:54px;top:128px;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,.58);
 color:#fff;font-weight:900;font-size:30px;letter-spacing:.5px;white-space:nowrap}}

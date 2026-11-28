@@ -53,6 +53,7 @@ class Token:
     text: str
     start_s: float
     end_s: float
+    raw: str = ""
 
 
 def _norm(word: str) -> str:
@@ -68,7 +69,7 @@ def _tokens(
             start = to_output_s(ranges, transcript.source_id, w.start_us)
             end = to_output_s(ranges, transcript.source_id, w.end_us)
             if start is not None and end is not None:
-                out.append(Token(_norm(w.text), start / speed, end / speed))
+                out.append(Token(_norm(w.text), start / speed, end / speed, w.text.strip()))
     return sorted(out, key=lambda t: t.start_s)
 
 
@@ -117,6 +118,56 @@ def drop_outro_segments(project: Project) -> list[str]:
     return drop
 
 
+EMPHASIS_WORDS = {
+    "schein",
+    "f2",
+    "hammer",
+    "titansalut",
+    "euro",
+    "silvester",
+    "singleshot",
+    "laut",
+    "lauteste",
+}
+
+
+def _emphasis_index(chunk: list[Token]) -> tuple[int, ...]:
+    """At most one emphasised word per chunk: a number, then a superlative, then a key noun."""
+    for test in (
+        lambda t: any(c.isdigit() for c in t.text),
+        lambda t: len(t.text) > 6 and t.text.endswith("ste"),
+        lambda t: t.text in EMPHASIS_WORDS,
+    ):
+        for i, token in enumerate(chunk):
+            if test(token):
+                return (i,)
+    return ()
+
+
+def caption_chunks(tokens: list[Token], *, until_s: float) -> list[list[Token]]:
+    """Group words into chunks of at most three words that break at pauses and sentence ends."""
+    chunks: list[list[Token]] = []
+    current: list[Token] = []
+    for token in tokens:
+        if token.start_s >= until_s:
+            break
+        if current:
+            gap = token.start_s - current[-1].end_s
+            long_line = sum(len(t.raw) + 1 for t in [*current, token]) > 26
+            if (
+                len(current) >= 3
+                or gap > 0.35
+                or long_line
+                or current[-1].raw.endswith((".", "?", "!"))
+            ):
+                chunks.append(current)
+                current = []
+        current.append(token)
+    if current:
+        chunks.append(current)
+    return chunks
+
+
 def _price(match: re.Match[str]) -> str:
     amount = match.group(2).replace(".", ",")
     return f"{'~' if match.group(1) else ''}{amount} €"
@@ -147,7 +198,12 @@ def _idle_drift(moves: list[dict[str, float]], start: float, end: float) -> list
 
 
 def plan_short(
-    project: Project, inputs: PlanInputs, *, pad_us: int = 90_000, speed: float = 1.0
+    project: Project,
+    inputs: PlanInputs,
+    *,
+    pad_us: int = 90_000,
+    speed: float = 1.0,
+    captions: bool = True,
 ) -> ShortPlan:
     ranges = cut_list(project, pad_us=pad_us)
     voice_end = sum(e - s for _, s, e in ranges) / 1e6 / speed
@@ -321,6 +377,21 @@ def plan_short(
 
     if not cues:
         raise ValueError("nothing in the speech triggered a graphic")
+
+    if captions:
+        chunks = caption_chunks(text.tokens, until_s=info_end)
+        for n, chunk in enumerate(chunks):
+            start = max(0.0, chunk[0].start_s - 0.04)
+            nxt = chunks[n + 1][0].start_s - 0.04 if n + 1 < len(chunks) else chunk[-1].end_s + 0.4
+            words = tuple(t.raw.rstrip(".,;:") for t in chunk)
+            add(
+                f"cap_{n}",
+                "caption",
+                start,
+                min(max(nxt, start + 0.3), info_end),
+                {"words": words, "emphasis": _emphasis_index(chunk)},
+                "spoken words",
+            )
 
     # product stays up through the facts; it moves up and shrinks when spec lines start
     moves: list[dict[str, float]] = []

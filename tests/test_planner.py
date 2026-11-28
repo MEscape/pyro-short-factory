@@ -148,3 +148,38 @@ def test_voice_speed_scales_the_whole_timeline() -> None:
     assert cue(fast, "price").start_s + 0.1 == pytest.approx(word_normal / 1.25, abs=0.01)
     assert fast.payoff_at_s is not None and normal.payoff_at_s is not None
     assert fast.payoff_at_s < normal.payoff_at_s
+
+
+def _plan_with_captions(captions: bool = True):
+    p = make_script_project()
+    p = ops.apply(p, ops.RemoveSegment(segment_id=drop_outro_segments(p)[0]))
+    return plan_short(p, inputs(), captions=captions)
+
+
+def test_captions_follow_the_speech_in_short_chunks_with_one_emphasis() -> None:
+    plan = _plan_with_captions()
+    caps = [c for c in plan.scene.cues if c.component == "caption"]
+    assert len(caps) > 10
+    assert all(len(c.params["words"]) <= 3 for c in caps)
+    assert all(len(c.params["emphasis"]) <= 1 for c in caps)
+    starts = [c.start_s for c in caps]
+    assert starts == sorted(starts)
+    assert all(
+        a.end_s <= b.start_s + 0.08 for a, b in itertools.pairwise(caps)
+    )  # chunks do not stack up
+    flat = " ".join(w for c in caps for w in c.params["words"])
+    assert "Schein" in flat
+    assert "30" in flat
+    emphasised = {c.params["words"][c.params["emphasis"][0]] for c in caps if c.params["emphasis"]}
+    assert {"30", "16", "Schein"} <= emphasised
+
+
+def test_captions_stop_before_the_payoff_and_can_be_switched_off() -> None:
+    plan = _plan_with_captions()
+    assert plan.payoff_at_s is not None
+    assert all(
+        c.end_s <= plan.payoff_at_s + 0.01 for c in plan.scene.cues if c.component == "caption"
+    )
+    assert not [
+        c for c in _plan_with_captions(captions=False).scene.cues if c.component == "caption"
+    ]

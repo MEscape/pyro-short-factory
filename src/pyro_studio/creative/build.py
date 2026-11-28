@@ -53,10 +53,11 @@ def build_short(
     *,
     product_asset: str,
     payoff_asset: str | None = None,
-    payoff_start_s: float = 16.5,
-    payoff_seconds: float = 8.5,
+    payoff_start_s: float = 17.2,
+    payoff_seconds: float = 8.6,
     quality: str = "looks",
     voice_speed: float = 1.0,
+    captions: bool = True,
 ) -> BuildResult:
     workdir.mkdir(parents=True, exist_ok=True)
     if not project.story:
@@ -85,7 +86,7 @@ def build_short(
         payoff=payoff,
         payoff_asset=payoff_clip,
     )
-    plan = plan_short(project, inputs, pad_us=PAD_US, speed=voice_speed)
+    plan = plan_short(project, inputs, pad_us=PAD_US, speed=voice_speed, captions=captions)
     duration = plan.scene.duration_s
 
     voice = render_voice(project, workdir / "voice.wav", pad_us=PAD_US, speed=voice_speed)

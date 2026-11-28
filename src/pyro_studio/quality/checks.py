@@ -13,7 +13,7 @@ from pyro_studio.project.models import Project
 
 Severity = Literal["error", "warning", "info"]
 SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 130, 1700, 40  # Shorts overlays cover the top and the bottom
-TEXT_COMPONENTS = {"spec_line", "price_tag", "pictogram", "cta", "kicker"}
+TEXT_COMPONENTS = {"spec_line", "price_tag", "pictogram", "cta", "kicker", "caption"}
 
 
 @dataclass(frozen=True)
@@ -140,6 +140,11 @@ def _box(cue: Cue) -> tuple[float, float, float, float] | None:
         size = float(p.get("size", 120))
         width = len(str(p["text"])) * size * 0.58 + 72
         return (540 - width / 2, float(p["y"]), 540 + width / 2, float(p["y"]) + size * 1.1)
+    if cue.component == "caption":
+        size, y = float(p.get("size", 76)), float(p.get("y", 1500))
+        text = " ".join(p["words"])
+        width = min(960.0, len(text) * size * 0.56)
+        return (540 - width / 2, y, 540 + width / 2, y + size * 1.2)
     if cue.component in {"price_tag", "badge", "pictogram"}:
         size = float(p.get("size", 400))
         cx, cy = float(p.get("cx", 540)), float(p.get("cy", 900))
