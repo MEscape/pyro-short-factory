@@ -54,6 +54,7 @@ class Token:
     start_s: float
     end_s: float
     raw: str = ""
+    segment: int = -1
 
 
 def _norm(word: str) -> str:
@@ -64,12 +65,21 @@ def _tokens(
     project: Project, ranges: list[tuple[str, int, int]], speed: float = 1.0
 ) -> list[Token]:
     out: list[Token] = []
+    segment_of = {word_id: seg.order for seg in project.story for word_id in seg.word_ids}
     for transcript in project.transcripts:
         for w in transcript.words:
             start = to_output_s(ranges, transcript.source_id, w.start_us)
             end = to_output_s(ranges, transcript.source_id, w.end_us)
             if start is not None and end is not None:
-                out.append(Token(_norm(w.text), start / speed, end / speed, w.text.strip()))
+                out.append(
+                    Token(
+                        _norm(w.text),
+                        start / speed,
+                        end / speed,
+                        w.text.strip(),
+                        segment_of.get(w.id, -1),
+                    )
+                )
     return sorted(out, key=lambda t: t.start_s)
 
 
@@ -158,6 +168,7 @@ def caption_chunks(tokens: list[Token], *, until_s: float) -> list[list[Token]]:
                 len(current) >= 3
                 or gap > 0.35
                 or long_line
+                or token.segment != current[-1].segment  # a new phrase starts a new caption
                 or current[-1].raw.endswith((".", "?", "!"))
             ):
                 chunks.append(current)
@@ -284,7 +295,7 @@ def plan_short(
             "pictogram",
             hit[1].start_s - 0.05,
             hit[1].start_s + 2.0,
-            {"kind": "no_license", "label": "Kein Schein nötig", "cy": 1180, "size": 400},
+            {"kind": "no_license", "label": "Kein Schein nötig", "cy": 1060, "size": 400},
             f"'{hit[1].text}' spoken at {hit[1].start_s:.1f}s",
             "pop",
         )

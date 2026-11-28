@@ -148,7 +148,7 @@ def _box(cue: Cue) -> tuple[float, float, float, float] | None:
     if cue.component in {"price_tag", "badge", "pictogram"}:
         size = float(p.get("size", 400))
         cx, cy = float(p.get("cx", 540)), float(p.get("cy", 900))
-        extra = 90 if cue.component == "pictogram" and p.get("label") else 0
+        extra = 140 if cue.component == "pictogram" and p.get("label") else 0
         return (cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2 + extra)
     if cue.component in {"kicker", "cta"}:
         text = str(p["text"])

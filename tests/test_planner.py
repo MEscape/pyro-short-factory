@@ -183,3 +183,14 @@ def test_captions_stop_before_the_payoff_and_can_be_switched_off() -> None:
     assert not [
         c for c in _plan_with_captions(captions=False).scene.cues if c.component == "caption"
     ]
+
+
+def test_a_caption_never_spans_two_story_segments() -> None:
+    p = make_script_project(
+        ["Der Pack kostet 16 Euro", "Aber jetzt los"]
+    )  # no punctuation, short pause
+    caps = [
+        c for c in plan_short(p, inputs(with_payoff=False)).scene.cues if c.component == "caption"
+    ]
+    texts = [" ".join(c.params["words"]) for c in caps]
+    assert not any("Euro Aber" in t or "16 Euro Aber" in t for t in texts), texts
