@@ -141,3 +141,26 @@ def apply_constraints(plan: DirectorPlan, avoid: list[str]) -> DirectorPlan:
         plan.avoid = sorted({*plan.avoid, *avoid})
         plan.notes.append(f"{changed} changes to honour the brief: avoid {', '.join(avoid)}")
     return plan
+
+
+def ensure_events(plan: DirectorPlan, min_per_s: float = 1.3) -> DirectorPlan:
+    """Visual events per second (cuts plus graphic entrances) up to the target: a light glint or a
+    shockwave on shots that have no graphic yet, at the middle of the shot, with a soft sparkle."""
+    from pyro_studio.director.plan import GraphicSpec, SfxSpec
+
+    def events() -> int:
+        return len(plan.shots) - 1 + sum(len([g for g in s.graphics if g.skin not in {"mesc_caption", "mesc_credit"}]) for s in plan.shots)
+
+    added = 0
+    for shot in plan.shots[1:]:
+        if events() / plan.duration_s >= min_per_s:
+            break
+        if shot.graphics or shot.duration_s < 0.9 or shot.visual.kind == "speaker":
+            continue
+        skin = "sc_fx_glint" if added % 2 == 0 else "sc_fx_shockwave"
+        shot.graphics.append(GraphicSpec(skin=skin, at_s=round(shot.duration_s * 0.45, 3), duration_s=0.8, stage="o"))
+        shot.sfx.append(SfxSpec(name="sparkle", at_s=round(shot.duration_s * 0.45, 3), gain_db=-15.0))
+        added += 1
+    if added:
+        plan.notes.append(f"{added} light accents added to reach {min_per_s} visual events per second")
+    return plan

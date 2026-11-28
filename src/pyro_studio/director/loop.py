@@ -26,6 +26,7 @@ from pyro_studio.director.plan import DirectorPlan
 from pyro_studio.director.repair import (
     apply_constraints,
     enforce_max_shot,
+    ensure_events,
     ensure_footage,
     ensure_variety,
 )
@@ -87,7 +88,9 @@ def improve(
                 )
                 plan = base_plan
         constraints = brief_constraints(brief) if brief else {"avoid": [], "require": []}
-        plan = apply_constraints(ensure_variety(ensure_footage(enforce_max_shot(plan))), constraints["avoid"])
+        plan = apply_constraints(
+            ensure_events(ensure_variety(ensure_footage(enforce_max_shot(plan)))), constraints["avoid"]
+        )
         video = out.with_name(f"{out.stem}_r{k}{out.suffix}")
         plan, rendered = pipeline.direct(
             prep, video, workdir, resolver=resolver, plan=plan, quality=quality, log=log

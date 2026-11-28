@@ -294,3 +294,18 @@ def test_brief_constraints_remove_what_the_owner_does_not_want() -> None:
     out = apply_constraints(plan, brief_constraints("Keine Memes, ohne Zoom, ohne Preis")["avoid"])
     assert out.shots[0].visual.kind == "fx_card" and out.shots[0].camera == "static" and not out.shots[0].graphics
     assert out.shots[1].transition_in == "cut" and "meme" in out.avoid
+
+
+def test_light_accents_lift_the_visual_event_rate() -> None:
+    from pyro_studio.director.repair import ensure_events
+
+    shots = [Shot(id=f"s{i}", start_s=i * 1.5, end_s=(i + 1) * 1.5, visual=Visual(kind="stock_video", query="x")) for i in range(6)]
+    plan = DirectorPlan(duration_s=9.0, shots=shots)
+    out = ensure_events(plan, min_per_s=1.0)
+    skins = [g.skin for s in out.shots for g in s.graphics]
+    assert len(skins) >= 4 and set(skins) <= {"sc_fx_glint", "sc_fx_shockwave"}
+    from pyro_studio.quality.rhythm import from_record
+
+    record = {"duration_s": 9.0, "shots": [{"start_s": s.start_s, "end_s": s.end_s, "kind": s.visual.kind, "transition": "cut"} for s in out.shots],
+              "graphics": [{"skin": g.skin, "start_s": s.start_s + g.at_s, "duration_s": g.duration_s} for s in out.shots for g in s.graphics]}  # fmt: skip
+    assert from_record(record).visual_events_per_s >= 1.0
