@@ -307,6 +307,38 @@ def pictogram(cue: Cue, p: PictoParams, ctx: Ctx) -> Fragment:
     return Fragment(markup, js)
 
 
+class CalendarParams(P):
+    month: str
+    day: str
+    cx: float = 540
+    cy: float = 880
+    size: float = 560
+
+
+def calendar(cue: Cue, p: CalendarParams, ctx: Ctx) -> Fragment:
+    node, attrs = _attrs(cue)
+    s = p.size
+    markup = (
+        f'<div {attrs} style="position:absolute;left:0;top:0;width:{s:.0f}px;height:{s * 1.0:.0f}px;background:#fff;'
+        f"border-radius:{s * 0.07:.0f}px;overflow:hidden;box-shadow:0 30px 44px rgba(30,20,10,.35);"
+        f'border:6px solid {INK}">'
+        f'<div style="height:{s * 0.27:.0f}px;background:#1e6fff;color:#fff;display:flex;align-items:center;'
+        f'justify-content:center;font-weight:900;font-size:{s * 0.13:.0f}px;letter-spacing:2px">'
+        f"{html.escape(p.month.upper())}</div>"
+        f'<div style="display:flex;align-items:center;justify-content:center;height:{s * 0.73:.0f}px;'
+        f'font-weight:900;font-size:{s * 0.5:.0f}px;color:{INK};line-height:1">{html.escape(p.day)}</div></div>'
+    )
+    x, y = p.cx - s / 2, p.cy - s / 2
+    t = cue.start_s
+    js = (
+        f'gsap.set("#{node}",{{x:{x:.1f},y:{y - 140:.1f},scale:0.5,opacity:0,rotation:-12}});\n'
+        f'tl.to("#{node}",{{y:{y:.1f},scale:1,opacity:1,rotation:-3,duration:0.55,ease:"back.out(1.9)"}},{t:.3f});\n'
+        f'tl.to("#{node}",{{rotation:2,duration:0.9,ease:"sine.inOut"}},{t + 0.8:.3f});\n'
+        f"{_exit(node, cue, scale=0.85)}"
+    )
+    return Fragment(markup, js)
+
+
 # ---------------------------------------------------------------- footage
 
 
@@ -367,6 +399,12 @@ CATALOG: dict[str, Component] = {
         ),
         Component(
             "caption", "Spoken words in short chunks, one emphasised word", CaptionParams, caption
+        ),
+        Component(
+            "calendar",
+            "Calendar page for a date, for example the sale start",
+            CalendarParams,
+            calendar,
         ),
         Component("cta", "Closing question pill for the comment prompt", CtaParams, cta),
         Component(

@@ -37,6 +37,7 @@ color:#fff;font-weight:900;font-size:30px;letter-spacing:.5px;white-space:nowrap
 LAYER = {
     "product": 10,
     "pictogram": 30,
+    "calendar": 32,
     "spec_line": 35,
     "badge": 40,
     "price_tag": 45,

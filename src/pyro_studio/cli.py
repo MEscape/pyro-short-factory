@@ -58,7 +58,15 @@ def _parser() -> argparse.ArgumentParser:
     image.add_argument("--source-url", help="the product page")
     build = sub.add_parser("build-short", help="graphics, sound and render from the planned story")
     build.add_argument("out", type=Path)
-    build.add_argument("--product", required=True, help="asset id of the product photo")
+    build.add_argument("--product", help="asset id of the product photo (single-product speech)")
+    build.add_argument(
+        "--item",
+        action="append",
+        default=[],
+        metavar="NAME=ASSET_ID",
+        help="product image for a list video",
+    )
+    build.add_argument("--retailer", help="text chip naming the retailer, for example 'Aldi Süd'")
     build.add_argument("--payoff", help="asset id of the footage shown at the end")
     build.add_argument("--payoff-start", type=float, default=17.2)
     build.add_argument("--payoff-seconds", type=float, default=8.6)

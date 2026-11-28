@@ -8,6 +8,7 @@ from pyro_studio.assets.cutout import CutoutError, white_to_alpha
 from pyro_studio.assets.textures import save_paper
 from pyro_studio.audio import synth
 from pyro_studio.audio.mix import FootageAudio, SfxHit, mix, mux
+from pyro_studio.creative.offer_planner import OfferInputs, has_offer_list, plan_offer_list
 from pyro_studio.creative.plan import AssetRef
 from pyro_studio.creative.planner import (
     Payoff,
@@ -51,7 +52,9 @@ def build_short(
     workdir: Path,
     out: Path,
     *,
-    product_asset: str,
+    product_asset: str | None = None,
+    item_assets: dict[str, str] | None = None,
+    retailer: str | None = None,
     payoff_asset: str | None = None,
     payoff_start_s: float = 17.2,
     payoff_seconds: float = 8.6,
@@ -70,23 +73,41 @@ def build_short(
             reason="closing thank-you cut",
         )
 
-    product = _asset(project, product_asset)
-    product_png = Path(product.path)
-    with contextlib.suppress(CutoutError):  # a cut-out or a busy background: use as supplied
-        product_png = white_to_alpha(Path(product.path), workdir / "product_cutout.png")
     background = save_paper(workdir / "paper.png")
     payoff = payoff_clip = None
-    if payoff_asset:
-        clip = _asset(project, payoff_asset)
-        payoff = Payoff("payoff", payoff_start_s, payoff_seconds)
-        payoff_clip = AssetRef(path=clip.path, credit_text=clip.credit_text, kind="video")
-    inputs = PlanInputs(
-        background=AssetRef(path=str(background)),
-        product=AssetRef(path=str(product_png), credit_text=product.credit_text),
-        payoff=payoff,
-        payoff_asset=payoff_clip,
-    )
-    plan = plan_short(project, inputs, pad_us=PAD_US, speed=voice_speed, captions=captions)
+    if has_offer_list(project, pad_us=PAD_US):
+        items = {}
+        for name, asset_id in (item_assets or {}).items():
+            asset = _asset(project, asset_id)
+            path = Path(asset.path)
+            with contextlib.suppress(CutoutError):
+                path = white_to_alpha(path, workdir / f"item_{asset_id}.png", min_width=900)
+            items[name] = AssetRef(path=str(path), credit_text=asset.credit_text)
+        plan = plan_offer_list(
+            project,
+            OfferInputs(AssetRef(path=str(background)), items, retailer),
+            pad_us=PAD_US,
+            speed=voice_speed,
+            captions=captions,
+        )
+    else:
+        if product_asset is None:
+            raise BuildError("this speech names one product: pass its photo as product_asset")
+        product = _asset(project, product_asset)
+        product_png = Path(product.path)
+        with contextlib.suppress(CutoutError):  # a cut-out or a busy background: use as supplied
+            product_png = white_to_alpha(Path(product.path), workdir / "product_cutout.png")
+        if payoff_asset:
+            clip = _asset(project, payoff_asset)
+            payoff = Payoff("payoff", payoff_start_s, payoff_seconds)
+            payoff_clip = AssetRef(path=clip.path, credit_text=clip.credit_text, kind="video")
+        inputs = PlanInputs(
+            background=AssetRef(path=str(background)),
+            product=AssetRef(path=str(product_png), credit_text=product.credit_text),
+            payoff=payoff,
+            payoff_asset=payoff_clip,
+        )
+        plan = plan_short(project, inputs, pad_us=PAD_US, speed=voice_speed, captions=captions)
     duration = plan.scene.duration_s
 
     voice = render_voice(project, workdir / "voice.wav", pad_us=PAD_US, speed=voice_speed)

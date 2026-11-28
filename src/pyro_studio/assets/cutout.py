@@ -22,10 +22,22 @@ def _near_white(pixel: tuple[int, int, int], tolerance: int) -> bool:
 
 
 def white_to_alpha(
-    src: Path, dst: Path, *, tolerance: int = 30, feather: float = 1.0, margin: int = 8
+    src: Path,
+    dst: Path,
+    *,
+    tolerance: int = 30,
+    feather: float = 1.0,
+    margin: int = 8,
+    min_width: int = 0,
 ) -> Path:
-    """Write `dst` (PNG with alpha) cropped to the product plus `margin` pixels."""
+    """Write `dst` (PNG with alpha) cropped to the product plus `margin` pixels.
+
+    `min_width` upscales a smaller photo first (Lanczos), so edges stay smooth at card size.
+    """
     image = Image.open(src).convert("RGB")
+    if image.width < min_width:  # small listing photos: smooth upscale before cutting
+        scale = min_width / image.width
+        image = image.resize((min_width, round(image.height * scale)), Image.Resampling.LANCZOS)
     width, height = image.size
     work = image.copy()
     seeds = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
