@@ -63,7 +63,6 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--payoff-start", type=float, default=16.5)
     build.add_argument("--payoff-seconds", type=float, default=8.5)
     build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
-    build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
     render = sub.add_parser("render")
     render.add_argument("out", type=Path)
