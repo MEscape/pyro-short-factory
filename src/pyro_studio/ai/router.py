@@ -15,6 +15,21 @@ from pyro_studio.ai.registry import ModelSpec, Registry
 CHARS_PER_TOKEN = 3.0  # deliberately pessimistic, so the budget check errs on the safe side
 
 
+IMAGE_TOKENS = 1500  # a picture costs about this many input tokens, whatever its base64 length
+
+
+def _chars(content: Any) -> int:
+    """Characters of a message for the budget estimate; image payloads count as a fixed size."""
+    if isinstance(content, list):
+        return sum(
+            IMAGE_TOKENS * int(CHARS_PER_TOKEN)
+            if p.get("type") == "image_url"
+            else len(str(p.get("text", "")))
+            for p in content
+        )
+    return len(str(content))
+
+
 class BudgetExceededError(RuntimeError):
     pass
 
@@ -57,7 +72,7 @@ class Router:
         return self.budget - self.ledger.spent(self.project)
 
     def _estimate(self, spec: ModelSpec, messages: list[dict[str, Any]], max_out: int) -> float:
-        chars = sum(len(str(m.get("content", ""))) for m in messages)
+        chars = sum(_chars(m.get("content", "")) for m in messages)
         return spec.cost(int(chars / CHARS_PER_TOKEN) + 50, max_out)
 
     def complete[T: BaseModel](
