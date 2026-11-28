@@ -30,7 +30,53 @@ PRODUCTS: dict[str, tuple[str, ...]] = {
     "Pyro-Superstars": ("pyro superstars", "pyro superstar", "pyrosuperstars"),
     "Pyro Kiste": ("pyro kiste", "pyrokiste", "pyro-kiste"),
     "Dicke Brummer XXL": ("dicke brummer", "dicken brummer", "dicke brrrummer"),
+    "Gaoo Hammer": (
+        "gau hammer",
+        "gao hammer",
+        "gaoo hammer",
+        "hammershot",
+        "hammer shot",
+        "hammer",
+    ),
 }
+
+# Verified product photos: name -> (image URL, product page, whom to credit).
+# Hammer: shop.roeder-feuerwerk.de. ALDI SUED range: discounto.de listing of the WECO items.
+_DISCOUNTO = "https://www.discounto.de/Aktuelle-Angebote/WECO/Angebot-Gruppe:Feuerwerk/"
+_DISCOUNTO_IMG = "https://src.discounto.de/pics/Angebote/2026/11/24/"
+PRODUCT_IMAGES: dict[str, tuple[str, str, str]] = {
+    "Pyro-Superstars": (
+        _DISCOUNTO_IMG + "99fa623a1a9986158a76dec62a8e0af8/WECO-Pyro-Superstars_detail.webp",
+        _DISCOUNTO, "discounto.de (WECO)"),
+    "Pyro Kiste": (
+        _DISCOUNTO_IMG + "b53569846f21d4b385cf31dc1fb33119/WECO-Pyro-Kiste_detail.webp",
+        _DISCOUNTO, "discounto.de (WECO)"),
+    "Dicke Brummer XXL": (
+        _DISCOUNTO_IMG + "67bd04a59a783564c1ae7982c1c3c40d/WECO-Dicke-Brummer-XXL_detail.webp",
+        _DISCOUNTO, "discounto.de (WECO)"),
+    "Gaoo Hammer": (
+        "https://shop.roeder-feuerwerk.de/media/de/cd/7e/1792748197/hammer-single-shots-salut-bombenrohr_1.jpg",
+        "https://shop.roeder-feuerwerk.de/bombenrohre-hammer-single-shots-feuerwerkskoerper-2390.html",
+        "Roeder Feuerwerk"),
+}  # fmt: skip
+
+# retailers are shown as a text chip only, never as a logo
+RETAILERS: dict[str, tuple[str, ...]] = {
+    "Aldi Süd": ("aldi süd", "aldi sued"),
+    "Aldi Nord": ("aldi nord",),
+    "Lidl": ("lidl",),
+    "Kaufland": ("kaufland",),
+    "Rewe": ("rewe",),
+    "Edeka": ("edeka",),
+    "Netto": ("netto",),
+}
+
+
+def find_retailer(normalised_text: str) -> str | None:
+    for name, aliases in RETAILERS.items():
+        if any(re.search(rf"\b{re.escape(a)}\b", normalised_text) for a in aliases):
+            return name
+    return None
 
 
 def find_product(normalised_text: str) -> list[tuple[str, int, int]]:

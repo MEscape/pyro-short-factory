@@ -14,6 +14,7 @@ from pyro_studio.ai.registry import RegistryError, load_registry
 from pyro_studio.ai.router import BudgetExceededError, Router
 from pyro_studio.assets.fetch import FetchError, fetch_footage, fetch_image, openly_licensed
 from pyro_studio.creative.build import BuildError, build_short
+from pyro_studio.creative.pipeline import make_short
 from pyro_studio.creative.plan import ScenePlan
 from pyro_studio.creative.review import review_plan
 from pyro_studio.project import operations as ops
@@ -90,6 +91,15 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
     build.add_argument("--no-captions", action="store_true", help="hide the spoken-word captions")
     build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
+    make = sub.add_parser("make", help="raw recording to finished Short in one go")
+    make.add_argument("raw", type=Path)
+    make.add_argument("out", type=Path)
+    make.add_argument("--payoff-url", help="third-party clip shown at the end, credited")
+    make.add_argument("--payoff-start", type=float, default=17.2)
+    make.add_argument("--payoff-seconds", type=float, default=8.6)
+    make.add_argument("--voice-speed", type=float, default=1.1)
+    make.add_argument("--no-captions", action="store_true")
+    make.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
     review = sub.add_parser("review", help="independent model review of a built Short's plan")
     review.add_argument("built", type=Path, help="the video written by build-short")
     sub.add_parser("ai-usage", help="what the models cost so far in this project")
@@ -103,6 +113,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     store = ProjectStore(args.project)
     try:
+        if args.cmd == "make":
+            result = make_short(
+                args.raw,
+                args.project,
+                args.out,
+                payoff_url=args.payoff_url,
+                payoff_start_s=args.payoff_start,
+                payoff_seconds=args.payoff_seconds,
+                voice_speed=args.voice_speed,
+                quality=args.quality,
+                captions=not args.no_captions,
+            )
+            for finding in result.report.findings:
+                print(f"[{finding.severity}] {finding.code}: {finding.message}")
+            print(f"{result.video} ({'QC ok' if result.report.ok else 'QC FAILED'})")
+            return 0 if result.report.ok else 2
         if args.cmd == "new":
             store.create(args.title)
             print(f"created {args.project}")
