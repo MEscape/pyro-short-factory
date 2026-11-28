@@ -21,6 +21,7 @@ from pyro_studio.creative.review import review_plan
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import new_id
 from pyro_studio.project.store import ProjectStore, make_source
+from pyro_studio.quality.evaluation import evaluate
 from pyro_studio.render.cut import RenderError, render_cut
 from pyro_studio.speech.groq_stt import SpeechError, extract_audio, transcribe
 from pyro_studio.speech.segmenter import plan_story
@@ -108,6 +109,10 @@ def _parser() -> argparse.ArgumentParser:
     chat.add_argument(
         "--dry-run", action="store_true", help="show the proposal without applying it"
     )
+    evaluate = sub.add_parser(
+        "evaluate", help="measure a built Short: facts, captions, pacing, cost"
+    )
+    evaluate.add_argument("built", type=Path, help="the video written by build-short or make")
     review = sub.add_parser("review", help="independent model review of a built Short's plan")
     review.add_argument("built", type=Path, help="the video written by build-short")
     sub.add_parser("ai-usage", help="what the models cost so far in this project")
@@ -224,6 +229,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 for line in applied:
                     print(f"done: {line}")
                 print("undo reverts the whole request in one step")
+        elif args.cmd == "evaluate":
+            metrics = evaluate(args.project, args.built.stem, project_id=project.id)
+            for key, value in vars(metrics).items():
+                print(f"{key:20s} {value}")
         elif args.cmd == "review":
             saved = json.loads(args.built.with_suffix(".plan.json").read_text(encoding="utf-8"))
             router = Router(
@@ -251,7 +260,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 text = " ".join(transcript_words[w] for w in seg.word_ids)
                 start, end = seg.source_range.start_us / 1e6, seg.source_range.end_us / 1e6
                 print(f"{seg.order:2d} {seg.id} [{start:6.2f}-{end:6.2f}] {text}")
-        if args.cmd not in {"show", "review", "ai-usage"} and not (
+        if args.cmd not in {"show", "review", "ai-usage", "evaluate"} and not (
             args.cmd == "chat" and args.dry_run
         ):
             store.save(project)
