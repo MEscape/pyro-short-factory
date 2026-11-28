@@ -59,7 +59,8 @@ class Token:
 
 
 def _norm(word: str) -> str:
-    return re.sub(r"[.,!?;:\"“”„]", "", word.lower()).strip()
+    # only the word edges: the comma inside "8,99" belongs to the number
+    return re.sub(r"^[.,!?;:\"“”„]+|[.,!?;:\"“”„]+$", "", word.lower()).strip()
 
 
 def _tokens(
@@ -178,6 +179,27 @@ def caption_chunks(tokens: list[Token], *, until_s: float) -> list[list[Token]]:
     if current:
         chunks.append(current)
     return chunks
+
+
+def caption_cues(
+    tokens: list[Token], *, until_s: float
+) -> list[tuple[str, float, float, dict[str, object]]]:
+    """(cue id, start, end, params) for each caption chunk; chunks never run past `until_s`."""
+    chunks = caption_chunks(tokens, until_s=until_s)
+    cues: list[tuple[str, float, float, dict[str, object]]] = []
+    for n, chunk in enumerate(chunks):
+        start = max(0.0, chunk[0].start_s - 0.04)
+        nxt = chunks[n + 1][0].start_s - 0.04 if n + 1 < len(chunks) else chunk[-1].end_s + 0.4
+        words = tuple(display_spelling(t.raw.rstrip(".,;:")) for t in chunk)
+        cues.append(
+            (
+                f"cap_{n}",
+                start,
+                min(max(nxt, start + 0.3), until_s),
+                {"words": words, "emphasis": _emphasis_index(chunk)},
+            )
+        )
+    return cues
 
 
 def _price(match: re.Match[str]) -> str:
@@ -391,19 +413,8 @@ def plan_short(
         raise ValueError("nothing in the speech triggered a graphic")
 
     if captions:
-        chunks = caption_chunks(text.tokens, until_s=info_end)
-        for n, chunk in enumerate(chunks):
-            start = max(0.0, chunk[0].start_s - 0.04)
-            nxt = chunks[n + 1][0].start_s - 0.04 if n + 1 < len(chunks) else chunk[-1].end_s + 0.4
-            words = tuple(display_spelling(t.raw.rstrip(".,;:")) for t in chunk)
-            add(
-                f"cap_{n}",
-                "caption",
-                start,
-                min(max(nxt, start + 0.3), info_end),
-                {"words": words, "emphasis": _emphasis_index(chunk)},
-                "spoken words",
-            )
+        for cap_id, start, end, params in caption_cues(text.tokens, until_s=info_end):
+            add(cap_id, "caption", start, end, params, "spoken words")
 
     # product stays up through the facts; it moves up and shrinks when spec lines start
     moves: list[dict[str, float]] = []

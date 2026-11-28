@@ -204,3 +204,12 @@ def test_captions_show_the_verified_brand_spelling() -> None:
     shown = " ".join(w for c in caps for w in c.params["words"])
     assert "Gaoo" in shown
     assert "GAU" not in shown
+
+
+def test_decimal_prices_survive_normalisation() -> None:
+    from pyro_studio.creative.planner import _norm
+
+    assert _norm("8,99") == "8,99"
+    assert _norm("Euro.") == "euro"
+    assert _norm("„laut“,") == "laut"
+    assert _norm("3.") == "3"
