@@ -31,6 +31,57 @@ def cut_list(project: Project, *, pad_us: int = 60_000) -> list[tuple[str, int, 
     return ranges
 
 
+def to_output_s(ranges: list[tuple[str, int, int]], source_id: str, source_us: int) -> float | None:
+    """Where a moment of the source lands in the cut, or None if that moment was cut away."""
+    elapsed = 0
+    for sid, start, end in ranges:
+        if sid == source_id and start <= source_us <= end:
+            return (elapsed + source_us - start) / 1e6
+        elapsed += end - start
+    return None
+
+
+def render_voice(project: Project, out: Path, *, pad_us: int = 60_000) -> Path:
+    """The cut speech as a 48 kHz mono WAV (audio only, so it is fast), levelled to -16 LUFS."""
+    ranges = cut_list(project, pad_us=pad_us)
+    if not ranges or len({r[0] for r in ranges}) != 1:
+        raise RenderError("need a story from exactly one source")
+    source = next(s for s in project.sources if s.id == ranges[0][0])
+    parts, labels = [], []
+    for i, (_, start, end) in enumerate(ranges):
+        a, b = start / 1e6, end / 1e6
+        fade_out = max(0.0, b - a - FADE_S)
+        parts.append(
+            f"[0:a]atrim=start={a:.6f}:end={b:.6f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:d={FADE_S},afade=t=out:st={fade_out:.6f}:d={FADE_S}[a{i}]"
+        )
+        labels.append(f"[a{i}]")
+    parts.append(
+        f"{''.join(labels)}concat=n={len(ranges)}:v=0:a=1,highpass=f=80,"
+        "loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=mono[a]"
+    )
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-i",
+        source.path,
+        "-filter_complex",
+        ";".join(parts),
+        "-map",
+        "[a]",
+        "-c:a",
+        "pcm_s16le",
+        str(out),
+    ]
+    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise RenderError(done.stderr.strip()[-600:])
+    return out
+
+
 def render_cut(
     project: Project, out: Path, *, vertical: bool = False, pad_us: int = 60_000
 ) -> Path:
