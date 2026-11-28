@@ -1,0 +1,18 @@
+{
+  "name": "stat_card",
+  "description": "Coloured card with a big value and a small label, for example 25 g and NEM.",
+  "params": {
+    "value": {"type": "string", "default": "25 g"},
+    "label": {"type": "string", "default": "NEM"},
+    "color": {"type": "color", "default": "#1e6fff"},
+    "cx": {"type": "number", "default": 540, "min": 0, "max": 1080},
+    "cy": {"type": "number", "default": 900, "min": 0, "max": 1920},
+    "width": {"type": "number", "default": 520, "min": 200, "max": 1000}
+  },
+  "html": "<div [[attrs]] style=\"position:absolute;left:0;top:0;width:[[=width]]px;padding:30px 40px;box-sizing:border-box;background:[[color]];border-radius:36px;text-align:center;box-shadow:0 22px 34px rgba(30,20,10,.3)\"><div class=\"txt\" style=\"font-size:150px;color:#fff\">[[value]]</div><div class=\"txt\" style=\"font-size:52px;color:#fff;opacity:.92\">[[label]]</div></div>",
+  "js": [
+    "gsap.set(\"#[[node]]\",{x:[[=cx-width/2]],y:[[=cy-160]],scale:0.6,opacity:0});",
+    "tl.to(\"#[[node]]\",{scale:1,opacity:1,duration:0.5,ease:\"back.out(1.8)\"},[[start]]);",
+    "tl.to(\"#[[node]]\",{opacity:0,duration:0.2},[[=end-0.2]]);"
+  ]
+}

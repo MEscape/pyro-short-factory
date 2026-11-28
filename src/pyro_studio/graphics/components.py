@@ -414,7 +414,13 @@ CATALOG: dict[str, Component] = {
 }
 
 
+# components created from templates (graphics/templates.py) register their renderer here
+LIBRARY_RENDERERS: dict[str, Callable[[Cue, Ctx], Fragment]] = {}
+
+
 def render_cue(cue: Cue, ctx: Ctx) -> Fragment:
+    if cue.component in LIBRARY_RENDERERS:
+        return LIBRARY_RENDERERS[cue.component](cue, ctx)
     component = CATALOG.get(cue.component)
     if component is None:
         raise ValueError(f"unknown component {cue.component!r}; available: {sorted(CATALOG)}")
