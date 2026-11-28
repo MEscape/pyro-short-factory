@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from pyro_studio.ai.router import Router
+from pyro_studio.creative import plan_actions
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import Project, new_id
 
@@ -21,6 +22,7 @@ SYSTEM = (
     '{"type": "move_segment", "segment_id": id, "new_index": int}, '
     '{"type": "set_voice_speed", "value": number between 0.9 and 1.4}, '
     '{"type": "set_captions", "value": true or false}. '
+    "When a scene list is given you may also use scene actions: " + plan_actions.ACTION_HELP + ". "
     "Use only segment ids from the list. Never invent or rewrite speech: you may only remove or "
     "reorder what was said. If the request cannot be done with these actions, return no actions and "
     "say why in the explanation."
@@ -49,7 +51,24 @@ class SetCaptions(BaseModel):
 
 
 Action = Annotated[
-    RemoveSegment | MoveSegment | SetVoiceSpeed | SetCaptions, Field(discriminator="type")
+    RemoveSegment
+    | MoveSegment
+    | SetVoiceSpeed
+    | SetCaptions
+    | plan_actions.SplitAt
+    | plan_actions.RemoveScene
+    | plan_actions.MoveScene
+    | plan_actions.ShowVisual
+    | plan_actions.AddGraphicAction
+    | plan_actions.ModifyGraphicAction
+    | plan_actions.RemoveGraphicAction
+    | plan_actions.AddSound
+    | plan_actions.AddEffect
+    | plan_actions.SetTransition
+    | plan_actions.SetCamera
+    | plan_actions.CaptionSettings
+    | plan_actions.MusicSettings,
+    Field(discriminator="type"),
 ]
 
 
@@ -70,7 +89,10 @@ def propose(router: Router, project: Project, request: str) -> Proposal:
     settings = (
         f'{{"voice_speed": {project.voice_speed}, "captions": {str(project.captions).lower()}}}'
     )
+    scenes = plan_actions.plan_summary(project)
     brief = f"Story:\n{_story_text(project)}\n\nSettings: {settings}\n\nRequest: {request}"
+    if scenes:
+        brief = f"Scenes:\n{scenes}\n\n{brief}"
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": brief}]
     return router.complete("story_plan", messages, Proposal).value
 
@@ -98,8 +120,15 @@ def apply_proposal(project: Project, proposal: Proposal) -> tuple[Project, list[
             setting = ops.SetSettings(voice_speed=action.value, captions=current.captions)
             current = ops.apply(current, setting, actor="chat", reason=why, group=group)
             applied.append(f"voice speed {action.value}")
-        else:
+        elif isinstance(action, SetCaptions):
             setting = ops.SetSettings(voice_speed=current.voice_speed, captions=action.value)
             current = ops.apply(current, setting, actor="chat", reason=why, group=group)
             applied.append(f"captions {'on' if action.value else 'off'}")
+        else:
+            try:
+                op = plan_actions.to_op(current, action)
+            except plan_actions.PlanActionError as error:
+                raise ops.OperationError(str(error)) from error
+            current = ops.apply(current, op, actor="chat", reason=why, group=group)
+            applied.append(f"{action.type}: {why[:60]}")
     return current, applied

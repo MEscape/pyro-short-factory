@@ -75,7 +75,13 @@ class RunReport:
 
 
 class Orchestrator:
-    def __init__(self, state_file: Path | None = None, *, max_workers: int = 4, log: Callable[[str], None] = print) -> None:
+    def __init__(
+        self,
+        state_file: Path | None = None,
+        *,
+        max_workers: int = 4,
+        log: Callable[[str], None] = print,
+    ) -> None:
         self.state_file, self.max_workers, self.log = state_file, max_workers, log
         self.cancel_event = threading.Event()
         self._lock = threading.Lock()
@@ -95,7 +101,10 @@ class Orchestrator:
         with self._lock:
             self.state_file.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.state_file.with_suffix(".tmp")
-            tmp.write_text(json.dumps({k: vars(v) for k, v in states.items()}, default=str, indent=1), encoding="utf-8")
+            tmp.write_text(
+                json.dumps({k: vars(v) for k, v in states.items()}, default=str, indent=1),
+                encoding="utf-8",
+            )
             tmp.replace(self.state_file)
 
     @staticmethod
@@ -129,7 +138,11 @@ class Orchestrator:
         states: dict[str, JobState] = {}
         for j in jobs:
             prev = old.get(j.id)
-            reuse = prev is not None and prev.status == DONE and (j.verify is None or j.verify(prev.result))
+            reuse = (
+                prev is not None
+                and prev.status == DONE
+                and (j.verify is None or j.verify(prev.result))
+            )
             states[j.id] = prev if reuse and prev is not None else JobState()
         results = {k: s.result for k, s in states.items() if s.status == DONE}
         self._save(states)
@@ -152,7 +165,10 @@ class Orchestrator:
                         self._save(states)
                         running[pool.submit(self._execute, j, results, states)] = j.id
                 if not running:
-                    if any(s.status == PENDING for s in states.values()) and not self.cancel_event.is_set():
+                    if (
+                        any(s.status == PENDING for s in states.values())
+                        and not self.cancel_event.is_set()
+                    ):
                         continue
                     break
                 finished, _ = wait(running, return_when=FIRST_COMPLETED)
@@ -168,7 +184,9 @@ class Orchestrator:
                         st.status, st.error = FAILED, f"{type(error).__name__}: {str(error)[:300]}"
                     st.seconds = round(time.monotonic() - st.started, 2)
                     self._save(states)
-                    self.log(f"job {jid}: {st.status} ({st.seconds}s){' ' + st.error if st.error else ''}")
+                    self.log(
+                        f"job {jid}: {st.status} ({st.seconds}s){' ' + st.error if st.error else ''}"
+                    )
         for j in jobs:
             if states[j.id].status in {PENDING, RUNNING}:
                 states[j.id].status = CANCELLED

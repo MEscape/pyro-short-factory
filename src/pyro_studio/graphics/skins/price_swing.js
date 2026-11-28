@@ -29,7 +29,7 @@ SKINS.price_swing = (P, K, tl) => {
     tl.set(chip, { scale: 0, rotation: -8, opacity: 0, transformOrigin: "50% 50%" }, 0);
     tl.to(chip, { scale: 1, rotation: -2, opacity: 1, duration: 0.3, ease: "back.out(2.4)" }, S + 0.35);
   }
-  K.count(tl, pv, price, S + 0.05, 0.7);
+  pv.textContent = price;  // Pyro Studio: show the spoken price at once, no roll-up through unspoken values
   tl.to(pv, { scale: 1.14, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", transformOrigin: "50% 60%" }, S + 0.75);
   K.boil(tl, [{ el: plate.all[0], variants: plate.variants }, { el: plate.all[1], variants: plate.variants }, { el: plate.all[2], variants: plate.variants }, { el: plate.fill, variants: plate.variants }], S + 0.6, T.exitAt, 0.14);
   tl.to(swing, { y: 24, duration: 0.1, ease: "power2.out" }, T.exitAt);                                  // anticipation: dip, then yank

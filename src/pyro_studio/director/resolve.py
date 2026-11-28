@@ -45,7 +45,7 @@ class LibraryResolver:
         start = 0.0
         if kind == "video" and a.duration_s and a.duration_s > duration_s + 0.5:
             start = stock.best_start(Path(a.path), duration_s)
-        credit = a.credit_text if a.origin == "third_party" else None
+        credit = stock.short_credit(a.credit_text) if a.origin == "third_party" else None
         return Resolved(Path(a.path), kind, credit, a.id, start)
 
     def resolve(self, visual: Visual, duration_s: float) -> Resolved | None:

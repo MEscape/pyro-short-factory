@@ -21,7 +21,7 @@ from pyro_studio.director import pipeline
 from pyro_studio.director.execute import Resolver
 from pyro_studio.director.llm import direct_with_llm
 from pyro_studio.director.plan import DirectorPlan
-from pyro_studio.director.repair import enforce_max_shot
+from pyro_studio.director.repair import enforce_max_shot, ensure_footage, ensure_variety
 from pyro_studio.director.review import FrameReview, review_video
 from pyro_studio.quality import rhythm
 
@@ -76,7 +76,7 @@ def improve(
                     f"round {k}: language-model director failed ({type(error).__name__}: {str(error)[:120]}); using the rules plan"
                 )
                 plan = base_plan
-        plan = enforce_max_shot(plan)
+        plan = ensure_variety(ensure_footage(enforce_max_shot(plan)))
         video = out.with_name(f"{out.stem}_r{k}{out.suffix}")
         plan, rendered = pipeline.direct(
             prep, video, workdir, resolver=resolver, plan=plan, quality=quality, log=log

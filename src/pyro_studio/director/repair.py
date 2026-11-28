@@ -6,7 +6,7 @@ match cuts (same picture, alternating camera), which is how editors keep a talki
 picture and music hit together; speech stays in sync because the shift is at most `tolerance_s`.
 """
 
-from pyro_studio.director.plan import DirectorPlan, Shot
+from pyro_studio.director.plan import DirectorPlan, Shot, Visual
 
 MAX_SHOT_S = 2.2
 PART_S = 1.5
@@ -30,7 +30,9 @@ def enforce_max_shot(plan: DirectorPlan, max_s: float = MAX_SHOT_S) -> DirectorP
             part.camera = shot.camera if k == 0 else ("punch" if k % 2 else "pull_out")
             if k:
                 part.transition_in, part.transition_s, part.graphics, part.sfx = "cut", 0.0, [], []
-                part.reason = f"split from {shot.id}: the picture changes framing, not standing still"
+                part.reason = (
+                    f"split from {shot.id}: the picture changes framing, not standing still"
+                )
                 parts_made += 1
             out.append(part)
     plan.shots = out
@@ -39,7 +41,9 @@ def enforce_max_shot(plan: DirectorPlan, max_s: float = MAX_SHOT_S) -> DirectorP
     return plan
 
 
-def align_to_beats(plan: DirectorPlan, beats: list[float], tolerance_s: float = 0.09) -> DirectorPlan:
+def align_to_beats(
+    plan: DirectorPlan, beats: list[float], tolerance_s: float = 0.09
+) -> DirectorPlan:
     """Move each shot boundary to the nearest beat within `tolerance_s`; returns the plan."""
     if not beats:
         return plan
@@ -55,4 +59,63 @@ def align_to_beats(plan: DirectorPlan, beats: list[float], tolerance_s: float = 
         moved += 1
     if moved:
         plan.notes.append(f"{moved} cuts aligned to the beat of the music")
+    return plan
+
+
+VARIETY = ("whip", "zoom", "flash", "whip_right", "pixel", "iris", "slice", "blur")
+FOOTAGE_KINDS = {"stock_video", "product_video", "payoff", "meme"}
+FOOTAGE_QUERIES = (
+    "fireworks display",
+    "new year fireworks",
+    "fireworks night sky",
+    "firework rocket launch",
+)
+
+
+def ensure_variety(plan: DirectorPlan, kinds: int = 4, max_share: float = 0.45) -> DirectorPlan:
+    """At least `kinds` different transitions, placed where the picture changes subject first."""
+    used = {s.transition_in for s in plan.shots[1:] if s.transition_in != "cut"}
+    cap = int(len(plan.shots) * max_share)
+    candidates = [
+        s
+        for i, s in enumerate(plan.shots)
+        if i > 0
+        and s.transition_in == "cut"
+        and s.visual.kind != plan.shots[i - 1].visual.kind
+        and s.duration_s >= 0.8
+    ]
+    free = [t for t in VARIETY if t not in used]
+    made = 0
+    while (
+        len(used) < kinds
+        and candidates
+        and free
+        and len([s for s in plan.shots[1:] if s.transition_in != "cut"]) < cap
+    ):
+        shot, kind = candidates.pop(len(candidates) // 2 if len(used) % 2 else 0), free.pop(0)
+        shot.transition_in = kind  # type: ignore[assignment]
+        shot.transition_s = {"flash": 0.14, "zoom": 0.22, "pixel": 0.2}.get(kind, 0.16)
+        used.add(kind)
+        made += 1
+    if made:
+        plan.notes.append(f"{made} transitions added for variety")
+    return plan
+
+
+def ensure_footage(plan: DirectorPlan, min_share: float = 0.22) -> DirectorPlan:
+    """Cards that carry no fact turn into footage until real footage fills `min_share` of the time."""
+    total = plan.duration_s
+    share = sum(s.duration_s for s in plan.shots if s.visual.kind in FOOTAGE_KINDS) / total
+    swapped = 0
+    for shot in plan.shots:
+        if share >= min_share:
+            break
+        if shot.visual.kind == "fx_card" or (shot.visual.kind == "text_card" and not shot.graphics):
+            shot.visual = Visual(
+                kind="stock_video", query=FOOTAGE_QUERIES[swapped % len(FOOTAGE_QUERIES)]
+            )
+            share += shot.duration_s / total
+            swapped += 1
+    if swapped:
+        plan.notes.append(f"{swapped} cards replaced by footage")
     return plan

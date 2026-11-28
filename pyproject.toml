@@ -65,7 +65,8 @@ ignore = ["S603", "S607"]
 "src/pyro_studio/assets/*.py" = ["E501", "S101", "S112", "S110", "SIM105"]
 "src/pyro_studio/audio/*.py" = ["E501", "S112", "RUF046"]
 "src/pyro_studio/quality/*.py" = ["E501"]
-"src/pyro_studio/creative/review.py" = ["E501"]  # the prompt is prose
+"src/pyro_studio/creative/review.py" = ["E501"]
+"src/pyro_studio/creative/plan_actions.py" = ["E501"]  # the prompt is prose
 "src/pyro_studio/creative/chat_edit.py" = ["E501"]  # the prompt is prose
 
 [tool.mypy]

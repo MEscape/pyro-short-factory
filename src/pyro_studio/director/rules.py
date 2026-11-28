@@ -225,6 +225,7 @@ def plan_rules(inp: DirectorInputs) -> DirectorPlan:
                     {"price": f"{price.group(1)} €", "headline": ""},
                     at=0.1,
                     sfx="shine",
+                    stage="price",
                 )
             )
         elif rank:
@@ -302,7 +303,7 @@ def plan_rules(inp: DirectorInputs) -> DirectorPlan:
                 visual = Visual(kind="speaker")
                 camera = rnd.choice(["push_in", "punch", "pull_out"])
                 intent, reason = "speaker beat", "the speaker punctuates the explanation"
-                if key and rnd.random() < 0.7:
+                if key and len(key) >= 6 and rnd.random() < 0.45:
                     graphics.append(
                         _g(
                             "mesc_headline",

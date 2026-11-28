@@ -23,6 +23,15 @@ def credit_for(creator: str, license_name: str) -> str:
     return f"Quelle: {who} ({lic})"[:70]
 
 
+def short_credit(text: str | None) -> str | None:
+    """A credit that fits on one line of the picture, with the licence in its short form."""
+    if not text:
+        return text
+    text = re.sub(r"(?i)creative commons attribution license \(reuse allowed\)", "CC BY", text)
+    text = re.sub(r"(?i)creative commons attribution[- ]sharealike", "CC BY-SA", text)
+    return text if len(text) <= 62 else text[:59].rstrip() + "..."
+
+
 def _probe(path: Path) -> tuple[float, int, int]:
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
                           "-of", "csv=p=0:s=,", str(path)], capture_output=True, text=True, check=True).stdout.split()  # fmt: skip

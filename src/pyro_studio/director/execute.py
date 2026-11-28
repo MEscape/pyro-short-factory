@@ -250,7 +250,9 @@ def render_plan(
         jid = f"shot:{k:02d}:{_digest(shot.model_dump(), str(r), head)}"
         shot_ids.append(jid)
 
-        def shot_job(_: JobContext, shot: Shot = shot, r: Resolved | None = r, head: float = head) -> list:
+        def shot_job(
+            _: JobContext, shot: Shot = shot, r: Resolved | None = r, head: float = head
+        ) -> list:
             out_parts = []
             for j, (spec, planned, h) in enumerate(_pieces_for(ctx, shot, r, head)):
                 path = render_shot(spec, cache)
@@ -258,10 +260,19 @@ def render_plan(
                     ground = grid_background(work / "cards" / "vfx_ground.png", seed=3)
                     path = vfx.apply_effects(path, shot.effects, work / "vfx", ground=ground)
                 first = j == 0
-                out_parts.append([str(path), planned, shot.transition_in if first else "cut", h if first else 0.0])
+                out_parts.append(
+                    [
+                        str(path),
+                        planned,
+                        shot.transition_in if first else "cut",
+                        h if first else 0.0,
+                    ]
+                )
             return out_parts
 
-        jobs.append(Job(jid, shot_job, retries=1, verify=lambda res: all(Path(x[0]).exists() for x in res)))
+        jobs.append(
+            Job(jid, shot_job, retries=1, verify=lambda res: all(Path(x[0]).exists() for x in res))
+        )
         if shot.visual.kind == "fx_card":
             skin = FX_SKIN.get(shot.visual.query or "sparks", "sc_fx_sparks")
             cues.append(SkinCue(f"{shot.id}_fx", skin, shot.start_s, shot.duration_s, stage="o"))
@@ -272,24 +283,61 @@ def render_plan(
         for n, g in enumerate(shot.graphics):
             start = shot.start_s + g.at_s
             dur = max(0.3, min(g.duration_s, plan.duration_s - start))
-            cues.append(SkinCue(f"{shot.id}_g{n}", g.skin, start, dur, content=g.content, scene=g.scene, stage=g.stage))
+            cues.append(
+                SkinCue(
+                    f"{shot.id}_g{n}",
+                    g.skin,
+                    start,
+                    dur,
+                    content=g.content,
+                    scene=g.scene,
+                    stage=g.stage,
+                )
+            )
         if r is not None and r.credit:
-            cues.append(SkinCue(f"{shot.id}_credit", "mesc_credit", shot.start_s, shot.duration_s, content={"text": r.credit}))
+            cues.append(
+                SkinCue(
+                    f"{shot.id}_credit",
+                    "mesc_credit",
+                    shot.start_s,
+                    shot.duration_s,
+                    content={"text": r.credit},
+                )
+            )
         info.append({"id": shot.id, "start_s": shot.start_s, "end_s": shot.end_s, "kind": shot.visual.kind, "camera": shot.camera,
                      "transition": shot.transition_in, "transition_s": shot.transition_s, "graphics": [g.skin for g in shot.graphics],
                      "effects": [e.kind for e in shot.effects], "asset": r.asset_id if r else None, "credit": r.credit if r else None,
                      "intent": shot.intent})  # fmt: skip
     if ctx.captions:
-        cues.append(SkinCue("captions", "mesc_caption", 0.0, plan.duration_s, content={"words": _caption_words(ctx), "y": 1330}))
+        cues.append(
+            SkinCue(
+                "captions",
+                "mesc_caption",
+                0.0,
+                plan.duration_s,
+                content={"words": _caption_words(ctx), "y": 1330},
+            )
+        )
     okey = _digest([c.__dict__ for c in cues], plan.duration_s)
     overlay_file = work / "cache" / f"overlay_{okey}.webm"
 
     def overlay_job(_: JobContext) -> str:
         if not overlay_file.exists():
             log(f"graphics: rendering {len(cues)} graphics (one transparent layer)")
-            project = overlay.build(cues, work / "overlay_project", gsap_js=hyperframes.locate().gsap, total_s=plan.duration_s)
+            project = overlay.build(
+                cues,
+                work / "overlay_project",
+                gsap_js=hyperframes.locate().gsap,
+                total_s=plan.duration_s,
+            )
             overlay_file.parent.mkdir(exist_ok=True)
-            hyperframes.render(project, overlay_file, fmt="webm", fps=30, quality="draft" if ctx.quality == "draft" else "looks")
+            hyperframes.render(
+                project,
+                overlay_file,
+                fmt="webm",
+                fps=30,
+                quality="draft" if ctx.quality == "draft" else "looks",
+            )
         return str(overlay_file)
 
     events: list[dict] = []
@@ -297,7 +345,9 @@ def render_plan(
     def audio_job(_: JobContext) -> str:
         events.extend(_sfx_events(plan, sfx_library.Picker(work / "sfx")))
         voice = render_voice(ctx.project, work / "voice.wav", pad_us=PAD_US, speed=ctx.speed)
-        music = ctx.music or synth.write_wav(work / "music.wav", synth.music_bed(plan.duration_s + 1.0))
+        music = ctx.music or synth.write_wav(
+            work / "music.wav", synth.music_bed(plan.duration_s + 1.0)
+        )
         footage = [
             FootageAudio(Path(rr.path), s.start_s, rr.start_s, s.duration_s)
             for s in plan.shots
@@ -307,15 +357,29 @@ def render_plan(
         return str(mix(voice, music, hits, footage, plan.duration_s, work / "soundtrack.wav"))
 
     def join_job(ctx_: JobContext) -> str:
-        pieces = [Piece(Path(p), planned, tr, h) for jid in shot_ids for p, planned, tr, h in ctx_.results[jid]]
+        pieces = [
+            Piece(Path(p), planned, tr, h)
+            for jid in shot_ids
+            for p, planned, tr, h in ctx_.results[jid]
+        ]
         log(f"picture: joining {len(pieces)} clips")
         return str(join(pieces, work / "base.mp4", fps=FPS))
 
     def final_job(ctx_: JobContext) -> str:
-        return str(lay_overlay(Path(ctx_.results[join_id]), Path(ctx_.results[ov_id]), Path(ctx_.results[audio_id]), out))
+        return str(
+            lay_overlay(
+                Path(ctx_.results[join_id]),
+                Path(ctx_.results[ov_id]),
+                Path(ctx_.results[audio_id]),
+                out,
+            )
+        )
 
     join_id = f"join:{_digest(shot_ids)}"
-    ov_id, audio_id = f"overlay:{okey}", f"audio:{_digest([s.model_dump() for s in plan.shots], str(ctx.music))}"
+    ov_id, audio_id = (
+        f"overlay:{okey}",
+        f"audio:{_digest([s.model_dump() for s in plan.shots], str(ctx.music))}",
+    )
     final_id = f"final:{_digest(join_id, ov_id, audio_id)}"
     jobs += [
         Job(ov_id, overlay_job, retries=1, verify=_exists),
@@ -323,12 +387,19 @@ def render_plan(
         Job(join_id, join_job, deps=tuple(shot_ids), retries=1, verify=_exists),
         Job(final_id, final_job, deps=(join_id, ov_id, audio_id), retries=1),
     ]
-    orch = orchestrator or Orchestrator(work / "jobs.json", max_workers=4, log=lambda m: log("  " + m))
+    orch = orchestrator or Orchestrator(
+        work / "jobs.json", max_workers=4, log=lambda m: log("  " + m)
+    )
     report = orch.run(jobs)
     if not report.ok:
-        bad = {k: report.states[k].error or report.states[k].status for k in report.of("failed") + report.of("blocked")}
+        bad = {
+            k: report.states[k].error or report.states[k].status
+            for k in report.of("failed") + report.of("blocked")
+        }
         raise RenderFailedError(f"render jobs failed: {bad}")
-    if not events:  # the audio job was skipped on a resumed run: rebuild the event list for the record
+    if (
+        not events
+    ):  # the audio job was skipped on a resumed run: rebuild the event list for the record
         events.extend(_sfx_events(plan, sfx_library.Picker(work / "sfx")))
     return Rendered(out, plan.duration_s, info, cues, events, Path(report.result(audio_id)))
 

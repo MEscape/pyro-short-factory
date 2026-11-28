@@ -190,7 +190,12 @@ def search_all(query: str, kind: str = "video", *, youtube: bool = True) -> list
     """Candidates from every keyless provider plus keyed ones that are configured, best title match
     first; one provider's outage never stops the others. YouTube CC BY joins when few are found."""
     found: list[Candidate] = []
-    for fn in (pexels, pixabay, lambda q: wikimedia(q, kind), archive_org if kind == "video" else (lambda q: [])):
+    for fn in (
+        pexels,
+        pixabay,
+        lambda q: wikimedia(q, kind),
+        archive_org if kind == "video" else (lambda q: []),
+    ):
         try:
             found += fn(query)
         except Exception:  # noqa: BLE001 - a provider outage must not stop the others

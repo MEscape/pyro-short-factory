@@ -61,6 +61,7 @@ Rules:
 - Visual kinds: speaker (the person, only where his face or gesture adds something: hook, reactions, the closing question), product_image (label = a detected product name), logo_card (label = detected retailer), stock_video (query = 2 to 5 English words that describe a literal, clean scene, no text on screen), text_card (headline on the grid), fx_card (generated sparks or speed lines on the grid; query = sparks|speed lines|firework).
 - Show products and retailers only when they are named in that stretch. Think about what does NOT belong: no generic filler, no clip about something else, no logo of a retailer nobody mentioned. List what you deliberately leave out in "avoid".
 - Graphics may only contain words and numbers that were SPOKEN (copy them), never invented facts, prices or specs. Skins: {json.dumps(SKINS_FOR_LLM)}.
+- Targets the review will check: at least 4 different transition kinds, at least 25 % of the time real footage (stock_video, product_video), the speaker at most 35 %, never two headlines at the same position in a shot, no more than 3 graphics per shot, a price tag only together with the product it belongs to.
 - Camera: {sorted(CAMERA_ZOOM)}; transition into a shot: cut (most), {", ".join(TRANSITIONS)}; give a transition only where it feels motivated (a change of subject, a hit).
 - music_mood: one of sleepless, atmospheric, driving, hype, chill, epic.
 Answer with JSON only: {{"concept": str, "music_mood": str, "avoid": [str], "shots": [{{"first": word index, "last": word index, "visual": {{"kind": ..., "label": str, "query": str}}, "camera": str, "transition": str, "graphics": [{{"skin": str, "text": str, "value": number|null, "price": str, "position": str, "target": str, "angle": number, "at": seconds after shot start, "dur": seconds}}], "intent": str, "reason": str}}]}}"""
@@ -129,7 +130,7 @@ def _content(g: _Graphic) -> tuple[dict[str, Any], str]:
         )
         return {"x": x, "y": y, "r": 190}, "full"
     if g.skin == "price_swing":
-        return {"price": g.price, "headline": g.text.upper()}, "full"
+        return {"price": g.price, "headline": g.text.upper()}, "price"
     if g.skin == "sc_stat":
         return {}, "side"
     return {}, "o"
@@ -204,6 +205,14 @@ def build_plan(
             at = min(max(g.at, 0.0), max(end - start - 0.3, 0.0))
             graphics.append(GraphicSpec(skin=g.skin, at_s=round(at, 3), duration_s=round(max(0.3, min(g.dur, end - start - at)), 3), content=content, stage=stage,
                                         sfx={"mesc_headline": "pop", "price_swing": "shine", "mesc_number": "tick", "mesc_arrow": "pop"}.get(g.skin)))  # fmt: skip
+        seen_y: set[int] = set()
+        for g in graphics:
+            y = g.content.get("y")
+            if g.skin == "mesc_headline" and y is not None:
+                while y in seen_y:
+                    y += 420
+                g.content["y"] = min(y, 1180)
+                seen_y.add(g.content["y"])
         trans: Transition = s.transition if s.transition in TRANSITIONS else "cut"  # type: ignore[assignment]
         if trans != s.transition and s.transition not in {"cut", ""}:
             notes.append(f"shot {k}: unknown transition {s.transition!r} replaced by cut")

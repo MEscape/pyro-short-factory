@@ -30,7 +30,22 @@ def _ffmpeg(args: list[str]) -> None:
 
 
 def _fps(clip: Path) -> str:
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout.strip()
+    out = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=r_frame_rate",
+            "-of",
+            "csv=p=0",
+            str(clip),
+        ],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
     return out or "30000/1001"
 
 
@@ -95,7 +110,11 @@ def region_effect(clip: Path, effect: Effect, out: Path) -> Path:
         x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
         if x1 > x0 and y1 > y0:
             roi = frame[y0:y1, x0:x1]
-            frame[y0:y1, x0:x1] = _pixelate(roi, effect.strength) if effect.kind == "mosaic" else _blur(roi, effect.strength)
+            frame[y0:y1, x0:x1] = (
+                _pixelate(roi, effect.strength)
+                if effect.kind == "mosaic"
+                else _blur(roi, effect.strength)
+            )
         proc.stdin.write(frame.tobytes())
         i += 1
     cap.release()
@@ -146,30 +165,101 @@ def ffmpeg_effect(clip: Path, effect: Effect, out: Path, ground: Path | None) ->
     s = effect.strength
     if effect.kind == "glow":
         graph = f"[0:v]split[a][b];[b]gblur=sigma={20 + 60 * s},eq=brightness={0.04 * s}:saturation=1.3[g];[a][g]blend=all_mode=screen:all_opacity={0.25 + 0.5 * s}[v]"
-        _ffmpeg(["-i", str(clip), "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "15", "-pix_fmt", "yuv420p", str(out)])
+        _ffmpeg(
+            [
+                "-i",
+                str(clip),
+                "-filter_complex",
+                graph,
+                "-map",
+                "[v]",
+                "-c:v",
+                "libx264",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                str(out),
+            ]
+        )
     elif effect.kind == "grain":
-        _ffmpeg(["-i", str(clip), "-vf", f"noise=alls={int(6 + 24 * s)}:allf=t", "-c:v", "libx264", "-crf", "15", "-pix_fmt", "yuv420p", str(out)])
+        _ffmpeg(
+            [
+                "-i",
+                str(clip),
+                "-vf",
+                f"noise=alls={int(6 + 24 * s)}:allf=t",
+                "-c:v",
+                "libx264",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                str(out),
+            ]
+        )
     elif effect.kind == "light_leak":
         graph = ("[0:v]split[a][b];[b]colorchannelmixer=rr=1:gg=0.45:bb=0.1,gblur=sigma=140,"
                  f"geq=r='r(X,Y)*(0.5+0.5*sin(2*PI*T/1.6))':g='g(X,Y)*(0.5+0.5*sin(2*PI*T/1.6))':b='b(X,Y)*(0.5+0.5*sin(2*PI*T/1.6))'[l];"
                  f"[a][l]blend=all_mode=screen:all_opacity={0.2 + 0.4 * s}[v]")  # fmt: skip
-        _ffmpeg(["-i", str(clip), "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "15", "-pix_fmt", "yuv420p", str(out)])
+        _ffmpeg(
+            [
+                "-i",
+                str(clip),
+                "-filter_complex",
+                graph,
+                "-map",
+                "[v]",
+                "-c:v",
+                "libx264",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                str(out),
+            ]
+        )
     elif effect.kind == "green_screen":
         if ground is None:
             raise VfxError("green screen needs a ground picture")
         sim = effect.params.get("similarity", 0.18)
         graph = f"[1:v]scale={W}:{H}[bg];[0:v]chromakey=0x{effect.params.get('colour', '00FF00')}:{sim}:0.08[k];[bg][k]overlay=shortest=1[v]"
-        _ffmpeg(["-i", str(clip), "-loop", "1", "-i", str(ground), "-filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "15", "-pix_fmt", "yuv420p", str(out)])
+        _ffmpeg(
+            [
+                "-i",
+                str(clip),
+                "-loop",
+                "1",
+                "-i",
+                str(ground),
+                "-filter_complex",
+                graph,
+                "-map",
+                "[v]",
+                "-c:v",
+                "libx264",
+                "-crf",
+                "15",
+                "-pix_fmt",
+                "yuv420p",
+                str(out),
+            ]
+        )
     else:
         raise VfxError(f"no ffmpeg implementation for {effect.kind}")
     return out
 
 
-def apply_effects(clip: Path, effects: list[Effect], work: Path, *, ground: Path | None = None) -> Path:
+def apply_effects(
+    clip: Path, effects: list[Effect], work: Path, *, ground: Path | None = None
+) -> Path:
     """Apply the effects of a shot in order; the result is cached beside `work`."""
     current = clip
     for e in effects:
-        key = hashlib.sha1(json.dumps([str(current), e.model_dump(), clip.stat().st_size], default=str).encode(), usedforsecurity=False).hexdigest()[:12]
+        key = hashlib.sha1(
+            json.dumps([str(current), e.model_dump(), clip.stat().st_size], default=str).encode(),
+            usedforsecurity=False,
+        ).hexdigest()[:12]
         out = work / f"vfx_{e.kind}_{key}.mp4"
         if not out.exists():
             work.mkdir(parents=True, exist_ok=True)

@@ -70,7 +70,10 @@ def test_recovery_skips_finished_jobs_and_reruns_interrupted(tmp_path: Path) -> 
             raise RuntimeError("crash")
         return "done"
 
-    jobs = [Job("make", make, verify=lambda r: Path(r).exists()), Job("then", then, deps=("make",), retries=0)]
+    jobs = [
+        Job("make", make, verify=lambda r: Path(r).exists()),
+        Job("then", then, deps=("make",), retries=0),
+    ]
     orch = Orchestrator(tmp_path / "s.json", log=lambda m: None)
     assert not orch.run(jobs).ok and runs == ["make", "then"]
     report = Orchestrator(tmp_path / "s.json", log=lambda m: None).run(jobs)

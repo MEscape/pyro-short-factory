@@ -39,13 +39,19 @@ def _moving_square(path: Path) -> Path:
 
 
 def _detail(frame: np.ndarray, x: int, y: int, w: int, h: int) -> float:
-    return float(cv2.Laplacian(cv2.cvtColor(frame[y : y + h, x : x + w], cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
+    return float(
+        cv2.Laplacian(
+            cv2.cvtColor(frame[y : y + h, x : x + w], cv2.COLOR_BGR2GRAY), cv2.CV_64F
+        ).var()
+    )
 
 
 def test_tracked_blur_follows_the_object_and_leaves_the_rest(tmp_path: Path) -> None:
     clip = _moving_square(tmp_path / "in.mp4")
     box = (290 / 1080, 890 / 1920, 180 / 1080, 180 / 1920)
-    done = vfx.apply_effects(clip, [Effect(kind="blur_region", box=box, track=True, strength=0.9)], tmp_path / "w")
+    done = vfx.apply_effects(
+        clip, [Effect(kind="blur_region", box=box, track=True, strength=0.9)], tmp_path / "w"
+    )
     before, after = _frames(clip), _frames(done)
     assert len(after) == len(before)
     last = len(before) - 1
@@ -63,7 +69,9 @@ def test_mosaic_makes_blocks_and_effects_are_cached(tmp_path: Path) -> None:
     assert vfx.apply_effects(clip, [e], tmp_path / "w").stat().st_mtime_ns == stamp
     frame = _frames(first)[3]
     region = frame[800:1000, 300:800, 0]
-    assert len(np.unique(region[::2, ::2])) < len(np.unique(_frames(clip)[3][800:1000, 300:800, 0][::2, ::2]))
+    assert len(np.unique(region[::2, ::2])) < len(
+        np.unique(_frames(clip)[3][800:1000, 300:800, 0][::2, ::2])
+    )
 
 
 def test_green_screen_is_keyed_out_and_glow_brightens(tmp_path: Path) -> None:
@@ -73,7 +81,9 @@ def test_green_screen_is_keyed_out_and_glow_brightens(tmp_path: Path) -> None:
     cv2.imwrite(str(ground), np.full((1920, 1080, 3), (90, 30, 10), dtype=np.uint8))
     keyed = vfx.apply_effects(green, [Effect(kind="green_screen")], tmp_path / "w", ground=ground)
     f = _frames(keyed)[2]
-    assert abs(int(f[100, 100, 0]) - 90) < 12 and f[900, 500].min() > 200  # ground shows, subject stays
+    assert (
+        abs(int(f[100, 100, 0]) - 90) < 12 and f[900, 500].min() > 200
+    )  # ground shows, subject stays
     base = _frames(green)[2]
     glow = _frames(vfx.apply_effects(green, [Effect(kind="glow", strength=0.8)], tmp_path / "w"))[2]
     assert glow.mean() >= base.mean() - 1
