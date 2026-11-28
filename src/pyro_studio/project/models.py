@@ -109,6 +109,7 @@ class RenderSettings(BaseModel):
     fps: str = "30000/1001"  # follows the source; NTSC 29.97 for the supplied recordings
     quality: str = "looks"  # draft | looks | delivery
     grade: bool = True
+    stabilise: bool = False
     preview_tier: str = "final"  # final | proxy | stills
 
 

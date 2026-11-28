@@ -124,6 +124,21 @@ def prepare(raw_video: Path, project_dir: Path, log: Log = print) -> Prepared:
     return Prepared(store, project, product_assets, find_retailer(text))
 
 
+def source_fps(video: Path) -> str:
+    """The frame rate of the recording as ffmpeg's rational, when it is a standard one."""
+    import subprocess
+
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", str(video)], capture_output=True, text=True).stdout.strip()
+    try:
+        num, den = (int(x) for x in out.split("/"))
+        value = num / den
+    except (ValueError, ZeroDivisionError):
+        return "30000/1001"
+    standard = {23.976: "24000/1001", 24.0: "24", 25.0: "25", 29.97: "30000/1001", 30.0: "30", 50.0: "50", 59.94: "60000/1001", 60.0: "60"}
+    nearest = min(standard, key=lambda k: abs(k - value))
+    return standard[nearest] if abs(nearest - value) < 0.05 else "30"
+
+
 def timeline_duration(project: Project, speed: float) -> float:
     return sum((b - a) for _, a, b in cut_list(project, pad_us=PAD_US)) / 1e6 / speed + TAIL_S
 
@@ -171,6 +186,7 @@ def direct(
         music,
         quality,
         log=log,
+        fps=source_fps(Path(src.path)),
     )
     from pyro_studio.creative.planner import EMPHASIS_WORDS
 

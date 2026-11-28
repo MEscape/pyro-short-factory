@@ -44,7 +44,8 @@ from pyro_studio.agents.claude_agent import ClaudeCreativeAgent
 from pyro_studio.agents.codex_agent import CodexAgent
 from pyro_studio.agents.port import choose
 from pyro_studio.agents.registry import available_agents
-from pyro_studio.agents.sandbox import Sandbox, SandboxError, promote_draft
+from pyro_studio.agents.sandbox import Sandbox, SandboxError
+from pyro_studio.agents.sessions import ComponentLibrary
 from pyro_studio.studio.model import StudioError, StudioModel
 
 STYLE = """
@@ -551,7 +552,15 @@ class StudioWindow(QMainWindow):
             else CodexAgent(sandbox, projects, self.library)
         )
         self.agent_out.appendPlainText(f"[{agent.info.title}] {task}")
-        self.run_job(lambda log: asyncio.run(agent.run(task)), self._agent_done)
+        from pyro_studio.agents.sessions import SessionStore, delegate, run_turn
+
+        _, why = delegate(task, self.agents, str(self.agent_choice.currentData()))
+        self.agent_out.appendPlainText(f"Pyro AI: {why}")
+        store = SessionStore(self.model.folder() / "agent_sessions")
+        # a session continues while the same agent is chosen: earlier turns go along as context
+        open_sessions = [s for s in store.list() if s.agent == key and s.status == "open"]
+        session = open_sessions[-1] if open_sessions else store.create(key, task)
+        self.run_job(lambda log: asyncio.run(run_turn(store, session, agent, task)), self._agent_done)
 
     def _agent_done(self, result: Any) -> None:
         cost = "" if result.usd is None else f" · ${result.usd:.3f}"
@@ -559,6 +568,15 @@ class StudioWindow(QMainWindow):
         self.drafts.clear()
         if self.sandbox is not None:
             self.drafts.addItems(sorted(p.name for p in self.sandbox.drafts.glob("*.json")))
+
+    def _confirm_replace(self, filename: str) -> bool:
+        """An existing component is replaced only after the owner says yes; the old one stays as a version."""
+        if not (self.library / filename).exists():
+            return False
+        answer = QMessageBox.question(
+            self, "Replace component", f"{filename} already exists. Replace it? The old version stays and can be restored."
+        )
+        return answer == QMessageBox.StandardButton.Yes
 
     def promote(self) -> None:
         item = self.drafts.currentItem()
@@ -571,8 +589,8 @@ class StudioWindow(QMainWindow):
         if not ok or not approver.strip():
             return
         try:
-            target = promote_draft(
-                self.sandbox, item.text(), self.library, approved_by=approver.strip()
+            target = ComponentLibrary(self.library).promote(
+                self.sandbox, item.text(), approved_by=approver.strip(), replace=self._confirm_replace(item.text())
             )
         except SandboxError as error:
             QMessageBox.warning(self, "Not approved", str(error))

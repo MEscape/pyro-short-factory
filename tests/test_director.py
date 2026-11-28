@@ -259,3 +259,21 @@ def test_render_shot_is_cached_and_framed(tmp_path: Path) -> None:
     )
     stream = json.loads(probe.stdout)["streams"][0]
     assert (stream["width"], stream["height"]) == (1080, 1920) and abs(_duration(first) - 1.0) < 0.1
+
+
+def test_frame_rate_follows_the_recording(tmp_path: Path) -> None:
+    from pyro_studio.director.pipeline import source_fps
+
+    for rate, expected in (("25", "25"), ("30000/1001", "30000/1001"), ("24", "24")):
+        clip = tmp_path / f"c{rate.replace('/', '_')}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s=64x64:r={rate}:d=1", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clip)], check=True)
+        assert source_fps(clip) == expected
+
+
+def test_stabilisation_is_optional_and_part_of_the_cache_key(tmp_path: Path) -> None:
+    src = tmp_path / "w.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=640x360:r=25:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src)], check=True)
+    plain = ShotSpec("speaker", 0.6, str(src), 0.1, fps="25")
+    steady = ShotSpec("speaker", 0.6, str(src), 0.1, fps="25", extra={"stabilise": "1"})
+    a, b = render_shot(plain, tmp_path / "c"), render_shot(steady, tmp_path / "c")
+    assert a != b and b.stat().st_size > 1000

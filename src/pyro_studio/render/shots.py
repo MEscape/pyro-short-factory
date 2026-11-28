@@ -59,8 +59,9 @@ def _filter(spec: ShotSpec) -> str:
     cw, ch = (W * 2, H * 2) if spec.kind == "still" else (W, H)
     px = spec.focus_y_px * ch // H
     speed = f",setpts=PTS/{spec.speed:.4f}" if abs(spec.speed - 1) > 1e-3 else ""
+    stab = ",deshake=rx=32:ry=32:edge=mirror" if spec.extra.get("stabilise") == "1" else ""  # optional
     return (
-        f"[0:v]fps={spec.fps}{speed},{cover},"
+        f"[0:v]fps={spec.fps}{speed}{stab},{cover},"
         f"scale=w='trunc(iw*{zoom}/2)*2':h='trunc(ih*{zoom}/2)*2':eval=frame:flags=bilinear,"
         f"crop={cw}:{ch}:x='clip({spec.fx}*iw-{cw // 2},0,iw-{cw})':y='clip({spec.fy}*ih-{px},0,ih-{ch})',"
         f"scale={W}:{H}:flags=lanczos,setsar=1{GRADES[spec.grade]},format=yuv420p[v]"

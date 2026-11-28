@@ -66,6 +66,8 @@ class Context:
     music: Path | None = None
     quality: str = "looks"
     captions: bool = True
+    stabilise: bool = False  # optional picture stabilisation of the talking head (deshake)
+    fps: str = FPS  # follows the recording: 30000/1001 for NTSC 29.97, 25 for PAL, 30, 24, 60
     emphasis: set[str] = field(default_factory=set)
     log: Log = print
 
@@ -146,7 +148,7 @@ def _pieces_for(
                 z0 + (z1 - z0) * (b - shot.start_s) / shot.duration_s,
             )
             spec = ShotSpec("speaker", b - a + h, source.path, src_t, fx=ctx.face.cx, fy=ctx.face.cy, z0=zz[0], z1=zz[1],
-                            speed=ctx.speed, grade="speaker", fps=FPS)  # fmt: skip
+                            speed=ctx.speed, grade="speaker", fps=ctx.fps, extra={"stabilise": "1"} if ctx.stabilise else {})  # fmt: skip
             out.append((spec, b - a, h))
         return out
     dur = shot.duration_s + head
@@ -165,10 +167,10 @@ def _pieces_for(
             z0=z0,
             z1=z1,
             grade="footage",
-            fps=FPS,
+            fps=ctx.fps,
         )
     else:
-        spec = ShotSpec("still", dur, str(_card(ctx, shot, resolved)), z0=z0, z1=z1, fps=FPS)
+        spec = ShotSpec("still", dur, str(_card(ctx, shot, resolved)), z0=z0, z1=z1, fps=ctx.fps)
     return [(spec, shot.duration_s, head)]
 
 
@@ -367,7 +369,7 @@ def render_plan(
             for p, planned, tr, h in ctx_.results[jid]
         ]
         log(f"picture: joining {len(pieces)} clips")
-        return str(join(pieces, work / "base.mp4", fps=FPS))
+        return str(join(pieces, work / "base.mp4", fps=ctx.fps))
 
     def final_job(ctx_: JobContext) -> str:
         return str(
