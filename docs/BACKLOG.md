@@ -13,6 +13,14 @@ P0 = blocks everything, P1 = needed for M1, P2 = needed for a usable studio, P3 
 7. ~~Get the reference Shorts as files~~ done: downloaded and first-pass analyzed; transcripts and audio-event analysis still open.
 8. Decide TD-02 (path dependency now, pinned commit later).
 
+## Done so far (2026-11-28)
+
+- Project model, operations with inverse, undo/redo, atomic store with append-only log, schema migration check (20 tests pass).
+- Groq Whisper adapter with word timestamps; pause-based story planner; FFmpeg cut render with 9:16 crop and loudness normalisation.
+- Third-party footage fetch with creator credit (TD-12).
+- API keys checked: OpenRouter (paid tier, shared by both apps), Groq (Whisper and gpt-oss), Gemini (flash, pro, image models) all answer.
+- Known gaps: mypy cannot run here (TD-13); the render re-decodes the whole source for every segment (65 s for an 87 s clip); speech-to-text misspells product names, so captions need the product knowledge layer.
+
 ## P1 — Foundation and M1
 
 9. Repo skeleton: `pyproject.toml`, uv, ruff, mypy strict, pytest, architecture tests, `CLAUDE.md`, `AGENTS.md`.

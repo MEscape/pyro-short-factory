@@ -60,3 +60,17 @@ media-house builds Resolve timelines through Resolve's scripting API (`resolve_a
 ## TD-11 Source control — proposed
 
 `pyro-short-factory` is now a git repository (initialized in Phase 0). Parallel agent work uses git worktrees and branches. Secrets are never committed; `.env` is ignored.
+
+## TD-12 Third-party footage is fetched in-app with yt-dlp and credited on screen — decided
+
+Requested by the user on 2026-11-28 for material the creator does not own (for example the Gaoo Hammer shot).
+
+- `pyro_studio.assets.fetch.fetch_footage(url, dest)` downloads through `yt_dlp` (used as a Python module) and returns an `Asset` with `origin: third_party`, `source_url`, `creator`, the platform-reported `license`, `credit_text` ("Quelle: <creator>") and `retrieved_at`.
+- The `Asset` model refuses a third-party asset without `source_url` and `credit_text`.
+- `pyro_studio.render.credit.credit_filter` produces the FFmpeg `drawtext` that shows the credit in a corner (inside the 9:16 safe area) while the asset is on screen.
+- A credit is not a licence. The CLI prints a notice when the platform licence is not Creative Commons, and the quality report will flag third-party assets without an open licence. The creator of the Short decides whether to use them.
+- Not wired yet: placing a fetched clip on the timeline and showing its credit automatically. The pieces and tests exist; the compositor that uses them is Phase 4.
+
+## TD-13 Windows application control affects tooling — recorded
+
+Windows application control on this machine blocks some unsigned executables and compiled libraries. Observed: the `yt-dlp.exe` launcher (use `python -m yt_dlp` or the library), `pytest.exe` (use `python -m pytest`), and mypy's compiled `librt` extension (mypy cannot start, even built without mypyc). Consequence: ruff and pytest run; **mypy strict has not run on this code**. A type checker that runs here is an open task. TLS-inspecting proxy: Python needs `truststore`, uv needs `--native-tls`.
