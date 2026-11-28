@@ -31,6 +31,19 @@ color:#fff;font-weight:900;font-size:30px;letter-spacing:.5px;white-space:nowrap
 """
 
 
+# Paint order, lowest first: the product sits under every sticker and text, footage covers all.
+LAYER = {
+    "product": 10,
+    "pictogram": 30,
+    "spec_line": 35,
+    "badge": 40,
+    "price_tag": 45,
+    "kicker": 50,
+    "cta": 55,
+    "footage": 100,
+}
+
+
 def _suffix(path: str) -> str:
     return Path(path).suffix.lower() or ".bin"
 
@@ -56,7 +69,7 @@ def build_project(plan: ScenePlan, out_dir: Path, *, gsap_js: Path) -> Path:
     ctx = Ctx(sizes=sizes)
 
     body, script, credit_tags = [], [], []
-    for cue in plan.cues:
+    for cue in sorted(plan.cues, key=lambda c: (LAYER.get(c.component, 40), c.start_s)):
         fragment = render_cue(cue, ctx)
         markup = fragment.html
         for key in fragment.assets:

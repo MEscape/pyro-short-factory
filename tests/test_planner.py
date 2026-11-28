@@ -1,3 +1,5 @@
+import itertools
+
 import pytest
 
 from pyro_studio.creative.plan import AssetRef
@@ -124,3 +126,25 @@ def test_nothing_to_show_is_an_error() -> None:
             make_script_project(["Hallo zusammen heute geht es um nichts Besonderes."]),
             PlanInputs(background=AssetRef(path="b.png"), product=AssetRef(path="p.png")),
         )
+
+
+def test_product_gets_idle_drift_moves_that_never_collide_with_planned_moves() -> None:
+    p = make_script_project()
+    p = ops.apply(p, ops.RemoveSegment(segment_id=drop_outro_segments(p)[0]))
+    plan = plan_short(p, inputs())
+    moves = cue(plan, "product").params["moves"]
+    times = [m["t"] for m in moves]
+    assert times == sorted(times)
+    assert len(moves) >= 3
+    assert all(b - a >= 0.85 for a, b in itertools.pairwise(times))
+
+
+def test_voice_speed_scales_the_whole_timeline() -> None:
+    p = make_script_project()
+    p = ops.apply(p, ops.RemoveSegment(segment_id=drop_outro_segments(p)[0]))
+    normal, fast = plan_short(p, inputs()), plan_short(p, inputs(), speed=1.25)
+    assert cue(fast, "price").start_s == pytest.approx(
+        cue(normal, "price").start_s / 1.25, abs=0.01
+    )
+    assert fast.payoff_at_s is not None and normal.payoff_at_s is not None
+    assert fast.payoff_at_s < normal.payoff_at_s

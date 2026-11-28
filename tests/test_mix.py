@@ -182,3 +182,39 @@ def test_music_is_ducked_while_speech_plays(tmp_path: Path) -> None:
     ducked = np.sqrt((raw[sr // 2 : sr * 2] ** 2).mean())
     free = np.sqrt((raw[sr * 4 : sr * 5 + sr // 2] ** 2).mean())
     assert ducked < 0.75 * free
+
+
+def test_voice_speed_shortens_speech_without_changing_pitch_length_math(tmp_path: Path) -> None:
+    src = tmp_path / "src.mp4"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=64x64:r=25",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:sample_rate=48000",
+            "-t",
+            "4",
+            "-pix_fmt",
+            "yuv420p",
+            str(src),
+        ],
+        check=True,
+    )
+    p = make_project(duration_s=4.0, path=str(src))
+    p = ops.apply(p, ops.SetStory(segments=plan_story(p.transcripts[0])))
+    normal = render_voice(p, tmp_path / "n.wav")
+    fast = render_voice(p, tmp_path / "f.wav", speed=1.25)
+
+    def length(path: Path) -> float:
+        with wave.open(str(path)) as handle:
+            return handle.getnframes() / handle.getframerate()
+
+    assert abs(length(fast) - length(normal) / 1.25) < 0.08

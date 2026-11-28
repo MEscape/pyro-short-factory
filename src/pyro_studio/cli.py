@@ -8,7 +8,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
-from pyro_studio.assets.fetch import FetchError, fetch_footage, openly_licensed
+from pyro_studio.assets.fetch import FetchError, fetch_footage, fetch_image, openly_licensed
+from pyro_studio.creative.build import BuildError, build_short
 from pyro_studio.project import operations as ops
 from pyro_studio.project.models import new_id
 from pyro_studio.project.store import ProjectStore, make_source
@@ -49,6 +50,21 @@ def _parser() -> argparse.ArgumentParser:
         "fetch-footage", help="download third-party footage and credit its creator"
     )
     fetch.add_argument("url")
+    image = sub.add_parser(
+        "fetch-image", help="download a product photo and record who it belongs to"
+    )
+    image.add_argument("url")
+    image.add_argument("--creator", required=True, help="who to credit, for example a shop name")
+    image.add_argument("--source-url", help="the product page")
+    build = sub.add_parser("build-short", help="graphics, sound and render from the planned story")
+    build.add_argument("out", type=Path)
+    build.add_argument("--product", required=True, help="asset id of the product photo")
+    build.add_argument("--payoff", help="asset id of the footage shown at the end")
+    build.add_argument("--payoff-start", type=float, default=16.5)
+    build.add_argument("--payoff-seconds", type=float, default=8.5)
+    build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
+    build.add_argument("--voice-speed", type=float, default=1.0, help="1.1 tightens slow delivery")
+    build.add_argument("--quality", default="looks", choices=["draft", "looks", "standard", "high"])
     render = sub.add_parser("render")
     render.add_argument("out", type=Path)
     render.add_argument("--vertical", action="store_true")
@@ -102,6 +118,30 @@ def main(argv: Sequence[str] | None = None) -> int:
                 else "  (licence not open: you decide if you may use it)"
             )
             print(f"{asset.id}: {asset.credit_text} <- {asset.source_url}{note}")
+        elif args.cmd == "fetch-image":
+            asset = fetch_image(
+                args.url, args.project / "assets", creator=args.creator, source_url=args.source_url
+            )
+            project.assets.append(asset)
+            print(f"{asset.id}: {asset.credit_text} <- {asset.source_url}")
+        elif args.cmd == "build-short":
+            result = build_short(
+                project,
+                args.project / "build",
+                args.out,
+                product_asset=args.product,
+                payoff_asset=args.payoff,
+                payoff_start_s=args.payoff_start,
+                payoff_seconds=args.payoff_seconds,
+                quality=args.quality,
+                voice_speed=args.voice_speed,
+            )
+            project = result.project
+            for cue in result.plan.scene.cues:
+                print(f"{cue.start_s:6.2f}-{cue.end_s:6.2f} {cue.component:10s} {cue.reason}")
+            for finding in result.report.findings:
+                print(f"[{finding.severity}] {finding.code}: {finding.message}")
+            print(f"{result.video} ({'QC ok' if result.report.ok else 'QC FAILED'})")
         elif args.cmd == "render":
             print(render_cut(project, args.out, vertical=args.vertical))
         if args.cmd in {"show", "plan"} or args.cmd in {"remove", "move", "undo", "redo"}:
@@ -113,7 +153,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.cmd != "show":
             store.save(project)
         return 0
-    except (ops.OperationError, SpeechError, RenderError, FetchError, FileNotFoundError) as error:
+    except (
+        ops.OperationError,
+        SpeechError,
+        RenderError,
+        FetchError,
+        BuildError,
+        FileNotFoundError,
+    ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 

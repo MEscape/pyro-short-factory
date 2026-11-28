@@ -41,8 +41,11 @@ def to_output_s(ranges: list[tuple[str, int, int]], source_id: str, source_us: i
     return None
 
 
-def render_voice(project: Project, out: Path, *, pad_us: int = 60_000) -> Path:
-    """The cut speech as a 48 kHz mono WAV (audio only, so it is fast), levelled to -16 LUFS."""
+def render_voice(project: Project, out: Path, *, pad_us: int = 60_000, speed: float = 1.0) -> Path:
+    """The cut speech as a 48 kHz mono WAV (audio only, so fast), levelled to -16 LUFS.
+
+    `speed` > 1 speeds the speech up without changing its pitch; 1.1 tightens slow delivery.
+    """
     ranges = cut_list(project, pad_us=pad_us)
     if not ranges or len({r[0] for r in ranges}) != 1:
         raise RenderError("need a story from exactly one source")
@@ -56,8 +59,9 @@ def render_voice(project: Project, out: Path, *, pad_us: int = 60_000) -> Path:
             f"afade=t=in:d={FADE_S},afade=t=out:st={fade_out:.6f}:d={FADE_S}[a{i}]"
         )
         labels.append(f"[a{i}]")
+    tempo = f"atempo={speed:.4f}," if abs(speed - 1.0) > 1e-6 else ""
     parts.append(
-        f"{''.join(labels)}concat=n={len(ranges)}:v=0:a=1,highpass=f=80,"
+        f"{''.join(labels)}concat=n={len(ranges)}:v=0:a=1,{tempo}highpass=f=80,"
         "loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=mono[a]"
     )
     cmd = [

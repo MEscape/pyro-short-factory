@@ -66,3 +66,10 @@ def test_credit_filter_renders_in_ffmpeg(tmp_path: Path) -> None:
     )
     assert done.returncode == 0, done.stderr
     assert out.stat().st_size > 0
+
+
+def test_fetch_image_rejects_broken_creator_name(tmp_path: Path) -> None:
+    from pyro_studio.assets.fetch import FetchError, fetch_image
+
+    with pytest.raises(FetchError, match="broken characters"):
+        fetch_image("https://example.com/a.jpg", tmp_path, creator="R�der")

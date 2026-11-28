@@ -132,3 +132,17 @@ def test_real_render_produces_vertical_video(tmp_path: Path) -> None:
     )
     assert (probe["streams"][0]["width"], probe["streams"][0]["height"]) == (1080, 1920)
     assert abs(float(probe["format"]["duration"]) - 3.0) < 0.1
+
+
+def test_product_is_painted_under_stickers_whatever_the_cue_order(tmp_path: Path) -> None:
+    gsap = tmp_path / "gsap.js"
+    gsap.write_text("//")
+    cues = (
+        Cue(id="price", component="price_tag", start_s=0, end_s=2, params={"text": "1 €"}),
+        Cue(id="prod", component="product", start_s=0, end_s=2, params={"image": "prod"}),
+        Cue(id="foot", component="kicker", start_s=0, end_s=2, params={"text": "x"}),
+    )
+    index = (
+        build_project(_plan(tmp_path, cues=cues), tmp_path / "proj", gsap_js=gsap) / "index.html"
+    ).read_text(encoding="utf-8")
+    assert index.index('id="prod"') < index.index('id="price"') < index.index('id="foot"')

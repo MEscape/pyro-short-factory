@@ -59,14 +59,16 @@ def _norm(word: str) -> str:
     return re.sub(r"[.,!?;:\"“”„]", "", word.lower()).strip()
 
 
-def _tokens(project: Project, ranges: list[tuple[str, int, int]]) -> list[Token]:
+def _tokens(
+    project: Project, ranges: list[tuple[str, int, int]], speed: float = 1.0
+) -> list[Token]:
     out: list[Token] = []
     for transcript in project.transcripts:
         for w in transcript.words:
             start = to_output_s(ranges, transcript.source_id, w.start_us)
             end = to_output_s(ranges, transcript.source_id, w.end_us)
             if start is not None and end is not None:
-                out.append(Token(_norm(w.text), start, end))
+                out.append(Token(_norm(w.text), start / speed, end / speed))
     return sorted(out, key=lambda t: t.start_s)
 
 
@@ -93,10 +95,12 @@ class _Text:
         return hits
 
 
-def spoken_words(project: Project, *, pad_us: int = 90_000) -> list[tuple[str, float, float]]:
+def spoken_words(
+    project: Project, *, pad_us: int = 90_000, speed: float = 1.0
+) -> list[tuple[str, float, float]]:
     """(word, start_s, end_s) of every kept word on the finished timeline."""
     ranges = cut_list(project, pad_us=pad_us)
-    return [(t.text, t.start_s, t.end_s) for t in _tokens(project, ranges)]
+    return [(t.text, t.start_s, t.end_s) for t in _tokens(project, ranges, speed)]
 
 
 def drop_outro_segments(project: Project) -> list[str]:
@@ -118,10 +122,36 @@ def _price(match: re.Match[str]) -> str:
     return f"{'~' if match.group(1) else ''}{amount} €"
 
 
-def plan_short(project: Project, inputs: PlanInputs, *, pad_us: int = 90_000) -> ShortPlan:
+def _idle_drift(moves: list[dict[str, float]], start: float, end: float) -> list[dict[str, float]]:
+    """Small push-ins and tilts so the product never sits dead still for long."""
+    drift: list[dict[str, float]] = []
+    t, flip = start + 1.2, 1
+    while t < end:
+        if all(abs(t - m["t"]) > 0.9 for m in moves):
+            base = next(
+                (m for m in sorted(moves, key=lambda m: m["t"], reverse=True) if m["t"] < t), None
+            )
+            cx, cy, scale = (base["cx"], base["cy"], base["scale"]) if base else (540.0, 860.0, 1.0)
+            drift.append(
+                {
+                    "t": round(t, 2),
+                    "cx": cx,
+                    "cy": cy,
+                    "scale": round(scale * (1.035 if flip > 0 else 1.0), 3),
+                    "rot": 1.6 * flip,
+                }
+            )
+            flip = -flip
+        t += 2.4
+    return drift
+
+
+def plan_short(
+    project: Project, inputs: PlanInputs, *, pad_us: int = 90_000, speed: float = 1.0
+) -> ShortPlan:
     ranges = cut_list(project, pad_us=pad_us)
-    voice_end = sum(e - s for _, s, e in ranges) / 1e6
-    text = _Text(_tokens(project, ranges))
+    voice_end = sum(e - s for _, s, e in ranges) / 1e6 / speed
+    text = _Text(_tokens(project, ranges, speed))
     notes: list[str] = []
     cues: list[Cue] = []
     sfx: list[Sfx] = []
@@ -298,12 +328,13 @@ def plan_short(project: Project, inputs: PlanInputs, *, pad_us: int = 90_000) ->
         moves.append(
             {"t": round(first_spec - 0.3, 2), "cx": 540, "cy": 600, "scale": 0.78, "rot": -2}
         )
+    moves += _idle_drift(moves, 1.2, product_end - 0.6)
     add(
         "product",
         "product",
         0.15,
         product_end,
-        {"image": "product", "cy": 780, "width": 900, "moves": moves},
+        {"image": "product", "cy": 860, "width": 900, "moves": sorted(moves, key=lambda m: m["t"])},
         "product shown for the whole explanation",
     )
 
