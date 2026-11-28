@@ -38,3 +38,16 @@ def test_new_then_show_roundtrip(tmp_path, capsys) -> None:
 def test_missing_project_is_a_clean_error(tmp_path, capsys) -> None:
     assert main(["--project", str(tmp_path / "nope"), "show"]) == 1
     assert "error" in capsys.readouterr().err
+
+
+def test_item_pairs_are_parsed_and_malformed_ones_rejected() -> None:
+    from pyro_studio.cli import _parse_items
+    from pyro_studio.creative.build import BuildError
+
+    assert _parse_items(["Pyro Kiste=ast_1", " Dicke Brummer XXL = ast_2 "]) == {
+        "Pyro Kiste": "ast_1",
+        "Dicke Brummer XXL": "ast_2",
+    }
+    for bad in ("nope", "=ast_1", "name="):
+        with pytest.raises(BuildError):
+            _parse_items([bad])

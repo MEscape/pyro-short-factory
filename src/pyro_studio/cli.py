@@ -28,6 +28,17 @@ def _duration_us(video: Path) -> int:
     return round(float(json.loads(done.stdout)["format"]["duration"]) * 1_000_000)
 
 
+def _parse_items(pairs: list[str]) -> dict[str, str]:
+    """`NAME=ASSET_ID` pairs from --item, for example 'Pyro Kiste=ast_1'."""
+    items: dict[str, str] = {}
+    for pair in pairs:
+        name, sep, asset_id = pair.partition("=")
+        if not sep or not name.strip() or not asset_id.strip():
+            raise BuildError(f"--item expects NAME=ASSET_ID, got {pair!r}")
+        items[name.strip()] = asset_id.strip()
+    return items
+
+
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pyro-studio")
     p.add_argument("--project", type=Path, required=True, help="project folder")
@@ -138,6 +149,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.project / "build",
                 args.out,
                 product_asset=args.product,
+                item_assets=_parse_items(args.item),
+                retailer=args.retailer,
                 payoff_asset=args.payoff,
                 payoff_start_s=args.payoff_start,
                 payoff_seconds=args.payoff_seconds,
