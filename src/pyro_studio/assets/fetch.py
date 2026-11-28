@@ -16,8 +16,8 @@ import yt_dlp
 from pyro_studio.project.models import Asset, new_id
 from pyro_studio.project.store import sha256_of
 
-# Prefer one progressive MP4 (no merge step), then separate streams capped at 1080p.
-FORMAT = "b[ext=mp4][height<=1080]/bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b"
+# Best H.264 up to 1080 x 1920 (vertical Shorts are 1080 wide, 1920 tall), then any single MP4.
+FORMAT = "bv*[ext=mp4][vcodec^=avc1][height<=1920]+ba[ext=m4a]/b[ext=mp4][height<=1920]/b"
 
 
 class FetchError(RuntimeError):
