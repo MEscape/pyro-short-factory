@@ -194,3 +194,13 @@ def test_a_caption_never_spans_two_story_segments() -> None:
     ]
     texts = [" ".join(c.params["words"]) for c in caps]
     assert not any("Euro Aber" in t or "16 Euro Aber" in t for t in texts), texts
+
+
+def test_captions_show_the_verified_brand_spelling() -> None:
+    p = make_script_project(["Der GAU Hammer kostet etwa 16 Euro"])
+    caps = [
+        c for c in plan_short(p, inputs(with_payoff=False)).scene.cues if c.component == "caption"
+    ]
+    shown = " ".join(w for c in caps for w in c.params["words"])
+    assert "Gaoo" in shown
+    assert "GAU" not in shown

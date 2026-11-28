@@ -9,6 +9,7 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
+from pyro_studio.creative.lexicon import display_spelling
 from pyro_studio.creative.plan import AssetRef, Cue, ScenePlan
 from pyro_studio.project.models import Project
 from pyro_studio.render.cut import cut_list, to_output_s
@@ -394,7 +395,7 @@ def plan_short(
         for n, chunk in enumerate(chunks):
             start = max(0.0, chunk[0].start_s - 0.04)
             nxt = chunks[n + 1][0].start_s - 0.04 if n + 1 < len(chunks) else chunk[-1].end_s + 0.4
-            words = tuple(t.raw.rstrip(".,;:") for t in chunk)
+            words = tuple(display_spelling(t.raw.rstrip(".,;:")) for t in chunk)
             add(
                 f"cap_{n}",
                 "caption",
