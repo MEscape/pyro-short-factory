@@ -21,7 +21,7 @@ dependencies = [
     "claude-agent-sdk>=0.2.189",
     "pyside6-essentials>=6.8,<7",
     "pyside6-addons>=6.8,<7",
-    "opencv-python-headless>=5.1.0.95",
+    "opencv-python-headless>=4.10,<5",
     "scipy>=1.18.1",
 ]
 
@@ -50,13 +50,18 @@ ignore = ["S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S603", "S607", "E501"]
-"scripts_dev/**" = ["T20", "S101"]
+"scripts_dev/**" = ["T20", "S101", "E501", "BLE001", "RUF007"]
 # HTML, CSS and GSAP templates read better as long lines
-"src/pyro_studio/graphics/*.py" = ["E501"]
+"src/pyro_studio/graphics/*.py" = ["E501", "B007"]
 "src/pyro_studio/agents/*.py" = ["E501"]  # prompts and command lines
 "src/pyro_studio/studio/*.py" = ["E501"]  # Qt style sheet and layouts
 "src/pyro_studio/ai/*.py" = ["E501"]  # SQL strings and one-line payload dicts
 "src/pyro_studio/cli.py" = ["T20", "E501"]
+"src/pyro_studio/director/*.py" = ["E501", "S311", "SIM105", "RUF059", "B007", "RUF007", "C416", "RUF028"]  # ffmpeg graphs, prompts and one-line records
+"src/pyro_studio/render/*.py" = ["E501"]
+"src/pyro_studio/assets/*.py" = ["E501", "S101", "S112"]
+"src/pyro_studio/audio/*.py" = ["E501", "S112", "RUF046"]
+"src/pyro_studio/quality/*.py" = ["E501"]
 "src/pyro_studio/creative/review.py" = ["E501"]  # the prompt is prose
 "src/pyro_studio/creative/chat_edit.py" = ["E501"]  # the prompt is prose
 

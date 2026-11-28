@@ -8,8 +8,20 @@ from typing import Any
 
 from pyro_studio.project.models import SCHEMA_VERSION, Project, Source
 
+
 # schema_version N -> function upgrading a raw document to N + 1
-MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
+def _v1_to_v2(raw: dict[str, Any]) -> dict[str, Any]:
+    """v2 adds the director plan, caption and music settings, render settings and AI decisions."""
+    raw = dict(raw)
+    raw.setdefault("director_plan", None)
+    raw.setdefault("captions_config", {"enabled": bool(raw.get("captions", True))})
+    raw.setdefault("music", {})
+    raw.setdefault("render_settings", {})
+    raw.setdefault("ai_decisions", [])
+    return raw
+
+
+MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {1: _v1_to_v2}
 
 
 class ProjectFormatError(ValueError):

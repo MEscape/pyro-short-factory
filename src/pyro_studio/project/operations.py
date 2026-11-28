@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
+from pyro_studio.project import plan_ops
 from pyro_studio.project.models import OpRecord, Project, StorySegment, new_id
 
 
@@ -45,7 +46,39 @@ class SetSettings(_Op):
     captions: bool
 
 
-AnyOp = SetStory | RemoveSegment | ReorderSegment | SetSettings
+class SetCaptions(_Op):
+    type: Literal["set_captions"] = "set_captions"
+    patch: dict[str, object]
+
+
+class SetMusic(_Op):
+    type: Literal["set_music"] = "set_music"
+    track_id: str | None = None
+    mood: str | None = None
+    gain_db: float | None = None
+    user_chosen: bool = True
+
+
+AnyOp = (
+    SetStory
+    | RemoveSegment
+    | ReorderSegment
+    | SetSettings
+    | SetCaptions
+    | SetMusic
+    | plan_ops.SetPlan
+    | plan_ops.SplitShot
+    | plan_ops.RemoveShot
+    | plan_ops.ReorderShot
+    | plan_ops.AssignAsset
+    | plan_ops.SetShot
+    | plan_ops.AddGraphic
+    | plan_ops.ModifyGraphic
+    | plan_ops.RemoveGraphic
+    | plan_ops.AddSfx
+    | plan_ops.AddVfx
+    | plan_ops.ChangeTransition
+)
 Operation = Annotated[AnyOp, Field(discriminator="type")]
 _adapter: TypeAdapter[Operation] = TypeAdapter(Operation)
 
@@ -104,10 +137,70 @@ def _result_story(
     return _renumber(current)
 
 
+class OverrideLockedError(OperationError):
+    """An AI operation tried to change something a person set by hand."""
+
+
+PLAN_OPS = (
+    plan_ops.SetPlan,
+    plan_ops.SplitShot,
+    plan_ops.RemoveShot,
+    plan_ops.ReorderShot,
+    plan_ops.AssignAsset,
+    plan_ops.SetShot,
+    plan_ops.AddGraphic,
+    plan_ops.ModifyGraphic,
+    plan_ops.RemoveGraphic,
+    plan_ops.AddSfx,
+    plan_ops.AddVfx,
+    plan_ops.ChangeTransition,
+)
+
+
+def _target(op: AnyOp) -> str | None:
+    if isinstance(op, PLAN_OPS):
+        return plan_ops.target_of(op)
+    if isinstance(op, SetCaptions):
+        return "captions"
+    if isinstance(op, SetMusic):
+        return "music"
+    return None
+
+
+def manual_overrides(project: Project) -> set[str]:
+    """Targets a person changed by hand: derived from the history, so undo releases them."""
+    out: set[str] = set()
+    for rec in project.history:
+        if rec.actor == "user":
+            t = _target(parse_operation(rec.op))
+            if t and t != "plan":
+                out.add(t)
+    return out
+
+
 def _step(project: Project, op: AnyOp) -> Project:
     """The state after `op`, validated; history is handled by the callers."""
     if isinstance(op, SetSettings):
         return project.model_copy(update={"voice_speed": op.voice_speed, "captions": op.captions})
+    if isinstance(op, SetCaptions):
+        merged = {**project.captions_config.model_dump(), **op.patch}
+        try:
+            config = type(project.captions_config).model_validate(merged)
+        except ValueError as error:
+            raise OperationError(f"invalid caption setting: {error}") from error
+        return project.model_copy(update={"captions_config": config, "captions": config.enabled})
+    if isinstance(op, SetMusic):
+        data = project.music.model_dump()
+        data.update({k: v for k, v in op.model_dump().items() if k != "type" and v is not None})
+        if op.track_id is None and op.mood is not None and not op.user_chosen:
+            data["track_id"] = project.music.track_id
+        return project.model_copy(update={"music": type(project.music).model_validate(data)})
+    if isinstance(op, PLAN_OPS):
+        try:
+            plan = plan_ops.plan_after(project.director_plan, op)  # type: ignore[arg-type]
+        except (plan_ops.PlanOpError, ValueError) as error:
+            raise OperationError(str(error)) from error
+        return project.model_copy(update={"director_plan": plan})
     story = _result_story(project, op)
     validate_speech_rule(project, story)
     return project.model_copy(update={"story": list(story)})
@@ -116,12 +209,26 @@ def _step(project: Project, op: AnyOp) -> Project:
 def _inverse(project: Project, op: AnyOp) -> AnyOp:
     if isinstance(op, SetSettings):
         return SetSettings(voice_speed=project.voice_speed, captions=project.captions)
+    if isinstance(op, SetCaptions):
+        return SetCaptions(patch=project.captions_config.model_dump())
+    if isinstance(op, SetMusic):
+        m = project.music
+        return SetMusic(
+            track_id=m.track_id, mood=m.mood, gain_db=m.gain_db, user_chosen=m.user_chosen
+        )
+    if isinstance(op, PLAN_OPS):
+        return plan_ops.SetPlan(plan=project.director_plan)
     return SetStory(segments=tuple(_ordered(project)))
 
 
 def apply(
     project: Project, op: AnyOp, *, actor: str = "user", reason: str = "", group: str | None = None
 ) -> Project:
+    target = _target(op)
+    if actor != "user" and target is not None:
+        locked = manual_overrides(project)
+        if target in locked or (target == "plan" and any(t.startswith("shot:") for t in locked)):
+            raise OverrideLockedError(f"{target} was set by hand; {actor} may not change it")
     after = _step(project, op)
     record = OpRecord(
         op_id=new_id("op"),

@@ -10,7 +10,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = 1
+from pyro_studio.director.plan import DirectorPlan
+
+SCHEMA_VERSION = 2
 
 SegmentRole = Literal["hook", "context", "item", "payoff", "cta", "other"]
 
@@ -76,12 +78,49 @@ class Asset(Frozen):
     license: str | None = None
     credit_text: str | None = None  # shown in a corner of the picture when the asset is on screen
     retrieved_at: str | None = None  # UTC, ISO 8601
+    label: str | None = None  # what it shows, for example the product name
 
     @model_validator(mode="after")
     def _third_party_needs_credit(self) -> "Asset":
         if self.origin == "third_party" and not (self.source_url and self.credit_text):
             raise ValueError("third_party assets need source_url and credit_text")
         return self
+
+
+class CaptionsConfig(BaseModel):
+    """How spoken-word captions look; the render reads it, the editor and chat edit it."""
+
+    enabled: bool = True
+    y: int = Field(default=1330, ge=0, le=1800)  # top of the caption block in the 1920 px frame
+    size: int = Field(default=112, ge=40, le=200)
+    emphasis_color: str = "#FFD500"
+    uppercase: bool = True
+    max_words: int = Field(default=3, ge=1, le=6)
+
+
+class MusicChoice(BaseModel):
+    track_id: str | None = None  # a track of the music catalogue; None lets the director pick
+    mood: str = "driving"
+    gain_db: float = -17.0
+    user_chosen: bool = False  # a manual choice is never replaced by the director
+
+
+class RenderSettings(BaseModel):
+    fps: str = "30000/1001"  # follows the source; NTSC 29.97 for the supplied recordings
+    quality: str = "looks"  # draft | looks | delivery
+    grade: bool = True
+    preview_tier: str = "final"  # final | proxy | stills
+
+
+class AiDecision(BaseModel):
+    """What a model decided, kept so a person can see, approve or reject it."""
+
+    id: str = Field(default_factory=lambda: new_id("dec"))
+    task: str
+    model: str
+    summary: str
+    approved: bool | None = None  # None = not looked at yet
+    at: str = ""
 
 
 class StorySegment(Frozen):
@@ -117,6 +156,11 @@ class Project(BaseModel):
     story: list[StorySegment] = Field(default_factory=list)
     voice_speed: float = Field(default=1.1, ge=0.9, le=1.4)
     captions: bool = True
+    director_plan: DirectorPlan | None = None  # the shot list: scenes, graphics, sounds, VFX
+    captions_config: CaptionsConfig = Field(default_factory=CaptionsConfig)
+    music: MusicChoice = Field(default_factory=MusicChoice)
+    render_settings: RenderSettings = Field(default_factory=RenderSettings)
+    ai_decisions: list[AiDecision] = Field(default_factory=list)
     history: list[OpRecord] = Field(default_factory=list)
     redo: list[OpRecord] = Field(default_factory=list)
 
