@@ -10,3 +10,5 @@ references/
 .pytest_cache/
 node_modules/
 projects/
+library/assets/
+scratch_tmp/

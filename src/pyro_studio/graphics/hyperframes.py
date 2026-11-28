@@ -58,7 +58,17 @@ def _env(renderer: Renderer) -> dict[str, str]:
     }
 
 
-def render(project: Path, out: Path, *, quality: str = "looks", timeout_s: int = 1800) -> Path:
+def render(
+    project: Path,
+    out: Path,
+    *,
+    quality: str = "looks",
+    timeout_s: int = 1800,
+    fmt: str = "mp4",
+    fps: int | None = None,
+    workers: int = 8,
+) -> Path:
+    """Render a project. `fmt="webm"` keeps the alpha channel (the graphics layer)."""
     renderer = locate()
     cmd = [
         "node",
@@ -69,8 +79,14 @@ def render(project: Path, out: Path, *, quality: str = "looks", timeout_s: int =
         str(out),
         "-q",
         quality,
+        "--format",
+        fmt,
+        "--workers",
+        str(workers),
         "--quiet",
     ]
+    if fps:
+        cmd += ["--fps", str(fps)]
     try:
         done = subprocess.run(
             cmd, capture_output=True, text=True, check=False, env=_env(renderer), timeout=timeout_s

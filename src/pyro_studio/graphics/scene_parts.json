@@ -1,0 +1,3276 @@
+{
+ "stat": {
+  "stage": "side",
+  "required": [
+   "label",
+   "value"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "one measure that counts up; optional compare rows",
+  "use": "",
+  "fields": []
+ },
+ "cart": {
+  "stage": "side",
+  "required": [
+   "to"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "running basket total with an added item toast",
+  "use": "",
+  "fields": []
+ },
+ "price_ladder": {
+  "stage": "side",
+  "required": [
+   "rungs"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "products by price, the current rung lit",
+  "use": "",
+  "fields": []
+ },
+ "bars": {
+  "stage": "side",
+  "required": [
+   "bars"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "horizontal bars of one measure; ghost bar for a delta",
+  "use": "",
+  "fields": []
+ },
+ "spec_card": {
+  "stage": "side",
+  "required": [
+   "title",
+   "rows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "product facts; empty rows collapse",
+  "use": "",
+  "fields": []
+ },
+ "rank": {
+  "stage": "side",
+  "required": [
+   "index",
+   "total",
+   "name"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "chapter card 'Batterie n/N' with step strip",
+  "use": "",
+  "fields": []
+ },
+ "source_tag": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "source or estimate footnote chip",
+  "use": "",
+  "fields": []
+ },
+ "date_chip": {
+  "stage": "side",
+  "required": [
+   "date"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "dated chip (deadline, start)",
+  "use": "",
+  "fields": []
+ },
+ "stamp": {
+  "stage": "side",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a rule stated once, stamped",
+  "use": "",
+  "fields": []
+ },
+ "equation": {
+  "stage": "side",
+  "required": [
+   "terms",
+   "result"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "walk-through of a computation",
+  "use": "",
+  "fields": []
+ },
+ "stopwatch": {
+  "stage": "side",
+  "required": [
+   "seconds"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a duration that runs up",
+  "use": "",
+  "fields": []
+ },
+ "barcode": {
+  "stage": "side",
+  "required": [
+   "rate",
+   "seconds"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "shots as ticks at their real rate",
+  "use": "",
+  "fields": []
+ },
+ "spectrum": {
+  "stage": "side",
+  "required": [
+   "left",
+   "right",
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "two poles, items placed between",
+  "use": "",
+  "fields": []
+ },
+ "redaction": {
+  "stage": "side",
+  "required": [
+   "hint"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a redacted teaser for a later reveal",
+  "use": "",
+  "fields": []
+ },
+ "clock": {
+  "stage": "side",
+  "required": [
+   "time"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "the alarm-clock motif, optionally struck through",
+  "use": "",
+  "fields": []
+ },
+ "keyword": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a key line set in type",
+  "use": "",
+  "fields": []
+ },
+ "url_bar": {
+  "stage": "band",
+  "required": [
+   "url"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "an address bar that types the address",
+  "use": "",
+  "fields": []
+ },
+ "coupon": {
+  "stage": "band",
+  "required": [
+   "code"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a discount code typed into a ticket, optional value badge",
+  "use": "",
+  "fields": []
+ },
+ "toast": {
+  "stage": "side",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a UI toast (added, saved)",
+  "use": "",
+  "fields": []
+ },
+ "packshot": {
+  "stage": "side",
+  "required": [
+   "name"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a supplied product picture, cleanly cut out",
+  "use": "",
+  "fields": []
+ },
+ "silhouette": {
+  "stage": "side",
+  "required": [
+   "label"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "the next product as a dark silhouette",
+  "use": "",
+  "fields": []
+ },
+ "search": {
+  "stage": "full",
+  "required": [
+   "query"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "generic search interface that types the query",
+  "use": "",
+  "fields": []
+ },
+ "two_lane": {
+  "stage": "full",
+  "required": [
+   "lanes"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "two timelines, before and now",
+  "use": "",
+  "fields": []
+ },
+ "matrix": {
+  "stage": "full",
+  "required": [
+   "columns",
+   "rows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "products x measures, winners marked",
+  "use": "",
+  "fields": []
+ },
+ "scatter": {
+  "stage": "full",
+  "required": [
+   "x",
+   "y",
+   "points"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "2x2 map of two measures per item",
+  "use": "",
+  "fields": []
+ },
+ "waterfall": {
+  "stage": "full",
+  "required": [
+   "steps"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "parts that add up to a total",
+  "use": "",
+  "fields": []
+ },
+ "leaderboard": {
+  "stage": "full",
+  "required": [
+   "categories"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "winner per category",
+  "use": "",
+  "fields": []
+ },
+ "lineup": {
+  "stage": "full",
+  "required": [
+   "products"
+  ],
+  "images": [
+   1,
+   8
+  ],
+  "note": "all products side by side",
+  "use": "",
+  "fields": []
+ },
+ "title": {
+  "stage": "full",
+  "required": [
+   "title"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a full-screen title",
+  "use": "",
+  "fields": []
+ },
+ "columns": {
+  "stage": "side",
+  "required": [
+   "columns"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "vertical columns of one measure, values on the marks",
+  "use": "One measure is named for several products and their sizes are compared ('30 Meter gegen 25 und 18'); the vertical twin of bars, best for 2-8 short names.",
+  "fields": [
+   [
+    "title",
+    "small caps headline, e.g. the measure ('Effekthöhe')"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "columns",
+    "[{label, value, current?}] one column per product; current is lit"
+   ],
+   [
+    "approx",
+    "true when the values are rounded or estimated (shown with ≈)"
+   ],
+   [
+    "note",
+    "short footnote, e.g. the source"
+   ],
+   [
+    "beats",
+    "local seconds when the speech reaches item 1, 2, 3 (optional)"
+   ]
+  ]
+ },
+ "donut": {
+  "stage": "side",
+  "required": [
+   "slices"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "parts of a whole as a donut with a legend and shares",
+  "use": "A whole is split into parts and the shares are said ('60 Prozent gehen für Batterien drauf', budget per category, assortment per brand).",
+  "fields": [
+   [
+    "title",
+    "small caps headline (optional)"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "slices",
+    "[{label, value, current?}] the parts (more than 6: smallest summed)"
+   ],
+   [
+    "center",
+    "{value?, label?} centre text; default: current share or the total"
+   ],
+   [
+    "beats",
+    "local seconds when the speech reaches item 1, 2, 3 (optional)"
+   ]
+  ]
+ },
+ "line_chart": {
+  "stage": "side",
+  "required": [
+   "points"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a series over time, glowing value tag rides the line end",
+  "use": "A value changes over time and the speaker walks through it ('2022 noch 24,99, heute 19,99'): price history, sales per hour, a trend.",
+  "fields": [
+   [
+    "title",
+    "small caps headline, e.g. the measure ('Effekthöhe')"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "points",
+    "[{label, value}] in time order; label is the time ('2023', '18 Uhr')"
+   ],
+   [
+    "callout",
+    "short word over the final tag ('heute')"
+   ],
+   [
+    "approx",
+    "true when the values are rounded or estimated (shown with ≈)"
+   ],
+   [
+    "note",
+    "short footnote, e.g. the source"
+   ],
+   [
+    "beats",
+    "local seconds when the line reaches point 1, 2, 3"
+   ]
+  ]
+ },
+ "dot_plot": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "one dot per item on a shared axis that spans the data",
+  "use": "Several products' values of one measure are close together and the spread matters ('alle zwischen 19 und 30 Millimeter Kaliber').",
+  "fields": [
+   [
+    "title",
+    "small caps headline, e.g. the measure ('Effekthöhe')"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "items",
+    "[{label, value, current?}] up to 8 rows"
+   ],
+   [
+    "approx",
+    "true when the values are rounded or estimated (shown with ≈)"
+   ],
+   [
+    "note",
+    "short footnote, e.g. the source"
+   ],
+   [
+    "beats",
+    "local seconds when the speech reaches item 1, 2, 3 (optional)"
+   ]
+  ]
+ },
+ "slope_chart": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "two values per item joined by a line (before -> after)",
+  "use": "Each product has a before and an after, or two sources disagree ('im Prospekt 24,99, am 31. nur noch 19,99'; Schuss laut Packung vs. gezählt).",
+  "fields": [
+   [
+    "title",
+    "small caps headline (optional)"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "left_label",
+    "header of the first value column ('Prospekt', 'vorher')"
+   ],
+   [
+    "right_label",
+    "header of the second value column ('31.12.', 'nachher')"
+   ],
+   [
+    "items",
+    "[{label, from, to, current?}] up to 8"
+   ],
+   [
+    "approx",
+    "true when the values are rounded or estimated (shown with ≈)"
+   ],
+   [
+    "beats",
+    "local seconds when the speech reaches item 1, 2, 3 (optional)"
+   ]
+  ]
+ },
+ "treemap": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "shares of a whole as squarified tiles",
+  "use": "Many parts of one whole are named and their relative size matters more than exact numbers (assortment per brand, budget across 5-12 items).",
+  "fields": [
+   [
+    "title",
+    "small caps headline (optional)"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "items",
+    "[{label, value, current?}] up to 12; small tiles drop their text"
+   ],
+   [
+    "beats",
+    "local seconds per item in spec order (optional)"
+   ]
+  ]
+ },
+ "sparklines": {
+  "stage": "side",
+  "required": [
+   "rows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "word-sized trend lines or histograms, one row per item",
+  "use": "A course over time or a distribution is mentioned in passing for one or a few items ('der Preis fiel den ganzen Dezember', 'das Finale feuert am dichtesten').",
+  "fields": [
+   [
+    "title",
+    "small caps headline (optional)"
+   ],
+   [
+    "kind",
+    "'line' (trend, default) or 'bars' (histogram / events per interval)"
+   ],
+   [
+    "rows",
+    "[{label, series: [numbers], value?, unit?, current?}] up to 6"
+   ],
+   [
+    "beats",
+    "local seconds when the speech reaches item 1, 2, 3 (optional)"
+   ]
+  ]
+ },
+ "receipt": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a generic paper ticket printing line by line to the total",
+  "use": "Prices of several bought items add up to a total ('19,99 plus zweimal 9,99 ... macht zusammen'); never a real shop's receipt layout, logo or tax data.",
+  "fields": [
+   [
+    "title",
+    "header line on the slip (optional, no shop branding)"
+   ],
+   [
+    "items",
+    "[{name, price, qty?}] up to 10, price in euro"
+   ],
+   [
+    "total",
+    "{label?, value?} label default 'Summe'; value default sum of qty x price"
+   ],
+   [
+    "note",
+    "small line under the total ('Beispielrechnung')"
+   ],
+   [
+    "beats",
+    "local seconds per item line, then one for the total"
+   ]
+  ]
+ },
+ "venn": {
+  "stage": "side",
+  "required": [
+   "sets",
+   "overlap"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "two or three overlapping sets and what they share",
+  "use": "Two or three things are compared by what they have in common ('beide haben ... ', 'gibt es bei ALDI und Lidl').",
+  "fields": [
+   [
+    "title",
+    "small caps headline (optional)"
+   ],
+   [
+    "sets",
+    "[{label, sub?}] 2 or 3 sets"
+   ],
+   [
+    "overlap",
+    "what they share, set below the accent intersection"
+   ],
+   [
+    "beats",
+    "local seconds per set, then one for the overlap"
+   ]
+  ]
+ },
+ "flowchart": {
+  "stage": "full",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "steps, a yes/no question and its branches as linked cards",
+  "use": "A procedure or a rule with a condition is explained ('erst die Kategorie prüfen; wenn F2, dann nur an Silvester'). Needs steps, a question or branches.",
+  "fields": [
+   [
+    "title",
+    "full-screen headline (optional)"
+   ],
+   [
+    "eyebrow",
+    "accent kicker above the title (optional)"
+   ],
+   [
+    "steps",
+    "[text, ...] up to 4 numbered steps in order"
+   ],
+   [
+    "question",
+    "the condition card the steps lead to (optional)"
+   ],
+   [
+    "branches",
+    "[{label, text, current?}] up to 3 outcomes; label = the answer"
+   ],
+   [
+    "beats",
+    "local seconds per card: steps, question, branches"
+   ]
+  ]
+ },
+ "bump_chart": {
+  "stage": "full",
+  "required": [
+   "stages",
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "how the order of items changes across stages",
+  "use": "Products are ranked in several categories in turn and the speaker follows who wins where ('bei Schuss vorn, beim Preis nur Dritter').",
+  "fields": [
+   [
+    "title",
+    "full-screen headline (optional)"
+   ],
+   [
+    "eyebrow",
+    "accent kicker above the title (optional)"
+   ],
+   [
+    "stages",
+    "[label, ...] 2-7 categories or rounds (facts table columns)"
+   ],
+   [
+    "items",
+    "[{name, ranks?: [..], values?: [..], current?}] ranks given or from values"
+   ],
+   [
+    "lower_wins",
+    "stages where less is better (a price): ranks ascend"
+   ],
+   [
+    "beats",
+    "local seconds per stage"
+   ]
+  ]
+ },
+ "heatmap": {
+  "stage": "full",
+  "required": [
+   "columns",
+   "rows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "products x measures as a colour grid by strength",
+  "use": "A whole facts table is summed up at once and the pattern matters more than each number ('wer ist wo stark'); 3-10 products, 2-6 measures.",
+  "fields": [
+   [
+    "columns",
+    "measure headers, optionally led by the name header (like matrix)"
+   ],
+   [
+    "rows",
+    "[[name, v1, v2, ...]] one row per product, values as in the facts table"
+   ],
+   [
+    "lower_wins",
+    "columns where less is better (price): strongest tile = lowest"
+   ],
+   [
+    "title",
+    "full-screen headline (optional)"
+   ],
+   [
+    "eyebrow",
+    "accent kicker above the title (optional)"
+   ],
+   [
+    "beats",
+    "local seconds per column"
+   ]
+  ]
+ },
+ "small_multiples": {
+  "stage": "full",
+  "required": [
+   "columns",
+   "rows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "one mini bar chart per measure, one grid",
+  "use": "One product is followed across every measure of the facts table against the others ('und so schlägt sich der Phoenix überall').",
+  "fields": [
+   [
+    "columns",
+    "measure headers, optionally led by the name header (like matrix)"
+   ],
+   [
+    "rows",
+    "[[name, v1, v2, ...]] one row per product, values as in the facts table"
+   ],
+   [
+    "current",
+    "row index or product name to light in every panel"
+   ],
+   [
+    "title",
+    "full-screen headline (optional)"
+   ],
+   [
+    "eyebrow",
+    "accent kicker above the title (optional)"
+   ],
+   [
+    "beats",
+    "local seconds per measure panel"
+   ]
+  ]
+ },
+ "sankey": {
+  "stage": "full",
+  "required": [
+   "flows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "quantities flowing between stages, band width = amount",
+  "use": "An amount is split and passed on ('von 240 € Budget gehen 120 zu ALDI, davon 60 in die Batterie'): budget -> shops -> products.",
+  "fields": [
+   [
+    "flows",
+    "[{from, to, value}] node labels; columns follow the chain depth"
+   ],
+   [
+    "unit",
+    "unit of the values ('m', 's', '€'); default: the values' own suffix"
+   ],
+   [
+    "current",
+    "a node label: its flows are lit"
+   ],
+   [
+    "title",
+    "full-screen headline (optional)"
+   ],
+   [
+    "eyebrow",
+    "accent kicker above the title (optional)"
+   ],
+   [
+    "beats",
+    "local seconds per column"
+   ]
+  ]
+ },
+ "versus": {
+  "stage": "full",
+  "required": [
+   "left",
+   "right"
+  ],
+  "images": [
+   0,
+   2
+  ],
+  "note": "two options head to head with butterfly rows",
+  "use": "Exactly two products are compared directly ('Phoenix gegen Inferno'); optional cut-out pictures (left, right) and their facts as rows.",
+  "fields": [
+   [
+    "left",
+    "{name, sub?, price?} first option (sub: shop or note)"
+   ],
+   [
+    "right",
+    "{name, sub?, price?} second option"
+   ],
+   [
+    "rows",
+    "[{label, left, right, win?}] win: 'left'|'right'|'high'|'low'"
+   ],
+   [
+    "title",
+    "small headline above (optional)"
+   ],
+   [
+    "beats",
+    "local seconds per row"
+   ]
+  ]
+ },
+ "lower_third": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "lower-third family: name, title and source bars in one look",
+  "use": "A person or brand is named on screen (name + role), a topic is titled, or a claim is sourced and the source should stand as a bar.",
+  "fields": [
+   [
+    "text",
+    "main line: the name, the topic title or the source, exact wording"
+   ],
+   [
+    "sub",
+    "optional second line: role, place or detail"
+   ],
+   [
+    "label",
+    "optional tiny eyebrow above, e.g. 'Quelle', 'Hintergrund'"
+   ],
+   [
+    "kind",
+    "'name' (default, largest), 'title' (up to 2 lines) or 'source' (compact)"
+   ]
+  ]
+ },
+ "quote_card": {
+  "stage": "side",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a pulled sentence set large on a plain card",
+  "use": "Someone's exact sentence is quoted (an official, an expert, a customer, a document) and the words themselves should stay on screen.",
+  "fields": [
+   [
+    "text",
+    "the exact quoted words (German quotes are added)"
+   ],
+   [
+    "by",
+    "optional: who said it"
+   ],
+   [
+    "role",
+    "optional: their role or where it was said"
+   ],
+   [
+    "beats",
+    "optional: one local second per line to reveal it on the words"
+   ]
+  ]
+ },
+ "typewriter": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a line typed letter by letter with an accent caret",
+  "use": "A scene opens on a place, time or plain fact that is read out as if written down, or a message/note is being composed.",
+  "fields": [
+   [
+    "text",
+    "the exact line to type (1-3 lines)"
+   ],
+   [
+    "label",
+    "optional small eyebrow, e.g. 'Verkaufsstart'"
+   ],
+   [
+    "beats",
+    "optional [start, end] local seconds of the typing"
+   ]
+  ]
+ },
+ "overlay_text": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "on-screen text system: reinforce, emphasis, info or reaction lines",
+  "use": "A short phrase (3-5 words) the speaker says should stand on screen: repeated (reinforce), stressed (emphasis), extended with a fact not said (info) or commented (reaction); lines rise out of a mask.",
+  "fields": [
+   [
+    "text",
+    "the exact words, ideally 3-5 (fitted into 1-3 lines)"
+   ],
+   [
+    "job",
+    "'reinforce' (default), 'emphasis', 'info' or 'reaction'"
+   ],
+   [
+    "label",
+    "optional chip text for job 'info', e.g. 'Gut zu wissen'"
+   ],
+   [
+    "beats",
+    "optional: one local second per line"
+   ]
+  ]
+ },
+ "marker_swipe": {
+  "stage": "band",
+  "required": [
+   "text",
+   "mark"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a key line with an accent marker swiped over one phrase",
+  "use": "The speaker stresses one phrase inside a sentence (the key term, the verdict) and that phrase should be highlighted as it is said.",
+  "fields": [
+   [
+    "text",
+    "the exact sentence (1-3 lines)"
+   ],
+   [
+    "mark",
+    "the phrase inside text to highlight (word-exact, case-insensitive)"
+   ],
+   [
+    "label",
+    "optional small eyebrow"
+   ],
+   [
+    "beats",
+    "optional [local second the phrase is said]: the swipe lands then"
+   ]
+  ]
+ },
+ "location_stamp": {
+  "stage": "band",
+  "required": [
+   "place"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a small stamped place-and-time label",
+  "use": "A scene opens at a named place or time ('Mülheim, 29. Dezember, 7:58 Uhr') that orients the viewer.",
+  "fields": [
+   [
+    "place",
+    "the location, set in tracked capitals"
+   ],
+   [
+    "time",
+    "optional date or hour"
+   ],
+   [
+    "sub",
+    "optional extra detail, joined to time with ' · '"
+   ],
+   [
+    "beats",
+    "optional [local second the stamp starts typing]"
+   ]
+  ]
+ },
+ "stack_headline": {
+  "stage": "full",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "an oversized headline filling the frame in 2-3 heavy lines",
+  "use": "A chapter or the video opens on a short, strong title phrase (best 2-8 words) that should own the whole frame.",
+  "fields": [
+   [
+    "text",
+    "the exact headline words"
+   ],
+   [
+    "eyebrow",
+    "optional small label above, e.g. 'Kapitel 3'"
+   ],
+   [
+    "accent",
+    "optional: a word of text (or its 0-based index) set in the accent"
+   ],
+   [
+    "beats",
+    "optional: one local second per line"
+   ]
+  ]
+ },
+ "glitch_text": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a punchline that cuts in with a short channel split, then holds clean",
+  "use": "A punchline or twist lands hard ('und dann war alles weg'); never when the brief or channel style forbids glitch effects, at most once per video.",
+  "fields": [
+   [
+    "text",
+    "the exact punchline (1-2 lines)"
+   ],
+   [
+    "label",
+    "optional small eyebrow"
+   ],
+   [
+    "beats",
+    "optional [local second the punchline lands]"
+   ]
+  ]
+ },
+ "dynamic_words": {
+  "stage": "full",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a phrase built word by word while the layout re-centres around it",
+  "use": "A title phrase or claim is spoken word by word and the words should arrive with the speech (kinetic typography).",
+  "fields": [
+   [
+    "text",
+    "the exact words (best 2-10)"
+   ],
+   [
+    "eyebrow",
+    "optional small label above"
+   ],
+   [
+    "accent",
+    "optional: a word of text (or its 0-based index) set in the accent"
+   ],
+   [
+    "beats",
+    "optional: one local second per word"
+   ]
+  ]
+ },
+ "fluid_type": {
+  "stage": "band",
+  "required": [
+   "to"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "letterforms changing in place: word-to-word morph or a per-letter weight wave",
+  "use": "Two states are contrasted in one word ('teuer' to 'günstig', 'vorher' to 'nachher'), or a single word gains weight as it is stressed.",
+  "fields": [
+   [
+    "to",
+    "the (new) word or short phrase, exact wording"
+   ],
+   [
+    "from",
+    "optional: the old word it morphs from; without it a weight wave runs"
+   ],
+   [
+    "beats",
+    "optional [local second the change is said]"
+   ]
+  ]
+ },
+ "text_path": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a line flowing along a gentle curve with a short trail",
+  "use": "A phrase about movement, height, distance or a route ('bis zu 120 Meter hoch') should travel across the frame.",
+  "fields": [
+   [
+    "text",
+    "the exact words (one line, best <= 8 words)"
+   ],
+   [
+    "label",
+    "optional small eyebrow"
+   ],
+   [
+    "beats",
+    "optional [local second the words should have settled]"
+   ]
+  ]
+ },
+ "step_counter": {
+  "stage": "band",
+  "required": [
+   "index",
+   "total"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "step n of N with a segmented progress bar",
+  "use": "The speaker moves to the next item of a numbered sequence (step, product, chapter) and the viewer should see how far along the list they are.",
+  "fields": [
+   [
+    "index",
+    "the current step, 1-based"
+   ],
+   [
+    "total",
+    "how many steps there are (max 24)"
+   ],
+   [
+    "label",
+    "optional: what is counted, e.g. 'Schritt', 'Batterie'"
+   ],
+   [
+    "steps",
+    "optional list of step names, shown under the segments when they fit"
+   ],
+   [
+    "beats",
+    "optional [local second the current step is named]"
+   ]
+  ]
+ },
+ "extrude_text": {
+  "stage": "full",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a flagship title with 2D faux extrusion, cast shadow and one glint",
+  "use": "A flagship title (the video's name, the winner, the big reveal) is announced and should feel solid and premium.",
+  "fields": [
+   [
+    "text",
+    "the exact title (1-2 lines)"
+   ],
+   [
+    "sub",
+    "optional quiet line under it"
+   ],
+   [
+    "eyebrow",
+    "optional small label above"
+   ],
+   [
+    "beats",
+    "optional [local second the title is said]: the glint passes then"
+   ]
+  ]
+ },
+ "social_post": {
+  "stage": "side",
+  "required": [
+   "name",
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "generic social post card; reactions land on the beat",
+  "use": "A viewer post, tweet-like statement or public question is quoted or read out.",
+  "fields": [
+   [
+    "name",
+    "author name shown in the header (initials tile is derived)"
+   ],
+   [
+    "text",
+    "the post text; wraps to five lines with an ellipsis"
+   ],
+   [
+    "handle",
+    "optional user handle without @"
+   ],
+   [
+    "time",
+    "optional age, e.g. 'vor 2 Std.'"
+   ],
+   [
+    "likes",
+    "optional like count (number or '1.183'); heart fills on the beat"
+   ],
+   [
+    "comments",
+    "optional comment count"
+   ],
+   [
+    "shares",
+    "optional share count"
+   ],
+   [
+    "beats",
+    "optional [t]: when the reactions land"
+   ]
+  ]
+ },
+ "chat_thread": {
+  "stage": "side",
+  "required": [
+   "messages"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "messenger bubbles with typing dots, one per beat",
+  "use": "A conversation, a message someone sent or a punchline delivered as a text message.",
+  "fields": [
+   [
+    "messages",
+    "[{text, me?}] in order; me=true is the own (accent) side"
+   ],
+   [
+    "title",
+    "optional chat name in the header"
+   ],
+   [
+    "beats",
+    "optional local second per message"
+   ]
+  ]
+ },
+ "order_confirmation": {
+  "stage": "side",
+  "required": [
+   "title"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "generic order confirmation: check, items, total (no shop name)",
+  "use": "The speaker says an order went through or shows what a finished order contains.",
+  "fields": [
+   [
+    "title",
+    "headline, e.g. 'Bestellung bestätigt'"
+   ],
+   [
+    "order",
+    "optional order number line"
+   ],
+   [
+    "items",
+    "optional [{name, qty?, price?}]; more than six collapse to '+ n weitere'"
+   ],
+   [
+    "total",
+    "optional total; else the sum when every item has a price"
+   ],
+   [
+    "note",
+    "optional delivery or pickup line"
+   ],
+   [
+    "beats",
+    "optional local second per item row"
+   ]
+  ]
+ },
+ "os_windows": {
+  "stage": "full",
+  "required": [
+   "windows"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "neutral desktop windows stacking up, loading bars",
+  "use": "Things pile up on screen (tabs, tasks, errors) or a loading joke; a window per item.",
+  "fields": [
+   [
+    "windows",
+    "[{title, text?, progress?}] 1..6; progress 0..100 fills a bar"
+   ],
+   [
+    "beats",
+    "optional local second per window"
+   ]
+  ]
+ },
+ "loading_bar": {
+  "stage": "band",
+  "required": [
+   "label"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "progress bar that fills, stalls and jumps on the beats",
+  "use": "Something is loading, being calculated or progressing in steps (a waiting gag).",
+  "fields": [
+   [
+    "label",
+    "what is loading"
+   ],
+   [
+    "values",
+    "optional percentages reached, one per beat (default [100])"
+   ],
+   [
+    "sub",
+    "optional quiet line under the bar"
+   ],
+   [
+    "done",
+    "optional line shown with a check once 100 is reached"
+   ],
+   [
+    "beats",
+    "optional local second per value"
+   ]
+  ]
+ },
+ "autocomplete": {
+  "stage": "side",
+  "required": [
+   "query",
+   "suggestions"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "search field typing a query, suggestions drop below, one picked",
+  "use": "The speaker says what people search for or the questions that come up when typing.",
+  "fields": [
+   [
+    "query",
+    "the typed text"
+   ],
+   [
+    "suggestions",
+    "up to six completions"
+   ],
+   [
+    "pick",
+    "optional 0-based suggestion that is selected (default first match)"
+   ],
+   [
+    "beats",
+    "optional [type start, pick]"
+   ]
+  ]
+ },
+ "checkout_scan": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "checkout display: each item scans, registers and adds to the total",
+  "use": "Items are put on the belt or added one by one and the sum runs up at the register.",
+  "fields": [
+   [
+    "items",
+    "[{name, price}] in scan order (up to 12; the list scrolls)"
+   ],
+   [
+    "label",
+    "optional total label (default 'Summe')"
+   ],
+   [
+    "beats",
+    "optional local second per item"
+   ]
+  ]
+ },
+ "frosted_panel": {
+  "stage": "side",
+  "required": [
+   "title"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "frosted-glass note panel with a title and short lines",
+  "use": "A short calm note or a few facts beside the speaker that should feel light.",
+  "fields": [
+   [
+    "title",
+    "the main line; wraps to two lines"
+   ],
+   [
+    "eyebrow",
+    "optional small accent label above"
+   ],
+   [
+    "lines",
+    "optional up to five short lines, each on its beat"
+   ],
+   [
+    "beats",
+    "optional local second per line"
+   ]
+  ]
+ },
+ "pinned_comment": {
+  "stage": "side",
+  "required": [
+   "name",
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a viewer comment as a pinned card, optional creator reply",
+  "use": "The speaker reads or answers a viewer comment or question from the comments.",
+  "fields": [
+   [
+    "name",
+    "commenter name"
+   ],
+   [
+    "text",
+    "the comment; wraps to five lines"
+   ],
+   [
+    "label",
+    "optional pin line (default 'Angepinnt')"
+   ],
+   [
+    "time",
+    "optional age, e.g. 'vor 3 Tagen'"
+   ],
+   [
+    "likes",
+    "optional like count"
+   ],
+   [
+    "reply",
+    "optional {name, text}: the creator's answer, lands on the beat"
+   ],
+   [
+    "beats",
+    "optional [t]: when the reply lands"
+   ]
+  ]
+ },
+ "video_call": {
+  "stage": "full",
+  "required": [
+   "people"
+  ],
+  "images": [
+   0,
+   9
+  ],
+  "note": "neutral video-call grid; the speaker ring moves on the beats",
+  "use": "A call, meeting or several people weighing in; picture i is person i's face.",
+  "fields": [
+   [
+    "people",
+    "[{name, muted?}] 1..9 tiles"
+   ],
+   [
+    "title",
+    "optional call title above the grid"
+   ],
+   [
+    "active",
+    "optional [index, ...]: who speaks on each beat (default [0])"
+   ],
+   [
+    "beats",
+    "optional local second per active entry"
+   ]
+  ]
+ },
+ "device_frame": {
+  "stage": "side",
+  "required": [],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a supplied screenshot inside a generic phone or laptop frame",
+  "use": "A screenshot, app screen or web page is shown as seen on a device.",
+  "fields": [
+   [
+    "device",
+    "optional 'phone' (default) or 'laptop'"
+   ],
+   [
+    "caption",
+    "optional line below the device"
+   ],
+   [
+    "eyebrow",
+    "optional small accent label above the caption"
+   ]
+  ]
+ },
+ "quantity_stepper": {
+  "stage": "side",
+  "required": [
+   "to"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "quantity selector stepping to a number, optional limit and total",
+  "use": "A quantity is chosen or a purchase limit per customer is stated.",
+  "fields": [
+   [
+    "to",
+    "the quantity reached"
+   ],
+   [
+    "from",
+    "optional start value (default 1)"
+   ],
+   [
+    "label",
+    "optional product name above"
+   ],
+   [
+    "max",
+    "optional limit: steps stop there and the plus key dims"
+   ],
+   [
+    "note",
+    "optional line after the last step (e.g. the limit rule)"
+   ],
+   [
+    "price",
+    "optional unit price: a running total"
+   ],
+   [
+    "beats",
+    "optional local second per step"
+   ]
+  ]
+ },
+ "toggle_switch": {
+  "stage": "side",
+  "required": [
+   "off",
+   "on"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a switch flipping between two named states",
+  "use": "A two-state contrast: with or without, before or after, on or off.",
+  "fields": [
+   [
+    "off",
+    "the first state"
+   ],
+   [
+    "on",
+    "the second state (accent when active)"
+   ],
+   [
+    "label",
+    "optional small label above"
+   ],
+   [
+    "start",
+    "optional 'on' to start in the second state"
+   ],
+   [
+    "beats",
+    "optional local seconds: one flip per beat (default one flip)"
+   ]
+  ]
+ },
+ "subscribe_cta": {
+  "stage": "band",
+  "required": [
+   "label"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "subscribe, bell and like keys clicked in turn (channel design)",
+  "use": "The speaker asks viewers to subscribe, ring the bell or like the video.",
+  "fields": [
+   [
+    "label",
+    "subscribe key text, e.g. 'Abonnieren'"
+   ],
+   [
+    "done",
+    "optional text after the click, e.g. 'Abonniert'"
+   ],
+   [
+    "channel",
+    "optional channel name (initials tile derived)"
+   ],
+   [
+    "sub",
+    "optional line under the channel name"
+   ],
+   [
+    "bell",
+    "optional false drops the bell key"
+   ],
+   [
+    "like",
+    "optional false drops the like key"
+   ],
+   [
+    "beats",
+    "optional [subscribe, bell, like] click seconds"
+   ]
+  ]
+ },
+ "photo_focus": {
+  "stage": "full",
+  "required": [
+   "regions"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a supplied photo, Ken-Burns move that ends zoomed onto marked regions",
+  "use": "The speaker talks about something visible IN a supplied photo (a product in the vitrine, a line on a brochure page, a detail on a label): the photo fills the scene and the camera moves onto it.",
+  "fields": [
+   [
+    "regions",
+    "list of {x, y, w, h, label?}: each region as a 0-1 share of the picture; the camera ends on region 1 and pans on to the next on each beat"
+   ],
+   [
+    "credit",
+    "optional source / photo credit chip, e.g. 'Foto: Forum-Anhang 2025'"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches each item"
+   ]
+  ]
+ },
+ "polaroid": {
+  "stage": "side",
+  "required": [
+   "caption"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a supplied photo as an instant print with tape",
+  "use": "A photo of a real place or thing is shown as evidence or memory (the shop, last year's product, the box at home) and named in a few words.",
+  "fields": [
+   [
+    "caption",
+    "short caption on the print, e.g. 'ALDI Süd, Dezember 2025'"
+   ],
+   [
+    "sub",
+    "optional second caption line"
+   ],
+   [
+    "credit",
+    "optional photo credit under the print"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches each item"
+   ]
+  ]
+ },
+ "sticky_notes": {
+  "stage": "side",
+  "required": [
+   "notes"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "1-6 short notes stuck on, each on its beat",
+  "use": "The speaker lists short reminders, rules or pros/cons ('ab 18', 'nur 31.12.', 'Ausweis mitnehmen') that read like notes to self.",
+  "fields": [
+   [
+    "notes",
+    "list of short texts (max ~6 words each), 1-6"
+   ],
+   [
+    "title",
+    "optional small heading above the notes"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches each item"
+   ]
+  ]
+ },
+ "torn_reveal": {
+  "stage": "side",
+  "required": [
+   "label"
+  ],
+  "images": [
+   0,
+   1
+  ],
+  "note": "photo or line on torn paper, taped on",
+  "use": "A product or picture is introduced with one strong name or claim, in a collage / flyer tone (e.g. a brochure picture, 'Neu im Prospekt').",
+  "fields": [
+   [
+    "label",
+    "the line on the torn paper strip"
+   ],
+   [
+    "sub",
+    "optional smaller second line"
+   ],
+   [
+    "credit",
+    "optional picture source under the strip"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches each item"
+   ]
+  ]
+ },
+ "news_clipping": {
+  "stage": "side",
+  "required": [
+   "headline"
+  ],
+  "images": [
+   0,
+   1
+  ],
+  "note": "a clean newspaper clipping: masthead, headline, photo",
+  "use": "The speaker quotes or paraphrases a press report and its headline matters (the story text is known, no screenshot needed).",
+  "fields": [
+   [
+    "headline",
+    "the article headline (up to ~14 words)"
+   ],
+   [
+    "source",
+    "optional publication name for the masthead"
+   ],
+   [
+    "date",
+    "optional date, e.g. '31.07.2026'"
+   ],
+   [
+    "sub",
+    "optional standfirst (two lines max)"
+   ],
+   [
+    "mark",
+    "optional: true or a word of the headline; its line gets a highlighter"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches each item"
+   ]
+  ]
+ },
+ "evidence_board": {
+  "stage": "full",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   6
+  ],
+  "note": "pinned prints with strings between related items",
+  "use": "The speaker connects several facts, products or events to show they belong together (same maker, renamed product, one cause) — an investigation tone.",
+  "fields": [
+   [
+    "items",
+    "list of {label, sub?}; item i shows picture i when supplied, 1-6"
+   ],
+   [
+    "links",
+    "optional list of [a, b] item index pairs (0-based) joined by a string"
+   ],
+   [
+    "title",
+    "optional small heading"
+   ],
+   [
+    "beats",
+    "optional local seconds when each link is drawn"
+   ]
+  ]
+ },
+ "headline_cutout": {
+  "stage": "side",
+  "required": [
+   "box",
+   "source"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a news screenshot's headline cut out, enlarged, highlighted",
+  "use": "The speaker cites a news article and a screenshot of it is supplied: its headline is lifted out and shown with the source.",
+  "fields": [
+   [
+    "box",
+    "{x, y, w, h}: the headline as a 0-1 share of the screenshot"
+   ],
+   [
+    "source",
+    "the publication, e.g. 'NZZ'"
+   ],
+   [
+    "date",
+    "optional date of the article"
+   ],
+   [
+    "mark",
+    "optional false to skip the highlighter sweep"
+   ],
+   [
+    "beats",
+    "optional local second of the highlighter sweep"
+   ]
+  ]
+ },
+ "case_file": {
+  "stage": "side",
+  "required": [
+   "title",
+   "lines"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a case-file sheet whose lines type themselves",
+  "use": "The speaker lays out facts of a case one by one (dates, numbers, findings), like reading from a file.",
+  "fields": [
+   [
+    "title",
+    "sheet title, e.g. 'Golden Phoenix: die Fakten'"
+   ],
+   [
+    "lines",
+    "list of short fact lines, 1-7 (one line each, long ones shrink)"
+   ],
+   [
+    "tab",
+    "optional file tab label, e.g. 'Akte 07'"
+   ],
+   [
+    "highlight",
+    "optional list of 0-based line indices marked with a highlighter"
+   ],
+   [
+    "beats",
+    "optional local seconds when each line starts typing"
+   ]
+  ]
+ },
+ "pen_reveal": {
+  "stage": "band",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a line that writes itself, then a pen stroke under a word",
+  "use": "A personal note, conclusion or aside the speaker 'writes down' (a takeaway in one line), with one word to underline.",
+  "fields": [
+   [
+    "text",
+    "the line (max ~10 words)"
+   ],
+   [
+    "emphasis",
+    "optional word of the line that gets the pen stroke (default: last line)"
+   ],
+   [
+    "eyebrow",
+    "optional small label above"
+   ],
+   [
+    "beats",
+    "optional [writing starts, stroke draws] in local seconds"
+   ]
+  ]
+ },
+ "split_compare": {
+  "stage": "full",
+  "required": [
+   "left",
+   "right"
+  ],
+  "images": [
+   2,
+   2
+  ],
+  "note": "two pictures side by side, versus or before/after",
+  "use": "Two things are compared directly (this year vs. last year, original vs. copy, ALDI vs. Weco box, before vs. after) and a picture of each is supplied.",
+  "fields": [
+   [
+    "left",
+    "{label, sub?, focus?: {x, y}}: picture 1's label; focus = point to keep in view"
+   ],
+   [
+    "right",
+    "{label, sub?, focus?: {x, y}}: picture 2's label"
+   ],
+   [
+    "mode",
+    "optional 'versus' (VS disc, default) or 'before_after' (arrow disc)"
+   ],
+   [
+    "eyebrow",
+    "optional heading above the pictures"
+   ],
+   [
+    "beats",
+    "optional [left named, right named]: the named side comes up"
+   ]
+  ]
+ },
+ "card_carousel": {
+  "stage": "full",
+  "required": [
+   "items"
+  ],
+  "images": [
+   2,
+   8
+  ],
+  "note": "pictures on a faux-3D carousel, front card on each beat",
+  "use": "The speaker runs through several products or pictures one after another (a list enumeration) and each has a picture.",
+  "fields": [
+   [
+    "items",
+    "list of {label, sub?}, one per picture (2-8)"
+   ],
+   [
+    "title",
+    "optional heading"
+   ],
+   [
+    "eyebrow",
+    "optional small label above the heading"
+   ],
+   [
+    "beats",
+    "optional local seconds when each item is named (it turns to the front)"
+   ]
+  ]
+ },
+ "product_turn": {
+  "stage": "side",
+  "required": [
+   "name"
+  ],
+  "images": [
+   1,
+   1
+  ],
+  "note": "a packshot card that turns, then flips to its facts",
+  "use": "A product is introduced and its key facts (price, shots, duration) follow right after its name.",
+  "fields": [
+   [
+    "name",
+    "product name"
+   ],
+   [
+    "price",
+    "optional price, e.g. '19,99 €'"
+   ],
+   [
+    "facts",
+    "optional list of [label, value] rows on the back, max 5"
+   ],
+   [
+    "eyebrow",
+    "optional small label, e.g. 'Batterie'"
+   ],
+   [
+    "beats",
+    "optional local second of the flip to the facts"
+   ]
+  ]
+ },
+ "grid_sheet": {
+  "stage": "full",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   6
+  ],
+  "note": "items with values laid out on grid paper",
+  "use": "A calculation or side-by-side tally of a few items is worked through (price per shot, totals), in a notebook / maths tone.",
+  "fields": [
+   [
+    "items",
+    "list of {label, value?}; item i shows picture i when supplied, 1-6"
+   ],
+   [
+    "title",
+    "optional heading"
+   ],
+   [
+    "eyebrow",
+    "optional small label above the heading"
+   ],
+   [
+    "note",
+    "optional footnote, e.g. 'Preise laut Prospekt'"
+   ],
+   [
+    "beats",
+    "optional local seconds when each item lands"
+   ]
+  ]
+ },
+ "checklist": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a list whose items tick off in green one by one",
+  "use": "The speaker runs through conditions or requirements that are met (or not) one by one.",
+  "fields": [
+   [
+    "items",
+    "1-8 entries: text, or {text, done?}; done: false stays an open ring"
+   ],
+   [
+    "title",
+    "optional small heading, e.g. 'Vor dem Kauf prüfen'"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches item 1, 2, 3 ..."
+   ]
+  ]
+ },
+ "pictograms": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "clean line pictograms that draw themselves; one item = a single icon pop",
+  "use": "The speaker names concrete things or ideas (product types, delivery, price, warning) or stresses one word that a simple symbol can stand for.",
+  "fields": [
+   [
+    "items",
+    "1-6 entries {icon, label?} or an icon key; icons: rocket, battery, fountain, calendar, cart, tag, truck, warning, check, cross, clock, store, box, euro, percent, star, shield, user, volume, flame, pin, bolt, home, globe, lock, search, info, plus, arrow"
+   ],
+   [
+    "title",
+    "optional small heading"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches item 1, 2, 3 ..."
+   ]
+  ]
+ },
+ "days_left": {
+  "stage": "side",
+  "required": [
+   "days"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "live-style 'noch X Tage' countdown that ticks down and lands on the word",
+  "use": "The speaker says how many days remain until a date (sale start, deadline, New Year).",
+  "fields": [
+   [
+    "days",
+    "the remaining count (whole number); only true on the publish date"
+   ],
+   [
+    "from",
+    "optional count the ticker starts at (default a few more)"
+   ],
+   [
+    "unit",
+    "optional unit word (default 'Tage' / 'Tag')"
+   ],
+   [
+    "prefix",
+    "optional word before the number (default 'noch')"
+   ],
+   [
+    "label",
+    "optional what the deadline is, e.g. 'bis zum Verkaufsstart'"
+   ],
+   [
+    "date",
+    "optional date line, e.g. '28.12.2026'"
+   ],
+   [
+    "beats",
+    "optional local second at which the count lands"
+   ]
+  ]
+ },
+ "calendar_tear": {
+  "stage": "side",
+  "required": [
+   "pages"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "tear-off calendar whose day sheets fall away to show time passing",
+  "use": "The speaker walks through consecutive days or says that days pass until something.",
+  "fields": [
+   [
+    "pages",
+    "2-10 days in order: {day, month?, weekday?} or text like 'Sa 28. Dez'"
+   ],
+   [
+    "label",
+    "optional small heading, e.g. 'Verkaufstage'"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches page 2, 3 ..."
+   ]
+  ]
+ },
+ "step_tracker": {
+  "stage": "band",
+  "required": [
+   "steps"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "generic step tracker; a progress line runs node to node",
+  "use": "The speaker describes stages of a process in order (Bestellt, Unterwegs, Geliefert or Vitrine, Prospekt, Verkauf).",
+  "fields": [
+   [
+    "steps",
+    "2-6 entries: label or {label, sub?}"
+   ],
+   [
+    "current",
+    "optional 1-based step reached (default the last); later steps stay open"
+   ],
+   [
+    "title",
+    "optional small heading"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches item 1, 2, 3 ..."
+   ]
+  ]
+ },
+ "route": {
+  "stage": "full",
+  "required": [
+   "stops"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a glowing route line draws itself from stop to stop (trim path)",
+  "use": "The speaker traces a way something travels: from factory to warehouse to store.",
+  "fields": [
+   [
+    "stops",
+    "2-6 entries: label or {label, sub?, x?, y?}; x, y 0..1 place a stop"
+   ],
+   [
+    "title",
+    "optional headline"
+   ],
+   [
+    "eyebrow",
+    "optional small label above the headline"
+   ],
+   [
+    "beats",
+    "optional local seconds when the route reaches stop 1, 2, 3 ..."
+   ]
+  ]
+ },
+ "iso_blocks": {
+  "stage": "side",
+  "required": [
+   "items"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "quantities as isometric columns; small whole numbers as stacked unit cubes",
+  "use": "The speaker compares amounts or counts of a few things (pallets, shots, grams) where a solid volume reads better than a bar.",
+  "fields": [
+   [
+    "items",
+    "1-6 entries {label, value, current?}; current is set in the accent"
+   ],
+   [
+    "title",
+    "optional small heading"
+   ],
+   [
+    "unit",
+    "optional unit chip, e.g. 'Schuss'"
+   ],
+   [
+    "approx",
+    "optional true: values are estimates (≈)"
+   ],
+   [
+    "beats",
+    "optional local seconds when the speech reaches item 1, 2, 3 ..."
+   ]
+  ]
+ },
+ "blueprint": {
+  "stage": "full",
+  "required": [
+   "width",
+   "height"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "technical line drawing of a box with dimension lines from the numbers",
+  "use": "The speaker gives the size of an object (Maße, Abmessungen: breit, hoch, tief).",
+  "fields": [
+   [
+    "width",
+    "width as a number or '22,5'"
+   ],
+   [
+    "height",
+    "height as a number"
+   ],
+   [
+    "depth",
+    "optional depth; without it a flat front view"
+   ],
+   [
+    "unit",
+    "optional unit, e.g. 'cm'"
+   ],
+   [
+    "title",
+    "optional object name"
+   ],
+   [
+    "eyebrow",
+    "optional small label, e.g. 'Abmessungen'"
+   ],
+   [
+    "notes",
+    "optional up to 6 [label, value] rows (weight, category ...)"
+   ],
+   [
+    "beats",
+    "optional local seconds when width, height, depth are spoken"
+   ]
+  ]
+ },
+ "blob_morph": {
+  "stage": "side",
+  "required": [
+   "before",
+   "after"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "two states in one card; a subtle accent shape morphs as the state turns",
+  "use": "The speaker contrasts two states: before and after, then and now, old and new.",
+  "fields": [
+   [
+    "before",
+    "the first state (a short line or a value)"
+   ],
+   [
+    "after",
+    "the second state"
+   ],
+   [
+    "before_label",
+    "optional small label of the first state, e.g. 'Letztes Jahr'"
+   ],
+   [
+    "after_label",
+    "optional small label of the second state"
+   ],
+   [
+    "eyebrow",
+    "optional small heading"
+   ],
+   [
+    "beats",
+    "optional local second of the turn"
+   ]
+  ]
+ },
+ "bubble": {
+  "stage": "side",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "clean speech or thought bubble beside the speaker, words appear one by one",
+  "use": "The speaker quotes someone or voices a thought ('Reicht das?', the customer says).",
+  "fields": [
+   [
+    "text",
+    "the quoted or thought line (up to ~25 words)"
+   ],
+   [
+    "kind",
+    "optional 'speech' (default) or 'thought'"
+   ],
+   [
+    "who",
+    "optional small label of who speaks or thinks"
+   ],
+   [
+    "beats",
+    "optional local seconds of word groups"
+   ]
+  ]
+ },
+ "logo_sting": {
+  "stage": "full",
+  "required": [],
+  "images": [
+   1,
+   1
+  ],
+  "note": "supplied logo revealed on the ground with a light sweep; intro/outro bumper",
+  "use": "An intro or outro names the channel or brand and the supplied logo should appear on its own: the logo is revealed as supplied, a light sweep crosses it once.",
+  "fields": [
+   [
+    "eyebrow",
+    "optional small label above the logo (e.g. 'Präsentiert von')"
+   ],
+   [
+    "tagline",
+    "optional one line under the logo (e.g. 'Feuerwerk im Test')"
+   ],
+   [
+    "beats",
+    "optional [local second] when the light sweep crosses the logo"
+   ]
+  ]
+ },
+ "corner_badge": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   1
+  ],
+  "note": "small corner badge: supplied logo (as supplied, on a white tile) and/or a short text",
+  "use": "A brand, partner or channel is named while the footage keeps running: a small badge with its supplied logo or a short text sits in a corner. Transparent elsewhere; give it a logo or a text.",
+  "fields": [
+   [
+    "text",
+    "optional short text beside/instead of the logo (e.g. 'In Kooperation mit Weco')"
+   ],
+   [
+    "corner",
+    "optional 'tl' | 'tr' | 'bl' | 'br' (default 'tr')"
+   ]
+  ]
+ },
+ "disclosure": {
+  "stage": "overlay",
+  "required": [
+   "text"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "persistent disclosure label in a corner ('Werbung', 'Unabhängiges Video')",
+  "use": "The video or segment must be labelled (paid placement, own purchase, independent test): a calm label stays in a corner for the whole part. Transparent elsewhere.",
+  "fields": [
+   [
+    "text",
+    "the label (e.g. 'Werbung', 'Unabhängiges Video')"
+   ],
+   [
+    "sub",
+    "optional quiet second line (e.g. 'Selbst gekauft, nicht gesponsert')"
+   ],
+   [
+    "corner",
+    "optional 'tl' | 'tr' | 'bl' | 'br' (default 'tl')"
+   ]
+  ]
+ },
+ "end_screen": {
+  "stage": "full",
+  "required": [
+   "cards"
+  ],
+  "images": [
+   0,
+   0
+  ],
+  "note": "end-screen layout: two 16:9 video placeholders and a subscribe area, on the ground",
+  "use": "The video ends and the speaker points to further videos or asks to subscribe: reserves the zones the platform's end-screen elements are placed on.",
+  "fields": [
+   [
+    "cards",
+    "1-2 labels for the video placeholders (e.g. ['Nächstes Video', 'Beliebt'])"
+   ],
+   [
+    "title",
+    "optional headline (e.g. 'Danke fürs Zuschauen')"
+   ],
+   [
+    "eyebrow",
+    "optional small label above the headline"
+   ],
+   [
+    "subscribe",
+    "optional label on the subscribe pill (e.g. 'Abonnieren')"
+   ]
+  ]
+ },
+ "accent_embers": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transparent loop of soft rising embers with warm bloom; pulses on beats",
+  "use": "A festive or flagship moment (a title, a big reveal, the finale is mentioned): soft warm embers drift up over the footage and the bloom swells on each hit. Transparent overlay on the footage (no ground); use sparingly, never under dense text.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density (default 0.5)"
+   ],
+   [
+    "beats",
+    "optional [local seconds] of hits where the bloom swells"
+   ]
+  ]
+ },
+ "accent_leak": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transparent warm light leak with a soft lens streak drifting across the frame",
+  "use": "A warm, emotional or flagship moment (a title, the end call to action): a warm glow drifts across the footage, a lens streak flares on the beat. Transparent overlay on the footage (no ground); use sparingly, never under dense text.",
+  "fields": [
+   [
+    "from",
+    "optional 'left' | 'right': edge the light enters from (default 'left')"
+   ],
+   [
+    "beats",
+    "optional [local second] when the streak flares"
+   ]
+  ]
+ },
+ "trans_burn": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: warm film-burn flash that blooms over the cut and fades",
+  "use": "A flagship title or a new big chapter starts: a warm flash burns over the cut. Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ],
+   [
+    "from",
+    "optional 'left' | 'right': edge the burn starts at"
+   ]
+  ]
+ },
+ "trans_push": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: a ground slab with an accent edge pushes across and off",
+  "use": "The speaker moves on to the next topic or product. Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ],
+   [
+    "direction",
+    "optional 'left' | 'right' | 'up' | 'down' (default 'left')"
+   ]
+  ]
+ },
+ "trans_pixels": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: square blocks fill the frame in a seeded order, then clear",
+  "use": "A scene or block ends (digital, technical tone). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ],
+   [
+    "size",
+    "optional block size in px at 1080p (default 120, 60..240)"
+   ]
+  ]
+ },
+ "trans_tunnel": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: frames zoom toward the centre, an iris closes and opens again",
+  "use": "The speaker goes deeper into a topic ('schauen wir genauer hin'). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ]
+  ]
+ },
+ "trans_swipe": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: slanted layered bands (accent first) swipe across",
+  "use": "A quick topic shift with energy (next product, next round). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ],
+   [
+    "direction",
+    "optional 'left' | 'right' (default 'right': moves left to right)"
+   ]
+  ]
+ },
+ "trans_shape": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: a shape grows from a point to cover, then opens from the same point",
+  "use": "The speaker turns to one detail or a new subject. Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ],
+   [
+    "shape",
+    "optional 'circle' | 'square' (default 'circle')"
+   ],
+   [
+    "origin",
+    "optional [x, y] in 0..1 of the frame where it grows (default centre)"
+   ]
+  ]
+ },
+ "trans_liquid": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: a smooth wave-edged band flows up through the frame",
+  "use": "A soft topic shift (calmer chapter, mood change). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ]
+  ]
+ },
+ "trans_radial": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: clock-hand radial sweep covers, then uncovers (tasteful star/spiral wipe)",
+  "use": "Time passes or a countdown section ends ('eine Stunde später'). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ]
+  ]
+ },
+ "trans_ink": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "transition: organic ink blots spread to cover, then wash away",
+  "use": "A reflective or artistic chapter starts; avoid in sober tests and comparisons (tone risk). Length 0.4-0.8 s centred on the cut: transparent at its start and end, it fully covers the frame at `cut` (default: the middle), so the edit happens underneath. Planners must honour the brief's forbidden-transition list (e.g. no wipes, no glitch) and keep one transition style per video.",
+  "fields": [
+   [
+    "cut",
+    "optional local second when the frame is fully covered (default: half the duration)"
+   ]
+  ]
+ },
+ "fx_delivery": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a delivery van races along the floor band, drops a parcel, a doorbell rings above it",
+  "use": "The speaker says the order is delivered / arrives at the door (not when the screen already shows the delivery).",
+  "fields": [
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "from",
+    "optional 'left' | 'right' (where the van comes from)"
+   ],
+   [
+    "bell",
+    "optional false: no doorbell"
+   ]
+  ]
+ },
+ "fx_money_rain": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "banknotes rain over the footage (generic notes, 3 depth layers, 3D tumble)",
+  "use": "A large sum, high costs or 'so much money' is said with weight.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "denominations",
+    "optional note values, e.g. [50, 100]"
+   ],
+   [
+    "currency",
+    "optional currency sign (default €)"
+   ],
+   [
+    "side",
+    "optional 'both' | 'left' | 'right'"
+   ]
+  ]
+ },
+ "fx_coin_burst": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "gold coins burst from a point, spin and fall",
+  "use": "A bargain, a saving, a jackpot, a sum that adds up.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "currency",
+    "optional sign on the coins (default €)"
+   ]
+  ]
+ },
+ "fx_confetti": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "confetti cannons from the lower corners",
+  "use": "A celebration: a finale, a goal reached, a winner, a big yes.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ],
+   [
+    "from",
+    "optional 'both' | 'left' | 'right'"
+   ]
+  ]
+ },
+ "fx_sparks": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "hot sparks burst (or a steady gerb) with light trails",
+  "use": "A bang, something hot or energetic, a product that sprays sparks.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "beats",
+    "optional [local seconds] of the hits (default: the impact)"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ],
+   [
+    "mode",
+    "optional 'burst' | 'fountain'"
+   ]
+  ]
+ },
+ "fx_firework": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "aerial shells rise and burst in the upper frame",
+  "use": "A finale, the biggest item, 'it goes off', the show itself is named.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "beats",
+    "optional [local seconds] of the hits (default: the impact)"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ],
+   [
+    "shells",
+    "optional 1..6 number of shells"
+   ],
+   [
+    "style",
+    "optional 'peony' | 'willow' | 'crackle'"
+   ]
+  ]
+ },
+ "fx_shockwave": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "impact flash, expanding rings, dust and debris",
+  "use": "A heavy hit: a loud bang, a massive item, a hard statement lands.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "beats",
+    "optional [local seconds] of the hits (default: the impact)"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ]
+  ]
+ },
+ "fx_lightning": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "electric bolts strike the anchor, flicker and decay",
+  "use": "Lightning or flash effects are named ('Blitz'), raw energy, a shock.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "beats",
+    "optional [local seconds] of the hits (default: the impact)"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ]
+  ]
+ },
+ "fx_smoke": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "soft coloured smoke rolls in from the bottom or a point",
+  "use": "Smoke products, a mysterious line, a soft transition into a reveal.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ],
+   [
+    "from",
+    "optional 'bottom' | 'point'"
+   ]
+  ]
+ },
+ "fx_lens_flare": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "anamorphic lens flare sweeps across the upper frame",
+  "use": "Something new, premium or shiny is introduced; a title moment.",
+  "fields": [
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "palette",
+    "optional [css colours] overriding the default colours"
+   ],
+   [
+    "from",
+    "optional 'left' | 'right'"
+   ]
+  ]
+ },
+ "fx_spotlight": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "the frame dims except a soft ellipse on a target",
+  "use": "'Look here' at a detail: a price on a page, a product in the hand.",
+  "fields": [
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "w",
+    "optional 0..1 target width"
+   ],
+   [
+    "h",
+    "optional 0..1 target height"
+   ],
+   [
+    "dim",
+    "optional 0..0.9 darkness"
+   ],
+   [
+    "label",
+    "optional short label"
+   ]
+  ]
+ },
+ "fx_arrow": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "a marker arrow draws itself onto a target",
+  "use": "A detail is pointed out ('hier', 'genau dieser Preis').",
+  "fields": [
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "label",
+    "optional label at the tail"
+   ],
+   [
+    "from",
+    "optional side"
+   ]
+  ]
+ },
+ "fx_glyphs": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "reaction symbols (? ! €) pop up and float around the speaker",
+  "use": "Doubt (?), surprise (!), money talk (€) in a humorous line.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "glyph",
+    "'?' | '!' | '€' | '%'"
+   ]
+  ]
+ },
+ "fx_speed_lines": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "radial comic speed lines rush to the centre",
+  "use": "A short comic surprise or punch moment.",
+  "fields": [
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ],
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ]
+  ]
+ },
+ "fx_glint": {
+  "stage": "overlay",
+  "required": [],
+  "images": [
+   0,
+   0
+  ],
+  "note": "four-point star glints twinkle on a target",
+  "use": "Something new, clean or shiny; a product is shown off.",
+  "fields": [
+   [
+    "x",
+    "optional 0..1 horizontal anchor in the frame"
+   ],
+   [
+    "y",
+    "optional 0..1 vertical anchor in the frame"
+   ],
+   [
+    "w",
+    "optional 0..1 target width"
+   ],
+   [
+    "h",
+    "optional 0..1 target height"
+   ],
+   [
+    "amount",
+    "optional 0..1 density / strength (default about 0.5)"
+   ]
+  ]
+ }
+}
