@@ -29,7 +29,7 @@ class ModelUsage:
 class Ledger:
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(path)
+        self._db = sqlite3.connect(path, check_same_thread=False)  # one writer at a time: SQLite serialises
         self._db.execute(SCHEMA)
         self._db.commit()
 

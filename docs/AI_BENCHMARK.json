@@ -1,0 +1,112 @@
+[
+ {
+  "task": "extract_metadata",
+  "case": "spoken facts",
+  "model": "anthropic/claude-haiku-5.5",
+  "ok": true,
+  "score": 1.0,
+  "usd": 8e-05,
+  "seconds": 2.9,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "extract_metadata",
+  "case": "spoken facts",
+  "model": "deepseek/deepseek-v4-flash",
+  "ok": true,
+  "score": 1.0,
+  "usd": 9e-05,
+  "seconds": 1.1,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "speech_cleanup",
+  "case": "remove fillers, add nothing",
+  "model": "anthropic/claude-haiku-5.5",
+  "ok": true,
+  "score": 1.0,
+  "usd": 9e-05,
+  "seconds": 1.2,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "speech_cleanup",
+  "case": "remove fillers, add nothing",
+  "model": "google/gemini-2.5-flash-lite",
+  "ok": true,
+  "score": 1.0,
+  "usd": 1e-05,
+  "seconds": 0.5,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "classify_asset",
+  "case": "product photo",
+  "model": "anthropic/claude-haiku-5.5",
+  "ok": true,
+  "score": 0.2,
+  "usd": 0.00028,
+  "seconds": 3.0,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "classify_asset",
+  "case": "product photo",
+  "model": "google/gemini-2.5-flash-lite",
+  "ok": true,
+  "score": 0.8,
+  "usd": 8e-05,
+  "seconds": 0.9,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "frame_review",
+  "case": "finds the defects of a real render",
+  "model": "google/gemini-3.1-pro-preview",
+  "ok": true,
+  "score": 1.0,
+  "usd": 0.02936,
+  "seconds": 22.7,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "frame_review",
+  "case": "finds the defects of a real render",
+  "model": "anthropic/claude-sonnet-5.5",
+  "ok": true,
+  "score": 1.0,
+  "usd": 0.01445,
+  "seconds": 9.8,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "director_plan",
+  "case": "Aldi shot list",
+  "model": "anthropic/claude-sonnet-5.5",
+  "ok": true,
+  "score": 0.7,
+  "usd": 0.07568,
+  "seconds": 44.5,
+  "note": "",
+  "extra": {}
+ },
+ {
+  "task": "director_plan",
+  "case": "Aldi shot list",
+  "model": "google/gemini-3.1-pro-preview",
+  "ok": false,
+  "score": 0.0,
+  "usd": 0.0,
+  "seconds": 103.8,
+  "note": "AiError: all candidates failed for director_plan: google/gemini-3.1-pro-preview: answer did not match the sch",
+  "extra": {}
+ }
+]

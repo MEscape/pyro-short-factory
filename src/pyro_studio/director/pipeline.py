@@ -50,9 +50,15 @@ class ProjectResolver:
             a = next((x for x in self.project.assets if x.id == visual.asset_id), None)
             if a is not None and Path(a.path).exists():
                 kind = "video" if a.kind == "footage" else "image"
+                start = 0.0
+                if kind == "video":
+                    from pyro_studio.assets.stock import best_start
+
+                    start = best_start(Path(a.path), duration_s)
                 return Resolved(
-                    Path(a.path), kind, a.credit_text if a.origin == "third_party" else None, a.id
-                )
+                    Path(a.path), kind, a.credit_text if a.origin == "third_party" else None, a.id, start,
+                    with_sound=visual.kind == "payoff",
+                )  # fmt: skip
         return self.next_.resolve(visual, duration_s) if self.next_ else None
 
 

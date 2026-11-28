@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 from pyro_studio.ai.router import BudgetExceededError, Router
+from pyro_studio.creative.learning import Profile
 from pyro_studio.creative.planner import EMPHASIS_WORDS
 from pyro_studio.director import pipeline
 from pyro_studio.director.execute import Resolver
@@ -54,7 +55,8 @@ def _frame_times(prep: pipeline.Prepared, tokens: list, n: int = 6) -> list[tupl
 
 def improve(
     prep: pipeline.Prepared, raw: Path, out: Path, workdir: Path, evidence_dir: Path, *, resolver: Resolver,
-    router: Router | None, rounds: int = 3, log: Log = print, budget_stop_usd: float = 99.0, quality: str = "looks",
+    router: Router | None, rounds: int = 3, log: Log = print, budget_stop_usd: float = 99.0,
+    min_rounds: int = 3, quality: str = "looks",
 ) -> list[Round]:  # fmt: skip
     speed = prep.project.voice_speed
     base_plan, tokens = pipeline.plan_for(prep, speed)
@@ -67,7 +69,8 @@ def improve(
         if router is not None:
             try:
                 plan, model = direct_with_llm(router, tokens, base_plan.duration_s, prep.product_assets, prep.retailer, raw, _frame_times(prep, tokens),
-                                              previous=previous, feedback=feedback, assets_note="stock clips are searched by your query on Wikimedia Commons, archive.org and YouTube CC-BY; keep queries literal")  # fmt: skip
+                                              previous=previous, feedback=feedback, footage={a.id: f"{a.label or a.creator or 'clip'}, credit {a.credit_text}" for a in prep.project.assets if a.kind == "footage"},
+                                              assets_note=Profile().brief(project=prep.project.id) + " Stock clips are searched by your query on Wikimedia Commons, archive.org and YouTube CC-BY; keep queries literal.")  # fmt: skip
                 log(
                     f"round {k}: plan by {model}: {len(plan.shots)} shots; {'; '.join(plan.notes[1:3])}"
                 )
@@ -108,7 +111,7 @@ def improve(
         log(f"round {k}: {report.to_dict()}")
         results.append(Round(k, plan.source, report, review, video, cost))
         shutil.copyfile(video, out)
-        done = review is not None and review.verdict == "good" and not report.failures()
+        done = k >= min_rounds and review is not None and review.verdict == "good" and not report.failures()
         if (
             done
             or (router and router.remaining() < 0.3)

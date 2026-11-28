@@ -6,6 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from pyro_studio.ai.cache import AnswerCache
 from pyro_studio.ai.ledger import Ledger
 from pyro_studio.ai.registry import load_registry
 from pyro_studio.ai.router import Router
@@ -44,7 +45,11 @@ def make_router(
         repo / "config" / "model_routes.json", repo / "config" / "openrouter_models.json"
     )
     return Router(
-        registry, Ledger(project_dir / "ai_ledger.db"), project=project_id, budget_usd=budget_usd
+        registry,
+        Ledger(project_dir / "ai_ledger.db"),
+        project=project_id,
+        budget_usd=budget_usd,
+        cache=AnswerCache(project_dir / "ai_cache.db"),
     )
 
 

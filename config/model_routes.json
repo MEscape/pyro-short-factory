@@ -2,7 +2,7 @@
   "_comment": "Task -> ordered candidates (first that is affordable and answers wins). Prices come from openrouter_models.json. Chosen 2026-11-28 from that snapshot; re-benchmark before changing (docs/AI_MODEL_ROUTING.md).",
   "project_budget_usd": 2.0,
   "tasks": {
-    "classify_asset":      {"candidates": ["anthropic/claude-haiku-5.5", "google/gemini-2.5-flash-lite"], "needs": ["vision", "json"], "max_output_tokens": 600,  "temperature": 0.0},
+    "classify_asset":      {"candidates": ["google/gemini-2.5-flash-lite", "anthropic/claude-haiku-5.5"], "needs": ["vision", "json"], "max_output_tokens": 600,  "temperature": 0.0},
     "extract_metadata":    {"candidates": ["anthropic/claude-haiku-5.5", "deepseek/deepseek-v4-flash"],   "needs": ["json"],           "max_output_tokens": 800,  "temperature": 0.0},
     "speech_cleanup":      {"candidates": ["anthropic/claude-haiku-5.5", "google/gemini-2.5-flash-lite"], "needs": ["json"],           "max_output_tokens": 1500, "temperature": 0.1},
     "story_plan":          {"candidates": ["anthropic/claude-sonnet-5.5", "google/gemini-3.1-pro-preview"], "needs": ["json"],         "max_output_tokens": 2500, "temperature": 0.3},

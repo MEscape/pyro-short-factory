@@ -8,6 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from pyro_studio.ai.cache import AnswerCache
 from pyro_studio.ai.client import AiError, ChatResult, Transport, chat, http_transport
 from pyro_studio.ai.ledger import Ledger
 from pyro_studio.ai.registry import ModelSpec, Registry
@@ -63,8 +64,10 @@ class Router:
         project: str,
         transport: Transport = http_transport,
         budget_usd: float | None = None,
+        cache: AnswerCache | None = None,
     ) -> None:
         self.registry, self.ledger, self.project = registry, ledger, project
+        self.cache = cache
         self.transport = transport
         self.budget = registry.project_budget_usd if budget_usd is None else budget_usd
 
@@ -76,6 +79,22 @@ class Router:
         return spec.cost(int(chars / CHARS_PER_TOKEN) + 50, max_out)
 
     def complete[T: BaseModel](
+        self, task: str, messages: list[dict[str, Any]], schema: type[T], *, cache: bool | None = None
+    ) -> Answer[T]:
+        route = self.registry.route(task)
+        use_cache = self.cache is not None and (route.temperature <= 0.3 if cache is None else cache)
+        if not use_cache or self.cache is None:
+            return self._complete(task, messages, schema)
+        key = self.cache.key(task, messages, tuple(c.id for c in route.candidates))
+        with self.cache.lock_for(key):
+            hit = self.cache.get(key)
+            if hit is not None:
+                return Answer(schema.model_validate_json(hit[1]), hit[0], 0.0, ("cache",))
+            answer = self._complete(task, messages, schema)
+            self.cache.put(key, answer.model, answer.value.model_dump_json())
+            return answer
+
+    def _complete[T: BaseModel](
         self, task: str, messages: list[dict[str, Any]], schema: type[T]
     ) -> Answer[T]:
         route = self.registry.route(task)

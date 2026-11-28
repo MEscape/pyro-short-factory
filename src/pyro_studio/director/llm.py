@@ -59,6 +59,7 @@ exist, and a few frames of the raw recording (speaker, gestures). Decide for eve
 Rules:
 - Cover ALL words with consecutive shots of 0.7 to {MAX_S} seconds. Never hold a picture longer.
 - Visual kinds: speaker (the person, only where his face or gesture adds something: hook, reactions, the closing question), product_image (label = a detected product name), logo_card (label = detected retailer), stock_video (query = 2 to 5 English words that describe a literal, clean scene, no text on screen), text_card (headline on the grid), fx_card (generated sparks or speed lines on the grid; query = sparks|speed lines|firework).
+- project_footage lists clips supplied for THIS Short (asset id and description, for example the product being fired): use one as kind payoff (asset_id = its id) where the speech reaches the demonstration or the sound of the product; its own sound plays.
 - Show products and retailers only when they are named in that stretch. Think about what does NOT belong: no generic filler, no clip about something else, no logo of a retailer nobody mentioned. List what you deliberately leave out in "avoid".
 - Graphics may only contain words and numbers that were SPOKEN (copy them), never invented facts, prices or specs. Skins: {json.dumps(SKINS_FOR_LLM)}.
 - Targets the review will check: at least 4 different transition kinds, at least 25 % of the time real footage (stock_video, product_video), the speaker at most 35 %, never two headlines at the same position in a shot, no more than 3 graphics per shot, a price tag only together with the product it belongs to.
@@ -71,6 +72,7 @@ class _Visual(BaseModel):
     kind: str
     label: str = ""
     query: str = ""
+    asset_id: str = ""  # a project footage asset (payoff / product_video) from `project_footage`
 
 
 class _Graphic(BaseModel):
@@ -142,6 +144,7 @@ def build_plan(
     duration_s: float,
     product_assets: dict[str, str],
     spoken: str,
+    footage_ids: set[str] | None = None,
 ) -> tuple[DirectorPlan, list[str]]:
     """Validate and complete the model's answer. Returns (plan, notes about what was repaired)."""
     notes: list[str] = []
@@ -194,6 +197,10 @@ def build_plan(
                 kind, label = "text_card", label
             else:
                 asset_id = product_assets[match]
+        if kind in {"payoff", "product_video"} and s.visual.asset_id in (footage_ids or set()):
+            asset_id = s.visual.asset_id
+        elif kind in {"payoff", "product_video"}:
+            kind = "stock_video" if s.visual.query else "fx_card"
         if kind == "stock_video" and not s.visual.query:
             kind = "fx_card"
         graphics = []
@@ -256,6 +263,7 @@ def direct_with_llm(
     router: Router, tokens: list[Token], duration_s: float, product_assets: dict[str, str], retailer: str | None,
     raw: Path | None = None, frame_times: list[tuple[float, float]] | None = None,
     previous: DirectorPlan | None = None, feedback: str = "", assets_note: str = "",
+    footage: dict[str, str] | None = None,
 ) -> tuple[DirectorPlan, str]:  # fmt: skip
     words = [f"{i}:{t.raw or t.text}@{t.start_s:.2f}" for i, t in enumerate(tokens)]
     brief: dict[str, Any] = {
@@ -264,6 +272,7 @@ def direct_with_llm(
         "products_detected_with_pictures": sorted(product_assets),
         "retailer_detected": retailer,
         "notes": assets_note,
+        "project_footage": footage or {},
     }
     if previous is not None:
         brief["previous_plan"] = [
@@ -286,5 +295,5 @@ def direct_with_llm(
         LlmPlan,
     )
     spoken = " ".join(t.text for t in tokens)
-    plan, notes = build_plan(answer.value, tokens, duration_s, product_assets, spoken)
+    plan, _ = build_plan(answer.value, tokens, duration_s, product_assets, spoken, set(footage or {}))
     return plan, answer.model
