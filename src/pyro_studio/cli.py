@@ -223,7 +223,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 project, applied = apply_proposal(project, proposal)
                 for line in applied:
                     print(f"done: {line}")
-                print("undo with: undo (one step per action)")
+                print("undo reverts the whole request in one step")
         elif args.cmd == "review":
             saved = json.loads(args.built.with_suffix(".plan.json").read_text(encoding="utf-8"))
             router = Router(

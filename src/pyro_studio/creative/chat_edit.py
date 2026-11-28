@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from pyro_studio.ai.router import Router
 from pyro_studio.project import operations as ops
-from pyro_studio.project.models import Project
+from pyro_studio.project.models import Project, new_id
 
 SYSTEM = (
     "You turn an editing request for a German YouTube Short into actions. You get the story as a "
@@ -79,22 +79,27 @@ def apply_proposal(project: Project, proposal: Proposal) -> tuple[Project, list[
     """Apply every action in order. A rejected action raises and the caller keeps its project."""
     current, applied = project, []
     why = proposal.explanation[:200]
+    group = new_id("grp")
     for action in proposal.actions:
         if isinstance(action, RemoveSegment):
             current = ops.apply(
-                current, ops.RemoveSegment(segment_id=action.segment_id), actor="chat", reason=why
+                current,
+                ops.RemoveSegment(segment_id=action.segment_id),
+                actor="chat",
+                reason=why,
+                group=group,
             )
             applied.append(f"removed segment {action.segment_id}")
         elif isinstance(action, MoveSegment):
             move = ops.ReorderSegment(segment_id=action.segment_id, new_index=action.new_index)
-            current = ops.apply(current, move, actor="chat", reason=why)
+            current = ops.apply(current, move, actor="chat", reason=why, group=group)
             applied.append(f"moved segment {action.segment_id} to position {action.new_index}")
         elif isinstance(action, SetVoiceSpeed):
             setting = ops.SetSettings(voice_speed=action.value, captions=current.captions)
-            current = ops.apply(current, setting, actor="chat", reason=why)
+            current = ops.apply(current, setting, actor="chat", reason=why, group=group)
             applied.append(f"voice speed {action.value}")
         else:
             setting = ops.SetSettings(voice_speed=current.voice_speed, captions=action.value)
-            current = ops.apply(current, setting, actor="chat", reason=why)
+            current = ops.apply(current, setting, actor="chat", reason=why, group=group)
             applied.append(f"captions {'on' if action.value else 'off'}")
     return current, applied

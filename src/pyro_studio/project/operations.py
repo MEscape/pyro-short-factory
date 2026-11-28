@@ -119,7 +119,9 @@ def _inverse(project: Project, op: AnyOp) -> AnyOp:
     return SetStory(segments=tuple(_ordered(project)))
 
 
-def apply(project: Project, op: AnyOp, *, actor: str = "user", reason: str = "") -> Project:
+def apply(
+    project: Project, op: AnyOp, *, actor: str = "user", reason: str = "", group: str | None = None
+) -> Project:
     after = _step(project, op)
     record = OpRecord(
         op_id=new_id("op"),
@@ -127,25 +129,40 @@ def apply(project: Project, op: AnyOp, *, actor: str = "user", reason: str = "")
         inverse=_inverse(project, op).model_dump(mode="json"),
         actor=actor,
         reason=reason,
+        group=group,
     )
     return after.model_copy(update={"history": [*project.history, record], "redo": []})
 
 
 def undo(project: Project) -> Project:
+    """Undo the last operation, or the whole group of operations that were made together."""
     if not project.history:
         raise OperationError("nothing to undo")
-    record = project.history[-1]
-    after = _step(project, parse_operation(record.inverse))
-    return after.model_copy(
-        update={"history": project.history[:-1], "redo": [*project.redo, record]}
-    )
+    current = project
+    group = project.history[-1].group
+    while current.history and (group is None or current.history[-1].group == group):
+        record = current.history[-1]
+        after = _step(current, parse_operation(record.inverse))
+        current = after.model_copy(
+            update={"history": current.history[:-1], "redo": [*current.redo, record]}
+        )
+        if group is None:
+            break
+    return current
 
 
 def redo(project: Project) -> Project:
+    """Redo the last undone operation, or its whole group."""
     if not project.redo:
         raise OperationError("nothing to redo")
-    record = project.redo[-1]
-    after = _step(project, parse_operation(record.op))
-    return after.model_copy(
-        update={"history": [*project.history, record], "redo": project.redo[:-1]}
-    )
+    current = project
+    group = project.redo[-1].group
+    while current.redo and (group is None or current.redo[-1].group == group):
+        record = current.redo[-1]
+        after = _step(current, parse_operation(record.op))
+        current = after.model_copy(
+            update={"history": [*current.history, record], "redo": current.redo[:-1]}
+        )
+        if group is None:
+            break
+    return current

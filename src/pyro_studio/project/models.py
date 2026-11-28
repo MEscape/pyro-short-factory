@@ -101,6 +101,7 @@ class OpRecord(Frozen):
     inverse: dict[str, Any]
     actor: str
     reason: str
+    group: str | None = None  # operations of one request undo and redo together
 
 
 class Project(BaseModel):
