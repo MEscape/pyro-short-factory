@@ -87,3 +87,16 @@ def test_blocks_do_not_overlap_in_time_and_prices_follow_their_names() -> None:
 def test_speech_without_known_products_is_an_error() -> None:
     with pytest.raises(ValueError, match="no known product"):
         plan_offer_list(make_script_project(["Hallo zusammen."]), _inputs())
+
+
+def test_tall_product_images_get_a_narrower_card(tmp_path) -> None:
+    from PIL import Image
+
+    from pyro_studio.creative.offer_planner import _fit_width
+
+    wide, tall = tmp_path / "w.png", tmp_path / "t.png"
+    Image.new("RGB", (900, 300)).save(wide)
+    Image.new("RGB", (500, 520)).save(tall)
+    assert _fit_width(str(wide)) == 940
+    assert _fit_width(str(tall)) < 640
+    assert _fit_width(str(tmp_path / "missing.png")) == 940

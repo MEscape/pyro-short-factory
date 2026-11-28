@@ -9,6 +9,8 @@ text card instead of an invented picture.
 import re
 from dataclasses import dataclass
 
+from PIL import Image
+
 from pyro_studio.creative.lexicon import find_product
 from pyro_studio.creative.plan import AssetRef, Cue, ScenePlan
 from pyro_studio.creative.planner import (
@@ -33,6 +35,16 @@ class OfferInputs:
     background: AssetRef
     items: dict[str, AssetRef]  # canonical product name -> image; missing names get a text card
     retailer: str | None = None  # shown as a text chip, never as a logo
+
+
+def _fit_width(path: str, *, max_w: float = 940, max_h: float = 640) -> float:
+    """Card width that keeps a tall box out of the caption zone (unknown size: full width)."""
+    try:
+        with Image.open(path) as image:
+            width, height = image.size
+    except OSError:
+        return max_w
+    return round(min(max_w, max_h * width / height), 1)
 
 
 def has_offer_list(project: Project, *, pad_us: int = 90_000) -> bool:
@@ -144,10 +156,10 @@ def plan_offer_list(
                 {
                     "image": key,
                     "cx": 540,
-                    "cy": 880,
-                    "width": 760,
+                    "cy": 1000,
+                    "width": _fit_width(inputs.items[name].path),
                     "moves": [
-                        {"t": round(t0 + 1.6, 2), "cx": 540, "cy": 860, "scale": 1.05, "rot": 1.5}
+                        {"t": round(t0 + 1.6, 2), "cx": 540, "cy": 985, "scale": 1.04, "rot": 1.5}
                     ],
                 },
                 f"image of {name}",
@@ -168,7 +180,7 @@ def plan_offer_list(
                 "badge",
                 t0 + 0.1,
                 t1,
-                {"text": f"#{rank}", "cx": 190, "cy": 430, "size": 230, "color": "#15151a"},
+                {"text": f"#{rank}", "cx": 175, "cy": 470, "size": 230, "color": "#15151a"},
                 f"'platz {rank}' spoken",
                 "pop",
             )
@@ -180,7 +192,7 @@ def plan_offer_list(
                 "price_tag",
                 ptime - 0.1,
                 t1,
-                {"text": f"{amount} €", "cx": 830, "cy": 1130, "size": 320},
+                {"text": f"{amount} €", "cx": 850, "cy": 1250, "size": 330},
                 f"price spoken at {ptime:.1f}s",
                 "stamp",
             )

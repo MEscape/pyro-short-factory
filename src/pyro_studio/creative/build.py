@@ -81,7 +81,7 @@ def build_short(
             asset = _asset(project, asset_id)
             path = Path(asset.path)
             with contextlib.suppress(CutoutError):
-                path = white_to_alpha(path, workdir / f"item_{asset_id}.png", min_width=900)
+                path = white_to_alpha(path, workdir / f"item_{asset_id}.png", min_width=1100)
             items[name] = AssetRef(path=str(path), credit_text=asset.credit_text)
         plan = plan_offer_list(
             project,
