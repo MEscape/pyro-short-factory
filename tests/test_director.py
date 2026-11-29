@@ -336,3 +336,20 @@ def test_payoff_footage_closes_the_short_when_the_speech_leads_into_it(tmp_path:
     plain = tmp_path / "p.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=160x90:d=2", "-pix_fmt", "yuv420p", str(plain)], check=True)
     assert stock.green_fraction(green) > 0.9 and stock.green_fraction(plain) < 0.2
+
+
+def test_a_whole_number_shown_as_a_float_counts_as_spoken() -> None:
+    plan = DirectorPlan(duration_s=2.0, shots=[Shot(id="s", start_s=0, end_s=2, visual=Visual(kind="text_card"),
+                                                    graphics=[GraphicSpec(skin="mesc_number", duration_s=1, content={"value": 25.0})])])  # fmt: skip
+    assert fact_violations(plan, "jedes rohr hat 25 g nem") == []
+    assert fact_violations(plan, "jedes rohr hat 26 g nem")
+
+
+def test_null_fields_in_the_model_answer_do_not_invalidate_it() -> None:
+    answer = llm.LlmPlan.model_validate({
+        "concept": None, "music_mood": None, "avoid": None,
+        "shots": [{"first": 0, "last": 3, "visual": {"kind": "speaker", "label": None, "query": None, "asset_id": None},
+                   "camera": None, "transition": None, "graphics": [{"skin": "mesc_headline", "text": "X", "at": None, "dur": None, "highlight": None}],
+                   "effects": None, "intent": None, "reason": None}],
+    })  # fmt: skip
+    assert answer.shots[0].graphics[0].dur == 1.2 and answer.music_mood == "driving"

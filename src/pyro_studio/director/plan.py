@@ -142,7 +142,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
 
 def _numbers(text: str) -> set[str]:
-    return {n.replace(".", ",").rstrip(",") for n in _NUMBER.findall(text)}
+    return {re.sub(r",0+$", "", n.replace(".", ",")).rstrip(",") for n in _NUMBER.findall(text)}  # "25.0" is 25
 
 
 def _strings(value: Any) -> list[str]:

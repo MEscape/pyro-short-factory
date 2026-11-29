@@ -9,9 +9,9 @@ director's plan stays (with the reason noted), so a model outage never blocks a 
 
 import json
 from pathlib import Path
-from typing import Any, get_args
+from typing import Annotated, Any, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from pyro_studio.ai.router import Router
 from pyro_studio.ai.session import frame_part
@@ -70,42 +70,50 @@ Rules:
 Be compact: "reason" and "intent" at most 10 words each, no empty graphic fields, omit fields that keep their default. Answer with JSON only: {{"concept": str, "music_mood": str, "avoid": [str], "shots": [{{"first": word index, "last": word index, "visual": {{"kind": ..., "label": str, "query": str}}, "camera": str, "transition": str, "graphics": [{{"skin": str, "text": str, "value": number|null, "price": str, "position": str, "target": str, "angle": number, "at": seconds after shot start, "dur": seconds}}], "intent": str, "reason": str}}]}}"""
 
 
+def _text(default: str = "") -> Any:
+    return BeforeValidator(lambda v: default if v is None else v)
+
+
+Str = Annotated[str, _text("")]  # a model may answer null for an empty text field
+Seconds = Annotated[float, BeforeValidator(lambda v: 0.0 if v is None else v)]
+
+
 class _Visual(BaseModel):
     kind: str
-    label: str = ""
-    query: str = ""
-    asset_id: str = ""  # a project footage asset (payoff / product_video) from `project_footage`
+    label: Str = ""
+    query: Str = ""
+    asset_id: Str = ""  # a project footage asset (payoff / product_video) from `project_footage`
 
 
 class _Graphic(BaseModel):
     skin: str
-    text: str = ""
+    text: Str = ""
     value: float | None = None
-    price: str = ""
-    position: str = "top"
-    target: str = "arrow"
+    price: Str = ""
+    position: Annotated[str, _text("top")] = "top"
+    target: Annotated[str, _text("arrow")] = "arrow"
     angle: float | None = None
-    highlight: list[str] = Field(default_factory=list)
-    at: float = 0.05
-    dur: float = 1.2
+    highlight: Annotated[list[str], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
+    at: Annotated[float, BeforeValidator(lambda v: 0.05 if v is None else v)] = 0.05
+    dur: Annotated[float, BeforeValidator(lambda v: 1.2 if v is None else v)] = 1.2
 
 
 class _Shot(BaseModel):
     first: int
     last: int
     visual: _Visual
-    camera: str = "static"
-    transition: str = "cut"
-    graphics: list[_Graphic] = Field(default_factory=list)
-    effects: list[dict[str, Any]] = Field(default_factory=list)  # VFX: kind, box, track, strength
-    intent: str = ""
-    reason: str = ""
+    camera: Annotated[str, _text("static")] = "static"
+    transition: Annotated[str, _text("cut")] = "cut"
+    graphics: Annotated[list[_Graphic], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
+    effects: Annotated[list[dict[str, Any]], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
+    intent: Str = ""
+    reason: Str = ""
 
 
 class LlmPlan(BaseModel):
-    concept: str = ""
-    music_mood: str = "driving"
-    avoid: list[str] = Field(default_factory=list)
+    concept: Str = ""
+    music_mood: Annotated[str, _text("driving")] = "driving"
+    avoid: Annotated[list[str], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
     shots: list[_Shot]
 
 
