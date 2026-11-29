@@ -74,3 +74,17 @@ def test_licences_open_or_credited_only(tmp_path: Path) -> None:
               "shots": [{"id": "s0", "start_s": 0, "end_s": 2, "kind": "speaker", "transition": "cut", "asset": None},
                         {"id": "s1", "start_s": 2, "end_s": 4, "kind": "meme", "transition": "cut", "asset": "a", "credit": "Quelle: X", "open_licence": False}]}  # fmt: skip
     assert [f.kind for f in plan_findings(record)] == ["licence"]
+
+
+def test_an_unreadable_clip_is_rejected_not_fatal(tmp_path: Path) -> None:
+    lib = Library(tmp_path / "lib")
+    bad = tmp_path / "bad.mp4"
+    bad.write_bytes(b"not a video")
+    lib.add(LibAsset(id="v1", kind="video", path=str(bad), sha256="c" * 64, title="broken fireworks", tags=("fireworks",), duration_s=5.0))
+
+    def checker(path: Path, query: str):  # type: ignore[no-untyped-def]
+        raise RuntimeError("cannot read")
+
+    resolver = LibraryResolver(lib, ProjectResolver(Project(title="x")), online=False, checker=checker)
+    assert resolver.resolve(Visual(kind="stock_video", query="fireworks"), 1.0) is None
+    assert "rejected" in lib.get("v1").tags  # type: ignore[union-attr]

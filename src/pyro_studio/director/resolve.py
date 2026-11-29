@@ -98,11 +98,20 @@ class LibraryResolver:
         """Vision check once per asset (stored as tag `checked` or `rejected`); True if usable."""
         if self.checker is None or a.manual or "checked" in a.tags:
             return "rejected" not in a.tags
-        if stock.green_fraction(Path(a.path)) > 0.35:
+        try:
+            green = stock.green_fraction(Path(a.path))
+        except Exception:  # noqa: BLE001 - unreadable file: rejected below with the same reason
+            green = 0.0
+        if green > 0.35:
             self.lib.recognise(a.id, ["rejected", "greenscreen"], "a chroma-key clip is not B-roll")
             self.log.append(f"rejected {a.title}: green screen")
             return False
-        verdict = self.checker(Path(a.path), query)
+        try:
+            verdict = self.checker(Path(a.path), query)
+        except Exception as error:  # noqa: BLE001 - an unreadable clip or a model outage must not stop the Short
+            self.lib.recognise(a.id, ["rejected"], f"could not be checked: {type(error).__name__}")
+            self.log.append(f"rejected {a.title}: could not be checked ({type(error).__name__})")
+            return False
         if verdict.usable:
             self.lib.recognise(
                 a.id, ["checked", *verdict.tags, verdict.subject], verdict.description
