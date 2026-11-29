@@ -353,3 +353,12 @@ def test_null_fields_in_the_model_answer_do_not_invalidate_it() -> None:
                    "effects": None, "intent": None, "reason": None}],
     })  # fmt: skip
     assert answer.shots[0].graphics[0].dur == 1.2 and answer.music_mood == "driving"
+
+
+def test_effects_as_bare_names_and_footage_id_in_the_query_are_understood() -> None:
+    answer = llm.LlmPlan.model_validate({"shots": [
+        {"first": 0, "last": 5, "visual": {"kind": "payoff", "query": "ast_1"}, "effects": ["glow"]}]})  # fmt: skip
+    tokens = _tokens("Das ist der Hammer für 16 Euro")
+    plan, _ = llm.build_plan(answer, tokens, tokens[-1].end_s + 0.3, {}, "x", {"ast_1"})
+    assert plan.shots[0].visual.kind == "payoff" and plan.shots[0].visual.asset_id == "ast_1"
+    assert [e.kind for e in plan.shots[0].effects] == ["glow"]

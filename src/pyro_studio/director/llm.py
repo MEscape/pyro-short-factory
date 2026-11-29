@@ -78,6 +78,11 @@ Str = Annotated[str, _text("")]  # a model may answer null for an empty text fie
 Seconds = Annotated[float, BeforeValidator(lambda v: 0.0 if v is None else v)]
 
 
+def _effects(v: Any) -> list[Any]:
+    """Effects as a list of dicts; a bare name like "glow" means {"kind": "glow"}."""
+    return [] if v is None else [{"kind": e} if isinstance(e, str) else e for e in v]
+
+
 class _Visual(BaseModel):
     kind: str
     label: Str = ""
@@ -105,7 +110,7 @@ class _Shot(BaseModel):
     camera: Annotated[str, _text("static")] = "static"
     transition: Annotated[str, _text("cut")] = "cut"
     graphics: Annotated[list[_Graphic], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
-    effects: Annotated[list[dict[str, Any]], BeforeValidator(lambda v: [] if v is None else v)] = Field(default_factory=list)
+    effects: Annotated[list[dict[str, Any]], BeforeValidator(_effects)] = Field(default_factory=list)
     intent: Str = ""
     reason: Str = ""
 
@@ -208,8 +213,9 @@ def build_plan(
                 kind, label = "text_card", label
             else:
                 asset_id = product_assets[match]
-        if kind in {"payoff", "product_video"} and s.visual.asset_id in (footage_ids or set()):
-            asset_id = s.visual.asset_id
+        wanted = s.visual.asset_id if s.visual.asset_id in (footage_ids or set()) else s.visual.query  # a model may put the id in `query`
+        if kind in {"payoff", "product_video"} and wanted in (footage_ids or set()):
+            asset_id = wanted
         elif kind in {"payoff", "product_video"}:
             kind = "stock_video" if s.visual.query else "fx_card"
         if kind == "stock_video" and not s.visual.query:

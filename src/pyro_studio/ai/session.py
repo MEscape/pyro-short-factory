@@ -50,6 +50,7 @@ def make_router(
         project=project_id,
         budget_usd=budget_usd,
         cache=AnswerCache(project_dir / "ai_cache.db"),
+        debug_dir=project_dir / "ai_invalid",
     )
 
 

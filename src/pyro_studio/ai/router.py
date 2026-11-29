@@ -4,6 +4,7 @@ import json
 import re
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -65,9 +66,10 @@ class Router:
         transport: Transport = http_transport,
         budget_usd: float | None = None,
         cache: AnswerCache | None = None,
+        debug_dir: Path | None = None,
     ) -> None:
         self.registry, self.ledger, self.project = registry, ledger, project
-        self.cache = cache
+        self.cache, self.debug_dir = cache, debug_dir
         self.transport = transport
         self.budget = registry.project_budget_usd if budget_usd is None else budget_usd
 
@@ -129,7 +131,8 @@ class Router:
                     raise
                 continue
             except (json.JSONDecodeError, ValidationError) as error:
-                # the call was paid for even though the answer is unusable
+                # the call was paid for even though the answer is unusable; keep it for diagnosis
+                self._keep_invalid(task, spec.id, result.text, error)
                 self._log(
                     task,
                     spec,
@@ -147,6 +150,14 @@ class Router:
         if not tried:
             raise BudgetExceededError(last_error)
         raise AiError(f"all candidates failed for {task}: {last_error}", retryable=False)
+
+    def _keep_invalid(self, task: str, model: str, text: str, error: Exception) -> None:
+        if self.debug_dir is None:
+            return
+        self.debug_dir.mkdir(parents=True, exist_ok=True)
+        name = f"{int(time.time())}_{task}_{model.replace('/', '_')}.txt"
+        body = f"{type(error).__name__}: {str(error)[:1500]}" + chr(10) * 2 + text
+        (self.debug_dir / name).write_text(body, encoding="utf-8")
 
     def _log(
         self,
