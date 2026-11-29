@@ -1,30 +1,33 @@
 {
  "version": 1,
- "source": "rules",
+ "source": "llm",
  "duration_s": 21.768181818181816,
  "shots": [
   {
    "id": "s00",
    "start_s": 0.0,
-   "end_s": 1.405,
+   "end_s": 1.219,
    "visual": {
     "kind": "speaker",
     "asset_id": null,
     "query": null,
     "label": ""
    },
-   "camera": "punch",
+   "camera": "push_in",
    "transition_in": "cut",
    "transition_s": 0.0,
    "graphics": [
     {
      "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.3554545454545452,
+     "at_s": 0.1,
+     "duration_s": 1.0,
      "content": {
-      "headline": "DEZEMBER",
-      "y": 300,
-      "size": 150
+      "headline": "AB DEM 3. DEZEMBER",
+      "y": 1100,
+      "size": 150,
+      "highlight": [
+       "3. Dezember"
+      ]
      },
      "scene": {},
      "stage": "full",
@@ -34,27 +37,132 @@
    ],
    "sfx": [],
    "effects": [],
-   "intent": "hook",
-   "reason": "the Short opens on the speaker so the voice has a face"
+   "intent": "Hook with the date",
+   "reason": "Face and gesture sell the hook"
   },
   {
    "id": "s01",
-   "start_s": 1.405,
-   "end_s": 2.553,
+   "start_s": 1.219,
+   "end_s": 2.031,
    "visual": {
     "kind": "logo_card",
     "asset_id": null,
-    "query": "Aldi Süd logo",
+    "query": null,
     "label": "Aldi Süd"
    },
-   "camera": "push_in",
-   "transition_in": "iris",
+   "camera": "punch",
+   "transition_in": "whip",
    "transition_s": 0.16,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Name the retailer",
+   "reason": "Aldi Süd is spoken here"
+  },
+  {
+   "id": "s02",
+   "start_s": 2.031,
+   "end_s": 3.424,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks exploding night sky",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "flash",
+   "transition_s": 0.14,
    "graphics": [
     {
-     "skin": "sc_fx_glint",
-     "at_s": 0.54,
-     "duration_s": 0.7,
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "ENDLICH WIEDER JUGENDFEUERWERK",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "Jugendfeuerwerk"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [
+    {
+     "kind": "light_leak",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Excitement for the return",
+   "reason": "Fireworks match Jugendfeuerwerk"
+  },
+  {
+   "id": "s03",
+   "start_s": 3.424,
+   "end_s": 4.224,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "supermarket shopping aisle",
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Show buying context",
+   "reason": "Illustrates 'zu kaufen'"
+  },
+  {
+   "id": "s04",
+   "start_s": 4.224,
+   "end_s": 5.424,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "zoom",
+   "transition_s": 0.22,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "DIESE DREI ARTIKEL",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "drei"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    },
+    {
+     "skin": "sc_fx_sparks",
+     "at_s": 0.05,
+     "duration_s": 1.15,
      "content": {},
      "scene": {},
      "stage": "o",
@@ -62,107 +170,36 @@
      "sfx": null
     }
    ],
-   "sfx": [
-    {
-     "name": "sparkle",
-     "at_s": 0.54,
-     "gain_db": -15.0
-    }
-   ],
-   "effects": [],
-   "intent": "retailer named",
-   "reason": "Aldi Süd is spoken: show its logo card"
-  },
-  {
-   "id": "s02",
-   "start_s": 2.553,
-   "end_s": 4.224,
-   "visual": {
-    "kind": "stock_video",
-    "asset_id": null,
-    "query": "fireworks night sky",
-    "label": ""
-   },
-   "camera": "static",
-   "transition_in": "cut",
-   "transition_s": 0.0,
-   "graphics": [
-    {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.5681818181818181,
-     "content": {
-      "headline": "JUGENDFEUERWERK",
-      "y": 300,
-      "size": 140
-     },
-     "scene": {},
-     "stage": "full",
-     "asset_ids": [],
-     "sfx": "pop"
-    }
-   ],
    "sfx": [],
    "effects": [],
-   "intent": "firework word spoken",
-   "reason": "footage of fireworks while they are mentioned"
+   "intent": "Announce the three items",
+   "reason": "Sets up the ranking"
   },
   {
-   "id": "s03",
-   "start_s": 4.224,
-   "end_s": 5.824,
-   "visual": {
-    "kind": "stock_video",
-    "asset_id": null,
-    "query": "fireworks night sky",
-    "label": ""
-   },
-   "camera": "static",
-   "transition_in": "zoom",
-   "transition_s": 0.22,
-   "graphics": [
-    {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.5499999999999996,
-     "content": {
-      "headline": "ARTIKEL",
-      "y": 300,
-      "size": 140
-     },
-     "scene": {},
-     "stage": "full",
-     "asset_ids": [],
-     "sfx": "pop"
-    }
-   ],
-   "sfx": [],
-   "effects": [],
-   "intent": "b-roll",
-   "reason": "firework footage keeps the picture moving between facts"
-  },
-  {
-   "id": "s04",
-   "start_s": 5.824,
-   "end_s": 7.149,
+   "id": "s05",
+   "start_s": 5.424,
+   "end_s": 7.115,
    "visual": {
     "kind": "speaker",
     "asset_id": null,
     "query": null,
     "label": ""
    },
-   "camera": "push_in",
+   "camera": "drift",
    "transition_in": "cut",
    "transition_s": 0.0,
    "graphics": [
     {
      "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.240909090909091,
+     "at_s": 0.6,
+     "duration_s": 1.0,
      "content": {
-      "headline": "GENAUER",
-      "y": 300,
-      "size": 140
+      "headline": "GENAUER ANSEHEN",
+      "y": 1100,
+      "size": 150,
+      "highlight": [
+       "genauer"
+      ]
      },
      "scene": {},
      "stage": "full",
@@ -172,50 +209,97 @@
    ],
    "sfx": [],
    "effects": [],
-   "intent": "speaker beat",
-   "reason": "the speaker punctuates the explanation"
+   "intent": "Direct recommendation to viewer",
+   "reason": "Gesture adds personal advice"
   },
   {
-   "id": "s05",
-   "start_s": 7.149,
+   "id": "s06",
+   "start_s": 7.115,
    "end_s": 8.387,
    "visual": {
-    "kind": "text_card",
+    "kind": "stock_video",
     "asset_id": null,
-    "query": null,
+    "query": "fireworks launching night",
     "label": ""
    },
-   "camera": "drift",
-   "transition_in": "whip_right",
+   "camera": "push_in",
+   "transition_in": "slice",
    "transition_s": 0.16,
    "graphics": [
     {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.2227272727272724,
+     "skin": "mesc_number",
+     "at_s": 0.1,
+     "duration_s": 1.1,
      "content": {
-      "headline": "PLATZ 3",
-      "y": 700,
-      "size": 260,
-      "highlight": [
-       "PLATZ"
-      ]
+      "value": 3.0,
+      "label": "",
+      "unit": "",
+      "decimals": 0,
+      "y": 640
      },
      "scene": {},
      "stage": "full",
      "asset_ids": [],
-     "sfx": "impact"
+     "sfx": "tick"
     }
    ],
    "sfx": [],
    "effects": [],
-   "intent": "rank spoken",
-   "reason": "the rank is set big"
+   "intent": "Introduce rank three",
+   "reason": "Big number marks the ranking"
   },
   {
-   "id": "s06",
+   "id": "s07",
    "start_s": 8.387,
-   "end_s": 10.213,
+   "end_s": 9.343,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.2,
+     "duration_s": 0.8,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 90.0,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Show product named",
+   "reason": "Pyro Superstars spoken"
+  },
+  {
+   "id": "s08",
+   "start_s": 9.343,
+   "end_s": 10.405,
    "visual": {
     "kind": "product_image",
     "asset_id": "ast_765fa9e1a38e",
@@ -227,48 +311,45 @@
    "transition_s": 0.0,
    "graphics": [
     {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.7,
+     "skin": "price_swing",
+     "at_s": 0.0,
+     "duration_s": 1.0,
      "content": {
-      "headline": "PYRO-SUPERSTARS",
-      "y": 220,
-      "size": 120
+      "price": "8,99 EUR",
+      "headline": "PYRO SUPERSTARS"
      },
      "scene": {},
-     "stage": "full",
+     "stage": "price",
      "asset_ids": [],
-     "sfx": "pop"
-    },
-    {
-     "skin": "mesc_arrow",
-     "at_s": 0.3,
-     "duration_s": 1.2,
-     "content": {
-      "x": 800,
-      "y": 860,
-      "angle": 140,
-      "len": 330
-     },
-     "scene": {},
-     "stage": "full",
-     "asset_ids": [],
-     "sfx": "pop"
+     "sfx": "shine"
     }
    ],
    "sfx": [],
-   "effects": [],
-   "intent": "product named",
-   "reason": "Pyro-Superstars is spoken: show the product"
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Reveal price",
+   "reason": "Price spoken with product"
   },
   {
-   "id": "s07",
-   "start_s": 10.213,
-   "end_s": 11.969,
+   "id": "s09",
+   "start_s": 10.405,
+   "end_s": 11.374,
    "visual": {
-    "kind": "text_card",
+    "kind": "stock_video",
     "asset_id": null,
-    "query": null,
+    "query": "colorful fireworks burst",
     "label": ""
    },
    "camera": "drift",
@@ -276,64 +357,209 @@
    "transition_s": 0.16,
    "graphics": [
     {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 1.6954545454545478,
+     "skin": "mesc_number",
+     "at_s": 0.1,
+     "duration_s": 0.9,
      "content": {
-      "headline": "PLATZ 2",
-      "y": 700,
-      "size": 260,
+      "value": 2.0,
+      "label": "",
+      "unit": "",
+      "decimals": 0,
+      "y": 640
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "tick"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Introduce rank two",
+   "reason": "Rhythm change marks next rank"
+  },
+  {
+   "id": "s10",
+   "start_s": 11.374,
+   "end_s": 12.593,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_circle",
+     "at_s": 0.3,
+     "duration_s": 0.8,
+     "content": {
+      "x": 540,
+      "y": 800,
+      "r": 190
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Show Pyrokiste",
+   "reason": "Product named"
+  },
+  {
+   "id": "s11",
+   "start_s": 12.593,
+   "end_s": 13.915,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.2,
+     "duration_s": 1.0,
+     "content": {
+      "price": "4,99 EUR",
+      "headline": "PYRO KISTE"
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Reveal price",
+   "reason": "Price spoken with product"
+  },
+  {
+   "id": "s12",
+   "start_s": 13.915,
+   "end_s": 14.715,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "firecrackers exploding ground",
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "sc_fx_shockwave",
+     "at_s": 0.05,
+     "duration_s": 0.75,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Build to personal highlight",
+   "reason": "Energy before the favorite"
+  },
+  {
+   "id": "s13",
+   "start_s": 14.715,
+   "end_s": 15.715,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 0.85,
+     "content": {
+      "headline": "MEIN PERSÖNLICHES HIGHLIGHT",
+      "y": 1100,
+      "size": 150,
       "highlight": [
-       "PLATZ"
+       "Highlight"
       ]
      },
      "scene": {},
      "stage": "full",
      "asset_ids": [],
-     "sfx": "impact"
+     "sfx": "pop"
     }
    ],
    "sfx": [],
    "effects": [],
-   "intent": "rank spoken",
-   "reason": "the rank is set big"
+   "intent": "Personal opinion beat",
+   "reason": "Face adds credibility"
   },
   {
-   "id": "s08",
-   "start_s": 11.969,
-   "end_s": 12.951,
+   "id": "s14",
+   "start_s": 15.715,
+   "end_s": 16.655,
    "visual": {
     "kind": "product_image",
-    "asset_id": "ast_558e249eefbf",
+    "asset_id": "ast_e25c0793934d",
     "query": null,
-    "label": "Pyro Kiste"
+    "label": "Dicke Brummer XXL"
    },
-   "camera": "push_in",
-   "transition_in": "cut",
-   "transition_s": 0.0,
+   "camera": "punch",
+   "transition_in": "iris",
+   "transition_s": 0.16,
    "graphics": [
     {
-     "skin": "mesc_headline",
-     "at_s": 0.05,
-     "duration_s": 0.9318181818181788,
-     "content": {
-      "headline": "PYRO\nKISTE",
-      "y": 220,
-      "size": 120
-     },
-     "scene": {},
-     "stage": "full",
-     "asset_ids": [],
-     "sfx": "pop"
-    },
-    {
      "skin": "mesc_arrow",
-     "at_s": 0.3,
-     "duration_s": 0.9318181818181788,
+     "at_s": 0.2,
+     "duration_s": 0.7,
      "content": {
       "x": 800,
       "y": 860,
-      "angle": 140,
+      "angle": 135.0,
       "len": 330
      },
      "scene": {},
@@ -343,84 +569,141 @@
     }
    ],
    "sfx": [],
-   "effects": [],
-   "intent": "product named",
-   "reason": "Pyro Kiste is spoken: show the product"
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Show favorite product",
+   "reason": "Dicke Brummer named"
   },
   {
-   "id": "s09",
-   "start_s": 12.951,
-   "end_s": 14.533,
+   "id": "s15",
+   "start_s": 16.655,
+   "end_s": 18.28,
    "visual": {
     "kind": "product_image",
-    "asset_id": "ast_558e249eefbf",
+    "asset_id": "ast_e25c0793934d",
     "query": null,
-    "label": "Pyro Kiste"
+    "label": "Dicke Brummer XXL"
    },
    "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.6,
+     "duration_s": 0.982,
+     "content": {
+      "price": "1,99 EUR",
+      "headline": "DICKE BRUMMER"
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    },
+    {
+     "skin": "sc_fx_glint",
+     "at_s": 0.6,
+     "duration_s": 0.6,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [
+    {
+     "kind": "glow",
+     "box": [
+      0.3,
+      0.3,
+      0.4,
+      0.2
+     ],
+     "track": false,
+     "strength": 0.5,
+     "params": {}
+    }
+   ],
+   "intent": "Reveal cheap price",
+   "reason": "Price spoken with product"
+  },
+  {
+   "id": "s16",
+   "start_s": 18.28,
+   "end_s": 19.093,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "sparklers burning close up",
+    "label": ""
+   },
+   "camera": "drift",
    "transition_in": "pixel",
    "transition_s": 0.2,
    "graphics": [
     {
-     "skin": "price_swing",
-     "at_s": 0.1,
-     "duration_s": 1.9818181818181837,
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 0.8,
      "content": {
-      "price": "4,99 €",
-      "headline": ""
+      "headline": "JETZT SEID IHR DRAN",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "ihr"
+      ]
      },
      "scene": {},
-     "stage": "price",
+     "stage": "full",
      "asset_ids": [],
-     "sfx": "shine"
+     "sfx": "pop"
     }
    ],
    "sfx": [],
    "effects": [],
-   "intent": "price spoken",
-   "reason": "the price is shown as a tag while it is said"
+   "intent": "Turn to the audience",
+   "reason": "Call to action shift"
   },
   {
-   "id": "s10",
-   "start_s": 14.533,
-   "end_s": 16.005,
+   "id": "s17",
+   "start_s": 19.093,
+   "end_s": 20.078,
    "visual": {
-    "kind": "speaker",
+    "kind": "text_card",
     "asset_id": null,
     "query": null,
     "label": ""
    },
-   "camera": "push_in",
-   "transition_in": "cut",
-   "transition_s": 0.0,
-   "graphics": [],
-   "sfx": [],
-   "effects": [],
-   "intent": "speaker beat",
-   "reason": "the speaker punctuates the explanation"
-  },
-  {
-   "id": "s11",
-   "start_s": 16.005,
-   "end_s": 17.362,
-   "visual": {
-    "kind": "product_image",
-    "asset_id": "ast_e25c0793934d",
-    "query": null,
-    "label": "Dicke Brummer XXL"
-   },
-   "camera": "push_in",
-   "transition_in": "flash",
-   "transition_s": 0.14,
+   "camera": "punch",
+   "transition_in": "blur",
+   "transition_s": 0.16,
    "graphics": [
     {
      "skin": "mesc_headline",
      "at_s": 0.05,
-     "duration_s": 1.3318181818181827,
+     "duration_s": 0.85,
      "content": {
-      "headline": "DICKE\nBRUMMER XXL",
-      "y": 220,
-      "size": 120
+      "headline": "WELCHEN ARTIKEL",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "Welchen"
+      ]
      },
      "scene": {},
      "stage": "full",
@@ -428,14 +711,46 @@
      "sfx": "pop"
     },
     {
-     "skin": "mesc_arrow",
-     "at_s": 0.3,
-     "duration_s": 1.2,
+     "skin": "sc_fx_speed_lines",
+     "at_s": 0.05,
+     "duration_s": 0.895,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Pose the question",
+   "reason": "Spoken question as headline"
+  },
+  {
+   "id": "s18",
+   "start_s": 20.078,
+   "end_s": 21.768,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.2,
+     "duration_s": 1.3,
      "content": {
-      "x": 800,
-      "y": 860,
-      "angle": 140,
-      "len": 330
+      "headline": "WÜRDET IHR EUCH HOLEN?",
+      "y": 1100,
+      "size": 150,
+      "highlight": [
+       "holen"
+      ]
      },
      "scene": {},
      "stage": "full",
@@ -445,87 +760,21 @@
    ],
    "sfx": [],
    "effects": [],
-   "intent": "product named",
-   "reason": "Dicke Brummer XXL is spoken: show the product"
-  },
-  {
-   "id": "s12",
-   "start_s": 17.362,
-   "end_s": 18.769,
-   "visual": {
-    "kind": "product_image",
-    "asset_id": "ast_e25c0793934d",
-    "query": null,
-    "label": "Dicke Brummer XXL"
-   },
-   "camera": "push_in",
-   "transition_in": "cut",
-   "transition_s": 0.0,
-   "graphics": [
-    {
-     "skin": "price_swing",
-     "at_s": 0.1,
-     "duration_s": 1.7818181818181826,
-     "content": {
-      "price": "1,99 €",
-      "headline": ""
-     },
-     "scene": {},
-     "stage": "price",
-     "asset_ids": [],
-     "sfx": "shine"
-    }
-   ],
-   "sfx": [],
-   "effects": [],
-   "intent": "price spoken",
-   "reason": "the price is shown as a tag while it is said"
-  },
-  {
-   "id": "s13",
-   "start_s": 18.769,
-   "end_s": 20.078,
-   "visual": {
-    "kind": "speaker",
-    "asset_id": null,
-    "query": null,
-    "label": ""
-   },
-   "camera": "push_in",
-   "transition_in": "blur",
-   "transition_s": 0.16,
-   "graphics": [],
-   "sfx": [],
-   "effects": [],
-   "intent": "speaker beat",
-   "reason": "the speaker punctuates the explanation"
-  },
-  {
-   "id": "s14",
-   "start_s": 20.078,
-   "end_s": 21.768,
-   "visual": {
-    "kind": "stock_video",
-    "asset_id": null,
-    "query": "supermarket shopping",
-    "label": ""
-   },
-   "camera": "static",
-   "transition_in": "cut",
-   "transition_s": 0.0,
-   "graphics": [],
-   "sfx": [],
-   "effects": [],
-   "intent": "shopping word spoken",
-   "reason": "supermarket footage for buying"
+   "intent": "Closing question to viewers",
+   "reason": "Open hands invite comments"
   }
  ],
- "music_mood": "driving",
- "music_query": "driving hype",
- "avoid": [],
+ "music_mood": "hype",
+ "music_query": "hype",
+ "avoid": [
+  "logos of retailers not mentioned",
+  "generic party or crowd filler",
+  "invented specs or prices",
+  "price tags without their product",
+  "stock clips showing text or brands"
+ ],
  "notes": [
-  "15 shots, speaker share 25%",
-  "1 light accents added to reach 1.3 visual events per second",
-  "4 cuts aligned to the beat of the music"
+  "Fast countdown of three Aldi Süd Jugendfeuerwerk picks with price tags, ending on a question to the viewer.",
+  "8 cuts aligned to the beat of the music"
  ]
 }

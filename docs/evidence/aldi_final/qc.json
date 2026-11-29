@@ -1,0 +1,49 @@
+{
+ "music": {
+  "id": "nBEi5HCMqpY",
+  "title": "No Worries",
+  "creator": "YungBrooke",
+  "source_url": "https://www.youtube.com/watch?v=nBEi5HCMqpY",
+  "license": "owner states permission",
+  "bpm": 147.7
+ },
+ "voice_minus_ducked_music_db": 17.3,
+ "music_gaps": [
+  [
+   22.746646,
+   23.268
+  ]
+ ],
+ "sfx_count": 18,
+ "sfx_per_second": 0.83,
+ "sfx_categories": [
+  "impact",
+  "pop",
+  "shine",
+  "swipe",
+  "whoosh"
+ ],
+ "cuts_aligned_to_beats": [
+  "8 cuts aligned to the beat of the music"
+ ],
+ "findings": [
+  {
+   "kind": "typography",
+   "severity": "low",
+   "at_s": 0.0,
+   "message": "10 different graphic styles in one Short"
+  },
+  {
+   "kind": "cropped_text",
+   "severity": "medium",
+   "at_s": 18.5,
+   "message": "graphics touch the frame edge in 5 frames"
+  },
+  {
+   "kind": "music_gap",
+   "severity": "medium",
+   "at_s": 22.746646,
+   "message": "music silent from 22.7s to 23.3s"
+  }
+ ]
+}

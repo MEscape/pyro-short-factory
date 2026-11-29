@@ -1,17 +1,15 @@
 {
  "duration_s": 21.768,
- "shots": 15,
- "shot_changes_per_s": 0.643,
- "visual_events_per_s": 1.332,
- "longest_still_s": 1.71,
+ "shots": 19,
+ "shot_changes_per_s": 0.827,
+ "visual_events_per_s": 1.562,
+ "longest_still_s": 1.488,
  "transition_kinds": 7,
- "speaker_share": 0.253,
- "footage_share": 0.228,
- "pixel_cuts_per_s": 0.322,
+ "speaker_share": 0.257,
+ "footage_share": 0.278,
+ "pixel_cuts_per_s": 0.413,
  "lufs": -14.0,
- "failures": [
-  "shot changes 0.64/s < 0.7"
- ],
- "plan_source": "rules",
- "cost_usd": 0.2917
+ "failures": [],
+ "plan_source": "llm",
+ "cost_usd": 0.1094
 }

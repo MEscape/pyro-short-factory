@@ -5,6 +5,7 @@ graphics, mix the sound. Deterministic, cached per shot and per graphics layer.
 import hashlib
 import json
 import subprocess
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -100,8 +101,16 @@ def _digest(*parts: object) -> str:
     ).hexdigest()[:14]
 
 
+_CARD_LOCK = threading.Lock()  # shots render in parallel and may share a ground or a cut-out file
+
+
 def _card(ctx: Context, shot: Shot, resolved: Resolved | None) -> Path:
     """A still of the grid ground, with the picture on it when the visual has one."""
+    with _CARD_LOCK:
+        return _card_unlocked(ctx, shot, resolved)
+
+
+def _card_unlocked(ctx: Context, shot: Shot, resolved: Resolved | None) -> Path:
     seed = int(_digest(shot.id)[:6], 16) % 997
     bg = grid_background(
         ctx.workdir / "cards" / f"bg_{seed}.png", seed=seed, hue=1.0 if seed % 5 == 0 else 0.0
