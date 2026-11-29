@@ -156,6 +156,9 @@ def plan_findings(record: dict) -> list[Finding]:
         ]
         if not near:
             out.append(Finding("sfx_sync", "low", c, "a transition has no sound effect near it"))
+    for s in record["shots"]:
+        if s.get("credit") and not s.get("open_licence", True):
+            out.append(Finding("licence", "low", s["start_s"], f"{s['id']}: credited third-party clip without an open licence: the owner decides knowingly (TD-12)"))
     kinds = [s["asset"] for s in record["shots"] if s.get("asset")]
     for a in set(kinds):
         if kinds.count(a) >= 3:

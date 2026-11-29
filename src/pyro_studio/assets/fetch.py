@@ -33,7 +33,10 @@ def credit_text(creator: str, *, language: str = "de", label: str | None = None)
 
 
 def openly_licensed(license_name: str | None) -> bool:
-    return bool(license_name and license_name.lower().startswith("creative commons"))
+    return bool(
+        license_name
+        and license_name.lower().startswith(("creative commons", "cc", "public domain", "pexels", "pixabay"))
+    )
 
 
 def _download(url: str, dest: Path) -> tuple[dict[str, Any], Path]:

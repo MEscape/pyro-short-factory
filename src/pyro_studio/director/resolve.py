@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from pyro_studio.assets import stock
+from pyro_studio.assets.fetch import openly_licensed
 from pyro_studio.assets.library import LibAsset, Library
 from pyro_studio.assets.recognise import AssetCheck
 from pyro_studio.director.execute import Resolved, Resolver
@@ -47,7 +48,7 @@ class LibraryResolver:
             start = stock.best_start(Path(a.path), duration_s)
         credit = stock.short_credit(a.credit_text) if a.origin == "third_party" else None
         path = stock.autocrop(Path(a.path)) if kind == "video" else Path(a.path)
-        return Resolved(path, kind, credit, a.id, start)
+        return Resolved(path, kind, credit, a.id, start, open_licence=openly_licensed(a.license))
 
     def resolve(self, visual: Visual, duration_s: float) -> Resolved | None:
         found = self.project.resolve(visual, duration_s)
@@ -66,7 +67,7 @@ class LibraryResolver:
         words = visual.query.split()
         for query in dict.fromkeys([visual.query, " ".join(words[:2]), words[0]]):
             for _ in range(5 if asset is None and self.online else 0):
-                fetched = stock.fetch_video(query, self.lib, skip=skip)
+                fetched = stock.fetch_video(query, self.lib, skip=skip, allow_standard=visual.kind in {"meme", "product_video"})
                 if fetched is None:
                     break
                 skip.add(fetched.source_url or "")
@@ -97,6 +98,10 @@ class LibraryResolver:
         """Vision check once per asset (stored as tag `checked` or `rejected`); True if usable."""
         if self.checker is None or a.manual or "checked" in a.tags:
             return "rejected" not in a.tags
+        if stock.green_fraction(Path(a.path)) > 0.35:
+            self.lib.recognise(a.id, ["rejected", "greenscreen"], "a chroma-key clip is not B-roll")
+            self.log.append(f"rejected {a.title}: green screen")
+            return False
         verdict = self.checker(Path(a.path), query)
         if verdict.usable:
             self.lib.recognise(

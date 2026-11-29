@@ -75,10 +75,16 @@ def normalise_video(src: Path, dest: Path) -> Path:
     return dest
 
 
-def fetch_video(query: str, lib: Library, *, skip: set[str] | None = None) -> LibAsset | None:
+def fetch_video(query: str, lib: Library, *, skip: set[str] | None = None, allow_standard: bool = False) -> LibAsset | None:
     """Search the providers for `query`, download the first usable clip, store it in the library."""
     skip = skip or set()
-    for c in providers.search_all(query, "video"):
+    candidates = providers.search_all(query, "video")
+    if allow_standard:
+        try:
+            candidates += providers.youtube_credited(query)
+        except Exception:  # noqa: BLE001 - a search outage must not stop the Short
+            pass
+    for c in candidates:
         if c.page in skip:
             continue
         try:
@@ -132,3 +138,19 @@ def fetch_logo(name: str, lib: Library) -> LibAsset | None:
                 credit_text=None, note="logo shown to name the retailer; trademark remains with its owner")  # fmt: skip
             return lib.add(asset)
     return None
+
+
+def green_fraction(path: Path, samples: int = 3) -> float:
+    """Share of strongly green pixels in a few frames: a chroma-key clip is not B-roll."""
+    import numpy as np
+
+    dur = _probe(path)[0] or 1.0
+    best = 0.0
+    for k in range(samples):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{dur * (k + 0.5) / samples:.2f}", "-i", str(path), "-frames:v", "1", "-vf", "scale=96:96", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        if len(raw) < 96 * 96 * 3:
+            continue
+        px = np.frombuffer(raw[: 96 * 96 * 3], dtype=np.uint8).reshape(-1, 3).astype(np.int16)
+        green = (px[:, 1] > 100) & (px[:, 1] > px[:, 0] * 1.4) & (px[:, 1] > px[:, 2] * 1.4)
+        best = max(best, float(green.mean()))
+    return best

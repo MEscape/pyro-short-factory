@@ -28,6 +28,7 @@ from pyro_studio.director.repair import (
     enforce_max_shot,
     ensure_events,
     ensure_footage,
+    ensure_payoff,
     ensure_variety,
 )
 from pyro_studio.director.review import FrameReview, review_video
@@ -88,6 +89,8 @@ def improve(
                 )
                 plan = base_plan
         constraints = brief_constraints(brief) if brief else {"avoid": [], "require": []}
+        footage_assets = {a.id: a.credit_text or "" for a in prep.project.assets if a.kind == "footage"}
+        plan = ensure_payoff(plan, footage_assets, spoken)
         plan = apply_constraints(
             ensure_events(ensure_variety(ensure_footage(enforce_max_shot(plan)))), constraints["avoid"]
         )

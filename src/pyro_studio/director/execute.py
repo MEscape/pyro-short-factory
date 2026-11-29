@@ -49,6 +49,7 @@ class Resolved:
     asset_id: str | None = None
     start_s: float = 0.0
     with_sound: bool = False
+    open_licence: bool = True  # False: credited third-party material of any licence (TD-12)
 
 
 class Resolver(Protocol):
@@ -314,7 +315,7 @@ def render_plan(
             )
         info.append({"id": shot.id, "start_s": shot.start_s, "end_s": shot.end_s, "kind": shot.visual.kind, "camera": shot.camera,
                      "transition": shot.transition_in, "transition_s": shot.transition_s, "graphics": [g.skin for g in shot.graphics],
-                     "effects": [e.kind for e in shot.effects], "asset": r.asset_id if r else None, "credit": r.credit if r else None,
+                     "effects": [e.kind for e in shot.effects], "asset": r.asset_id if r else None, "open_licence": r.open_licence if r else True, "credit": r.credit if r else None,
                      "intent": shot.intent})  # fmt: skip
     if ctx.captions:
         cues.append(

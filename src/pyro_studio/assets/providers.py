@@ -213,7 +213,7 @@ def search_all(query: str, kind: str = "video", *, youtube: bool = True) -> list
 def download(c: Candidate, dest: Path) -> Path:
     """Download the candidate's file into `dest` (YouTube through yt-dlp, the rest by HTTP)."""
     dest.mkdir(parents=True, exist_ok=True)
-    if c.provider == "youtube-cc":
+    if c.provider in {"youtube-cc", "youtube-credited"}:
         from pyro_studio.assets.fetch import _download
 
         return _download(c.url, dest)[1]
@@ -221,3 +221,26 @@ def download(c: Candidate, dest: Path) -> Path:
     path = dest / (re.sub(r"[^\w.-]+", "_", f"{c.provider}_{c.title}")[:80] + suffix)
     path.write_bytes(_get(c.url, timeout=120))
     return path
+
+
+STANDARD_LICENCE = "YouTube standard licence (not open)"
+
+
+def youtube_credited(query: str, limit: int = 4, max_duration_s: int = 90) -> list[Candidate]:
+    """Short YouTube clips of any licence, for memes and product videos of others (TD-12): fetched with
+    creator and source, shown with a visible credit, marked as not openly licensed so the owner decides
+    knowingly (the quality report warns). Only used when the owner's brief or the director asks for a meme."""
+    import yt_dlp
+
+    truststore.inject_into_ssl()
+    out = []
+    flat = yt_dlp.YoutubeDL({"quiet": True, "extract_flat": True, "no_warnings": True}).extract_info(f"ytsearch{limit * 2}:{query}", download=False)
+    for e in flat.get("entries", []):
+        if len(out) >= limit:
+            break
+        dur = e.get("duration") or 0
+        if dur and dur > max_duration_s:
+            continue
+        lic = STANDARD_LICENCE
+        out.append(Candidate("youtube-credited", e.get("title", ""), e["url"], e["url"], e.get("uploader") or e.get("channel") or "unknown", lic, "", duration_s=dur or None, tags=tuple(query.lower().split())))  # fmt: skip
+    return out

@@ -61,3 +61,16 @@ def test_baked_in_black_bars_are_cropped_away(tmp_path: Path) -> None:
     clean = tmp_path / "clean.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=25:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(clean)], check=True)
     assert stock.autocrop(clean) == clean
+
+
+def test_licences_open_or_credited_only(tmp_path: Path) -> None:
+    from pyro_studio.assets.fetch import openly_licensed
+    from pyro_studio.assets.providers import STANDARD_LICENCE
+    from pyro_studio.quality.pixel_qc import plan_findings
+
+    assert all(openly_licensed(x) for x in ("CC BY-SA 4.0", "Creative Commons Attribution license (reuse allowed)", "Public domain", "Pexels License", "CC0"))
+    assert not openly_licensed(STANDARD_LICENCE) and not openly_licensed(None)
+    record = {"duration_s": 4.0, "graphics": [], "sfx": [],
+              "shots": [{"id": "s0", "start_s": 0, "end_s": 2, "kind": "speaker", "transition": "cut", "asset": None},
+                        {"id": "s1", "start_s": 2, "end_s": 4, "kind": "meme", "transition": "cut", "asset": "a", "credit": "Quelle: X", "open_licence": False}]}  # fmt: skip
+    assert [f.kind for f in plan_findings(record)] == ["licence"]

@@ -173,3 +173,26 @@ def _finish_accents(plan: DirectorPlan, added: int, min_per_s: float) -> Directo
         plan.notes.append(f"{added} light accents added to reach {min_per_s} visual events per second")
     return plan
 
+
+
+LEAD_IN = ("klingt", "hört", "hoert", "schau", "seht", "sieh", "zeige", "so sieht", "sound")
+
+
+def ensure_payoff(plan: DirectorPlan, footage: dict[str, str], spoken_text: str, hold_s: float = 3.0) -> DirectorPlan:
+    """When the speech leads into a demonstration ("so klingt ...") and the project has supplied footage,
+    the footage closes the Short with its own sound for `hold_s` seconds after the last word."""
+    if not footage or any(s.visual.kind == "payoff" for s in plan.shots):
+        return plan
+    if not any(w in spoken_text.lower() for w in LEAD_IN):
+        return plan
+    asset_id = next(iter(footage))
+    start = plan.duration_s
+    plan.duration_s = round(start + hold_s, 3)
+    last = plan.shots[-1]
+    plan.shots.append(
+        Shot(id=f"s{len(plan.shots):02d}payoff", start_s=start, end_s=plan.duration_s, visual=Visual(kind="payoff", asset_id=asset_id),
+             camera="static", transition_in="flash", transition_s=0.14, intent="payoff",
+             reason=f"the speech leads into the demonstration; the supplied footage plays with its own sound after {last.id}")  # fmt: skip
+    )
+    plan.notes.append(f"payoff footage {asset_id} appended for {hold_s}s")
+    return plan

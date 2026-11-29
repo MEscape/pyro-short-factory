@@ -319,3 +319,20 @@ def test_director_effects_are_validated() -> None:
     tokens = _tokens("Das ist der Hammer für 16 Euro")
     plan, _ = llm.build_plan(answer, tokens, tokens[-1].end_s + 0.3, {}, "x")
     assert [e.kind for e in plan.shots[0].effects] == ["glow", "blur_region"] and plan.shots[0].effects[1].track
+
+
+def test_payoff_footage_closes_the_short_when_the_speech_leads_into_it(tmp_path: Path) -> None:
+    from pyro_studio.assets import stock
+    from pyro_studio.director.repair import ensure_payoff
+
+    plan = DirectorPlan(duration_s=4.0, shots=[Shot(id="s0", start_s=0, end_s=4, visual=Visual(kind="speaker"))])
+    assert ensure_payoff(plan, {}, "so klingt der hammer").duration_s == 4.0  # nothing supplied
+    assert ensure_payoff(plan, {"a1": "c"}, "das ist ein hammer").duration_s == 4.0  # no lead-in
+    out = ensure_payoff(plan, {"a1": "c"}, "so klingt der hammer")
+    assert out.shots[-1].visual.kind == "payoff" and out.shots[-1].visual.asset_id == "a1" and out.duration_s == 7.0
+    DirectorPlan.model_validate(out.model_dump())  # still contiguous
+    green = tmp_path / "g.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x00C800:s=160x90:d=2", "-pix_fmt", "yuv420p", str(green)], check=True)
+    plain = tmp_path / "p.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=160x90:d=2", "-pix_fmt", "yuv420p", str(plain)], check=True)
+    assert stock.green_fraction(green) > 0.9 and stock.green_fraction(plain) < 0.2
