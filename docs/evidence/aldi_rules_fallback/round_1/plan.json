@@ -1,0 +1,531 @@
+{
+ "version": 1,
+ "source": "rules",
+ "duration_s": 21.768181818181816,
+ "shots": [
+  {
+   "id": "s00",
+   "start_s": 0.0,
+   "end_s": 1.405,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.3554545454545452,
+     "content": {
+      "headline": "DEZEMBER",
+      "y": 300,
+      "size": 150
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "hook",
+   "reason": "the Short opens on the speaker so the voice has a face"
+  },
+  {
+   "id": "s01",
+   "start_s": 1.405,
+   "end_s": 2.553,
+   "visual": {
+    "kind": "logo_card",
+    "asset_id": null,
+    "query": "Aldi Süd logo",
+    "label": "Aldi Süd"
+   },
+   "camera": "push_in",
+   "transition_in": "iris",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "sc_fx_glint",
+     "at_s": 0.54,
+     "duration_s": 0.7,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.54,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "retailer named",
+   "reason": "Aldi Süd is spoken: show its logo card"
+  },
+  {
+   "id": "s02",
+   "start_s": 2.553,
+   "end_s": 4.224,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks night sky",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.5681818181818181,
+     "content": {
+      "headline": "JUGENDFEUERWERK",
+      "y": 300,
+      "size": 140
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "firework word spoken",
+   "reason": "footage of fireworks while they are mentioned"
+  },
+  {
+   "id": "s03",
+   "start_s": 4.224,
+   "end_s": 5.824,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "fireworks night sky",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "zoom",
+   "transition_s": 0.22,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.5499999999999996,
+     "content": {
+      "headline": "ARTIKEL",
+      "y": 300,
+      "size": 140
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "b-roll",
+   "reason": "firework footage keeps the picture moving between facts"
+  },
+  {
+   "id": "s04",
+   "start_s": 5.824,
+   "end_s": 7.149,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.240909090909091,
+     "content": {
+      "headline": "GENAUER",
+      "y": 300,
+      "size": 140
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "speaker beat",
+   "reason": "the speaker punctuates the explanation"
+  },
+  {
+   "id": "s05",
+   "start_s": 7.149,
+   "end_s": 8.387,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "whip_right",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.2227272727272724,
+     "content": {
+      "headline": "PLATZ 3",
+      "y": 700,
+      "size": 260,
+      "highlight": [
+       "PLATZ"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "impact"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "rank spoken",
+   "reason": "the rank is set big"
+  },
+  {
+   "id": "s06",
+   "start_s": 8.387,
+   "end_s": 10.213,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_765fa9e1a38e",
+    "query": null,
+    "label": "Pyro-Superstars"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.7,
+     "content": {
+      "headline": "PYRO-SUPERSTARS",
+      "y": 220,
+      "size": 120
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    },
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.3,
+     "duration_s": 1.2,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 140,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "product named",
+   "reason": "Pyro-Superstars is spoken: show the product"
+  },
+  {
+   "id": "s07",
+   "start_s": 10.213,
+   "end_s": 11.969,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.6954545454545478,
+     "content": {
+      "headline": "PLATZ 2",
+      "y": 700,
+      "size": 260,
+      "highlight": [
+       "PLATZ"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "impact"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "rank spoken",
+   "reason": "the rank is set big"
+  },
+  {
+   "id": "s08",
+   "start_s": 11.969,
+   "end_s": 12.951,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 0.9318181818181788,
+     "content": {
+      "headline": "PYRO\nKISTE",
+      "y": 220,
+      "size": 120
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    },
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.3,
+     "duration_s": 0.9318181818181788,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 140,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "product named",
+   "reason": "Pyro Kiste is spoken: show the product"
+  },
+  {
+   "id": "s09",
+   "start_s": 12.951,
+   "end_s": 14.533,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_558e249eefbf",
+    "query": null,
+    "label": "Pyro Kiste"
+   },
+   "camera": "push_in",
+   "transition_in": "pixel",
+   "transition_s": 0.2,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.1,
+     "duration_s": 1.9818181818181837,
+     "content": {
+      "price": "4,99 €",
+      "headline": ""
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "price spoken",
+   "reason": "the price is shown as a tag while it is said"
+  },
+  {
+   "id": "s10",
+   "start_s": 14.533,
+   "end_s": 16.005,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "speaker beat",
+   "reason": "the speaker punctuates the explanation"
+  },
+  {
+   "id": "s11",
+   "start_s": 16.005,
+   "end_s": 17.362,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_e25c0793934d",
+    "query": null,
+    "label": "Dicke Brummer XXL"
+   },
+   "camera": "push_in",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.3318181818181827,
+     "content": {
+      "headline": "DICKE\nBRUMMER XXL",
+      "y": 220,
+      "size": 120
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    },
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.3,
+     "duration_s": 1.2,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 140,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "product named",
+   "reason": "Dicke Brummer XXL is spoken: show the product"
+  },
+  {
+   "id": "s12",
+   "start_s": 17.362,
+   "end_s": 18.769,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_e25c0793934d",
+    "query": null,
+    "label": "Dicke Brummer XXL"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.1,
+     "duration_s": 1.7818181818181826,
+     "content": {
+      "price": "1,99 €",
+      "headline": ""
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "price spoken",
+   "reason": "the price is shown as a tag while it is said"
+  },
+  {
+   "id": "s13",
+   "start_s": 18.769,
+   "end_s": 20.078,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "blur",
+   "transition_s": 0.16,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "speaker beat",
+   "reason": "the speaker punctuates the explanation"
+  },
+  {
+   "id": "s14",
+   "start_s": 20.078,
+   "end_s": 21.768,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "supermarket shopping",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "shopping word spoken",
+   "reason": "supermarket footage for buying"
+  }
+ ],
+ "music_mood": "driving",
+ "music_query": "driving hype",
+ "avoid": [],
+ "notes": [
+  "15 shots, speaker share 25%",
+  "1 light accents added to reach 1.3 visual events per second",
+  "4 cuts aligned to the beat of the music"
+ ]
+}

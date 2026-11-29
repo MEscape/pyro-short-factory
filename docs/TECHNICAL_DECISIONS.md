@@ -104,3 +104,10 @@ Verified on this machine (2026-11-28): HyperFrames 0.9.5 and its headless Chrome
 **TD-20: face detection with the OpenCV Haar cascade.** Local, no model download, enough for a seated speaker; replaced by media-house's MediaPipe engines only if a moving speaker needs it.
 
 **TD-21: AI answer cache.** Identical requests (task, messages, candidates) are answered from SQLite and concurrent duplicates make one call; creative tasks with temperature above 0.3 are not cached unless asked.
+
+**TD-22: music level and ducking are measured, not guessed.** The first mix (music -17 dB, compressor ratio 12) left the real YungBrooke tracks 32 dB under the voice, which is inaudible. Measured on the Aldi voice (-19 LUFS) and the real bed (`quality/pixel_qc.py::speech_masking_db`): music -10 dB with ratio 3, threshold 0.03, release 600 ms gives about 17 dB under the voice while speaking and lets the music swell back in pauses. QC flags under 10 dB (masking) and over 30 dB (inaudible).
+
+**TD-23: memes and product videos of others (extends TD-12 and TD-17).** The director may ask for kind `meme`; the resolver searches open sources first (a CC BY clip was found and vision-approved live); only if none passes, `youtube_credited` fetches a clip of any licence with creator and source, shown with a credit pill and flagged `open_licence: false`, so the quality report tells the owner to decide knowingly. Green-screen clips and clips with baked-in bars are rejected or cropped.
+
+**TD-24: the supplied product footage is the payoff.** When the speech leads into a demonstration ("so klingt ...") and the project holds footage, `repair.ensure_payoff` appends it for three seconds after the last word with its own sound.
+

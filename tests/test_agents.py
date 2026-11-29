@@ -100,7 +100,7 @@ def test_run_collects_the_summary_cost_and_turns(box: Any) -> None:
 def test_codex_command_is_write_restricted_and_points_at_the_workspace(box: Any) -> None:
     sandbox, projects, library = box
     command = CodexAgent(sandbox, projects, library).command("improve the price tag")
-    assert command[:2] == ["codex", "exec"]
+    assert Path(command[0]).stem.lower() == "codex" and command[1] == "exec"  # full path on Windows
     assert command[command.index("--sandbox") + 1] == "workspace-write"
     assert command[command.index("-C") + 1] == str(sandbox.root)
     assert "--dangerously-bypass-approvals-and-sandbox" not in command

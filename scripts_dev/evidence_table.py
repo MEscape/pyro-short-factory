@@ -7,6 +7,9 @@ root = Path("docs/evidence")
 BEFORE = {
     "aldi": "0.67 graphics/s, one background, no cuts between visuals, no transitions, no B-roll (earlier build, `docs/BACKLOG.md`)",
     "hammer": "0.27 graphics/s, longest still 8.6 s, no transitions, no B-roll (earlier build)",
+    "aldi_final": "same recording, one more round with the final code (music levels, payoff, fixes)",
+    "aldi_rules_fallback": "rules director only (the language-model answer was invalid in that run; fixed afterwards)",
+    "hammer_crashed_run": "an earlier Hammer loop that crashed in round 3 on an unreadable stock clip (fixed); rounds 1 and 2 kept",
 }
 lines = [
     "# Evidence: rounds on the two real recordings",
@@ -16,7 +19,7 @@ lines = [
     "The review is by a vision model of another family than the director; its scores are 1 to 10. Sound was not heard; loudness is measured.",
     "",
 ]
-for clip in ("aldi", "hammer"):
+for clip in ("aldi", "hammer", "aldi_final", "aldi_rules_fallback", "hammer_crashed_run"):
     folder = root / clip
     if not folder.exists():
         continue
