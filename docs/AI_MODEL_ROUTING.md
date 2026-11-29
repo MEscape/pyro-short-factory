@@ -59,3 +59,8 @@ Cases not covered: `story_plan` and `creative_direction` (no labelled ground tru
 ## Caching and duplicate requests
 
 `ai/cache.py`: identical requests (task, messages including images, candidate list) are answered from `ai_cache.db` of the project at no cost; concurrent identical requests make one call; routes with temperature above 0.3 (creative) are not cached unless the caller asks. Image parts count as a fixed 1500 tokens in the budget estimate, so a frame does not look like a 100 kB prompt. Context reduction: frames are sent at 300 to 400 px, the director sees numbered words instead of the whole transcript object.
+
+### Second benchmark run (2026-11-29) and what it shows about variance
+
+The same cases were run again with a `story_plan` case added (`ai/benchmark_story.py`; total cost of the run 0.20 USD). Results moved: `extract_metadata` Haiku 5.5 scored 0.2 (it had 1.0 before) while DeepSeek stayed at 1.0; `story_plan` (drop the first sentence) 1.0 for Sonnet 5.5 and Gemini 3.1 Pro; `classify_asset` Gemini 2.5 Flash Lite 0.8, Haiku 0.2 again; `frame_review` both 1.0; `director_plan` this time Sonnet 5.5 failed (answer unusable) and Gemini 3.1 Pro passed with 0.7 at 0.13 USD, the reverse of the first run. **One run per case is not a ranking**: a model that fails once is not unusable, and the routes keep a second candidate for exactly this reason (the director falls back to the rules plan if both fail). Repeating each case five times would be the next step; it was not done to stay inside the budget.
+

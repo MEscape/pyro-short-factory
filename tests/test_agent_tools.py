@@ -143,6 +143,7 @@ def test_mcp_server_exposes_exactly_the_narrow_tools_and_answers(workspace: Work
         "undo",
         "read_director_plan",
         "plan_edit",
+        "render_scene_preview",
         "graphics_catalogue",
         "list_drafts",
         "validate_draft",

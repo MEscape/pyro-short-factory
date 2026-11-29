@@ -2,7 +2,8 @@
 
 Codex uses the person's own Codex login; Pyro Studio never touches its credentials. It runs with
 `--sandbox workspace-write` inside the agent workspace and can reach Pyro's tools through the same
-MCP server. NOT verified live in this repository: only the command it builds is tested.
+MCP server. Verified live on 2026-11-29 (codex-cli 0.164.0, Windows) with `scripts_dev/codex_live.py`:
+a read-only question about the sandbox was answered. Creating components with it was not tried.
 """
 
 import asyncio
@@ -42,7 +43,7 @@ class CodexAgent:
             {Capability.INSPECT, Capability.CREATE_COMPONENT, Capability.REVIEW, Capability.CODE}
         ),
         credentials=(),  # uses the codex CLI's own login
-        cost_note="uses your Codex plan; not metered by Pyro Studio; live behaviour unverified here",
+        cost_note="uses your Codex plan; not metered by Pyro Studio; verified live for a simple task only",
     )
 
     def __init__(
@@ -66,7 +67,7 @@ class CodexAgent:
             str(self.library),
         ]
         return [
-            "codex",
+            shutil.which("codex") or "codex",  # on Windows a .cmd shim: the full path is needed
             "exec",
             "--sandbox",
             "workspace-write",

@@ -36,7 +36,7 @@ Still weak or not done, in priority order:
 7. **Director:** it does not choose VFX on its own; no model-written story restructure; the benchmark has five cases and no ground truth for story quality.
 8. **Label reading** (product facts from packaging pictures) has no extractor; product and logo recognition is by name.
 9. mypy cannot run on this machine (TD-13); the first commit `3d8b09b` mislabels the first code drop.
-10. Agents author template components, not skins; the Codex adapter is unverified live; MCP tools to modify graphics and render projects are missing (the operations exist in Python).
+10. Agents author template components, not skins; the Codex adapter ran live once on a simple question only; no MCP tool renders a whole Short (only one scene).
 
 ## P1 — Foundation and M1
 

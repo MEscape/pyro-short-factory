@@ -152,15 +152,24 @@ def ensure_events(plan: DirectorPlan, min_per_s: float = 1.3) -> DirectorPlan:
         return len(plan.shots) - 1 + sum(len([g for g in s.graphics if g.skin not in {"mesc_caption", "mesc_credit"}]) for s in plan.shots)
 
     added = 0
-    for shot in plan.shots[1:]:
-        if events() / plan.duration_s >= min_per_s:
-            break
-        if shot.graphics or shot.duration_s < 0.9 or shot.visual.kind == "speaker":
-            continue
-        skin = "sc_fx_glint" if added % 2 == 0 else "sc_fx_shockwave"
-        shot.graphics.append(GraphicSpec(skin=skin, at_s=round(shot.duration_s * 0.45, 3), duration_s=0.8, stage="o"))
-        shot.sfx.append(SfxSpec(name="sparkle", at_s=round(shot.duration_s * 0.45, 3), gain_db=-15.0))
-        added += 1
+    # first pass: shots without any graphic that are not the speaker; second pass: any shot of 1.1 s or more
+    for strict in (True, False):
+        for shot in plan.shots[1:]:
+            if events() / plan.duration_s >= min_per_s:
+                break
+            if strict and (shot.graphics or shot.duration_s < 0.9 or shot.visual.kind == "speaker"):
+                continue
+            if not strict and (shot.duration_s < 1.1 or any(g.skin.startswith("sc_fx_") for g in shot.graphics)):
+                continue
+            skin = "sc_fx_glint" if added % 2 == 0 else "sc_fx_shockwave"
+            shot.graphics.append(GraphicSpec(skin=skin, at_s=round(shot.duration_s * (0.45 if strict else 0.7), 3), duration_s=0.7, stage="o"))
+            shot.sfx.append(SfxSpec(name="sparkle", at_s=round(shot.duration_s * (0.45 if strict else 0.7), 3), gain_db=-15.0))
+            added += 1
+    return _finish_accents(plan, added, min_per_s)
+
+
+def _finish_accents(plan: DirectorPlan, added: int, min_per_s: float) -> DirectorPlan:
     if added:
         plan.notes.append(f"{added} light accents added to reach {min_per_s} visual events per second")
     return plan
+

@@ -132,3 +132,22 @@ def test_the_thirteen_steps(tmp_path: Path) -> None:
     fcp = export_fcpxml(plan.model_dump(mode="json"), json.loads(out.with_suffix(".render.json").read_text(encoding="utf-8")), media, tmp_path / "short.fcpxml")
     assert validate_fcpxml(fcp, len(plan.shots), plan.duration_s) == []
     _ = mix
+
+
+def test_an_agent_can_render_one_scene_and_look_at_it(tmp_path: Path) -> None:
+    from pyro_studio.agent_tools import Workspace
+    from pyro_studio.director.plan import DirectorPlan, Shot, Visual
+
+    raw, words = _generate_footage(tmp_path)
+    store = ProjectStore(tmp_path / "ws" / "demo")
+    project = store.create("demo")
+    total_us = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(raw)], capture_output=True, text=True, check=True).stdout) * 1e6)
+    project.sources.append(Source(id="src_main", path=str(raw), sha256=sha256_of(raw), duration_us=total_us))
+    project.transcripts = [Transcript(source_id="src_main", language="de", engine="fixture", ran_on="local", words=tuple(words))]
+    project = ops.apply(project, ops.SetStory(segments=tuple(plan_story(project.transcripts[0]))), actor="system")
+    plan = DirectorPlan(duration_s=4.0, shots=[Shot(id="s0", start_s=0, end_s=2, visual=Visual(kind="speaker")), Shot(id="s1", start_s=2, end_s=4, visual=Visual(kind="fx_card", query="sparks"))])
+    project = ops.apply(project, plan_ops.SetPlan(plan=plan), actor="system")
+    store.save(project)
+    frame = Workspace(tmp_path / "ws").render_scene_preview("demo", "s1", 0.8)
+    with Image.open(frame) as im:
+        assert im.size == (1080, 1920)

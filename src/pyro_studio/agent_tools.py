@@ -273,6 +273,28 @@ class Workspace:
         store.save(project)
         return self.read_director_plan(name)
 
+    def render_scene_preview(self, name: str, shot_id: str, at_s: float = 0.6) -> Path:
+        """Render ONE scene of the plan (picture and graphics, draft quality) and return a frame of it."""
+        import subprocess
+
+        from pyro_studio.director import pipeline
+        from pyro_studio.director.beats import timeline_tokens
+        from pyro_studio.director.scene import render_scene
+
+        store, project = self._load(name)
+        if project.director_plan is None:
+            raise ToolError("this project has no director plan yet")
+        if not any(s.id == shot_id for s in project.director_plan.shots):
+            raise ToolError(f"unknown scene {shot_id}")
+        prep = pipeline.Prepared(store, project, {}, None)
+        tokens = timeline_tokens(project, speed=project.voice_speed)
+        folder = self._dir(name)
+        ctx = pipeline.make_context(prep, folder / "build2", tokens, quality="draft", log=lambda m: None)
+        out = render_scene(project.director_plan, ctx, shot_id, folder / "build2" / f"scene_{shot_id}_preview.mp4")
+        frame = out.with_suffix(".png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at_s:.2f}", "-i", str(out), "-frames:v", "1", str(frame)], check=True)
+        return frame
+
     @staticmethod
     def graphics_catalogue() -> list[dict[str, Any]]:
         from pyro_studio.graphics import catalogue

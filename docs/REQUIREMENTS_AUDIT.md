@@ -27,7 +27,7 @@ Real runs: `docs/evidence/README.md` (metrics and contact sheets per round, both
 | Transcription with word timestamps | OK | Groq Whisper (`speech/groq_stt.py`) |
 | Audio enhancement | OK | see above |
 | Remove mistakes, silences, retakes | OK | pauses and outro as before, retakes and fillers suggested as operations (`analyse.suggest_story_ops`); not applied without a decision |
-| Story restructuring, hook optimisation | PART | hook suggestion by rule (`suggest_story_ops`), plain-language reorder; no model-written restructure |
+| Story restructuring, hook optimisation | OK | rule suggestions (`analyse.suggest_story_ops`) and a model proposal (`chat_edit.suggest_restructure`: strongest statement first, retakes removed; one undo step; stub-tested, the real model proposal was not run on a recording) |
 | Asset recognition, assignment, B-roll | OK | `assets/recognise.py`, `assets/library.py`, `director/resolve.py` |
 | Motion graphics, animated captions | OK | catalogue of 39 entries, `mesc_caption` |
 | VFX and compositing | OK | `render/vfx.py` (tracked blur, mosaic, background removal, green screen, glow, grain, light leak); layered compositing through the overlay; `tests/test_vfx.py`. Background removal (rembg) has no automated test because its model downloads on first use. |
@@ -45,7 +45,7 @@ Real runs: `docs/evidence/README.md` (metrics and contact sheets per round, both
 | 12 logical modules | OK | media analysis `director/analyse.py`, asset management `assets/`, VFX `render/vfx.py`, render manager `orchestrator.py` + `director/execute.py` + `director/scene.py` (mapping in `docs/ARCHITECTURE.md`) |
 | Rendering: 1080x1920, source-aware fps, H.264, audio mix, layers, captions, VFX, transitions, overlays | OK | `director/pipeline.py::source_fps`, `tests/test_director.py::test_frame_rate_follows_the_recording`, `docs/RENDERING.md` |
 | DaVinci Resolve export | PART | FCPXML 1.9 with clips, graphics lane, sound lane, markers, validated for files and durations (`resolve_export.py`); Resolve is installed on this machine but the file was not imported into a running Resolve |
-| Progressive timeline editor | PART | timeline widget (picture, graphics, captions, sound, music tracks, click to select) in `studio/panels.py`; no drag editing of clip edges |
+| Progressive timeline editor | OK | timeline widget with picture, graphics, captions, sound and music tracks; click selects a scene; dragging a cut is the `MoveCut` operation (`test_timeline_cut_drag_vfx_settings_and_learning`). No trimming of graphic durations by dragging (use the scene editor). |
 | Shared persistent asset library across projects | OK | `assets/library.py` (SQLite FTS5, duplicates by hash and perceptual hash, manual correction wins) |
 
 ## Part 3: Project model and versioning
@@ -64,12 +64,12 @@ Real runs: `docs/evidence/README.md` (metrics and contact sheets per round, both
 | Agent | Status | Evidence |
 |---|---|---|
 | Footage analyst | OK | `director/analyse.py` |
-| Speech and story editor | PART | fillers, retakes, hook and dependent openings suggested; no model-written restructure |
+| Speech and story editor | OK | fillers, retakes, hook, dependent openings (`director/analyse.py`), model coherence check (`director/coherence.py`, stub-tested), reversible operations |
 | Asset manager | OK | library, recognition, manual correction, duplicate detection |
 | Creative director | OK | `director/llm.py`, `director/rules.py` |
 | Motion-graphics director | OK | catalogue skins chosen by the director; agents can draft template components |
 | Sound designer | OK | `_sfx_events`, music pick, ducking |
-| VFX director | PART | effects are plan data and can be added by operation, chat or agent; the director does not choose effects on its own yet |
+| VFX director | OK | the language-model director may add up to two effects per shot (glow, light leak, grain, tracked blur or mosaic) in its answer; validated in `llm.build_plan` (`test_director_effects_are_validated`). It has not yet chosen a blur on a real recording because the two supplied clips contain nothing to hide. |
 | Quality controller | OK | `quality/rhythm.py`, `quality/pixel_qc.py`, review |
 | Render manager | OK | orchestrator, caches, scene and tier previews |
 | Structured operations (create scene, split, remove, reorder, assign asset, add graphic, modify animation, add VFX, add SFX, modify caption, change transition, render scene) | OK | `project/plan_ops.py`, `director/scene.py::render_scene` |
@@ -115,8 +115,8 @@ Captions: OK, `mesc_caption` (word timing, emphasis of numbers and key words), c
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Dashboard, asset browser, preview, timeline, scene editor, graphics browser, VFX, audio, captions editor, chat, export, settings | PART | tabs: Story, Graphics, Chat, Quality, Agents, Timeline (scene editor), Graphics browser, Assets, Audio, Captions, Export; VFX is only reachable through chat and operations; no settings tab |
-| Progressive multitrack timeline | PART | see Part 2 |
+| Dashboard, asset browser, preview, timeline, scene editor, graphics browser, VFX, audio, captions editor, chat, export, settings | OK | tabs Story, Graphics, Chat, Quality, Agents, Timeline (scene editor with effects), Graphics browser, Assets, Audio, Captions, Settings, Learning, Export (`studio/panels.py`); driven by tests offscreen, not by a person |
+| Progressive multitrack timeline | OK | see Part 2 |
 | Natural-language edits for all operations | OK | `creative/plan_actions.py` (13 action types) in `chat_edit` |
 | Edit plans (brief and timestamp) | OK | `director/edit_plan.py` (`test_timestamp_plan_becomes_reversible_operations`, `brief_constraints`, `apply_constraints`) |
 | Show what changed, reject, refine | OK | operation log, undo, reasons per operation |
@@ -135,7 +135,7 @@ OK: `creative/learning.py`, scopes global, project, context; observations stay p
 |---|---|---|
 | Visual: aspect, black frames, cropped text, contrast, missing media, excessive effects, inconsistent typography, discontinuities | OK | `quality/pixel_qc.py` (decoded frames, alpha of the graphics layer, plan record); wrong product image is checked only through the vision review |
 | Audio: clipping, loudness, silence, masked speech, sync, music interruptions, sfx overuse | OK | `speech_masking_db`, `music_gaps`, `plan_findings`; limiter and loudness in the mix |
-| Story: coherence, missing context, repeats, pacing, unsupported claims | PART | repeats, dependent openings, pacing metric, fact check; no model coherence judgement |
+| Story: coherence, missing context, repeats, pacing, unsupported claims | OK | repeats, dependent openings, pacing, fact check, model coherence check (`director/coherence.py`) |
 | Technical: references, timestamps, render errors, incomplete files, serialisation | OK | jobs report, `validate_fcpxml`, schema validation |
 
 ## Parts 15 to 19
@@ -144,7 +144,7 @@ OK: `creative/learning.py`, scopes global, project, context; observations stay p
 |---|---|---|
 | Resolve export | PART | see Part 2 |
 | Docs: architecture, schema, decisions, AI, components, API, rendering, examples | OK | `docs/ARCHITECTURE.md`, `PROJECT_SCHEMA.md`, `TECHNICAL_DECISIONS.md`, `DIRECTOR.md`, `RENDERING.md`, `COMPONENTS.md`, `API.md` |
-| MCP server with narrow tools | PART | 12 tools; tools to modify graphics in a project and render projects still missing (the operations exist in Python) |
+| MCP server with narrow tools | OK | 16 tools: the original 12 plus `read_director_plan`, `plan_edit`, `graphics_catalogue`, `render_scene_preview` (renders one scene and returns a frame; `tests/test_end_to_end.py::test_an_agent_can_render_one_scene_and_look_at_it`) |
 | Phases 0 to 8 | PART | all phases have working code; none is polished beyond what the evidence shows |
 | Tests: project, serialisation, speech editing, graphics render, mix, undo, export, asset recognition, preview updates, render caching, version recovery, missing assets, failed render jobs | OK | `tests/test_director.py` (caching), `test_orchestrator.py` (failed jobs, recovery), `test_resilience.py` (missing assets), `test_plan_ops.py` (versions), `test_catalogue.py`, `test_vfx.py`; preview updates are covered by the studio window test |
 | Complete example with generated footage and assets and an automated end-to-end test of the 13 steps | OK | `tests/test_end_to_end.py` (slow, passes) |
@@ -154,23 +154,23 @@ OK: `creative/learning.py`, scopes global, project, context; observations stay p
 | Requirement | Status | Evidence |
 |---|---|---|
 | Provider inventory, OpenRouter gateway, registry, routing, fallback, budgets, ledger, privacy | OK | `docs/AI_PROVIDER_INVENTORY.md`, `ai/` |
-| Model benchmark on Pyro tasks | PART | `docs/AI_BENCHMARK.md`: five cases on six routes; story_plan and creative_direction have no labelled ground truth |
+| Model benchmark on Pyro tasks | PART | `docs/AI_BENCHMARK.md`: six cases on six routes, run twice (`docs/AI_MODEL_ROUTING.md` shows the variance: one run per case is a smoke test, not a ranking); `creative_direction` has no case |
 | Prompt caching, context reduction, duplicate-request avoidance | OK | `ai/cache.py`, `tests/test_ai_cache.py` (provider-side prompt caching is not used) |
 | `CLAUDE.md`, `AGENTS.md`, `.claude/skills/` | OK | five repo skills |
 | Motion-graphics agent workflow including adding an approved component | OK | draft, validate, preview, approve, replace with approval, rollback (`agents/sessions.py::ComponentLibrary`). Agents author template components, not skins (JavaScript). |
 | Tool evaluation by category | PART | `docs/AI_TOOL_EVALUATION.md` as before |
 | Persistent creative knowledge layer with source, date, confidence; user can inspect, correct, remove | OK | `knowledge.py` |
 | Evaluation system with approved and rejected decisions stored | OK | metrics per round, `creative/learning.py`, `AiDecision` in the project |
-| MCP tool set including inspect component, create graphic, render preview, inspect render | PART | see above |
+| MCP tool set including inspect component, create graphic, render preview, inspect render | OK | `plan_edit` with `add_graphic`, `render_scene_preview`, `read_director_plan`, `run_qc`, `snapshot` |
 
 ## In-app Claude Code
 
 | Requirement | Status | Evidence |
 |---|---|---|
 | Agent SDK integration with API key or OpenRouter, no subscription assumption | OK | verified live earlier, `agents/claude_agent.py` |
-| Creative engineering: components, transitions, effects, compositing, debug renders | PART | components only; transitions and effects come from reviewed code |
+| Creative engineering: components, transitions, effects, compositing, debug renders | PART | agents author template components and, through `plan_edit`, add graphics, effects and transitions of the catalogue; they cannot write new skins (JavaScript) or filters, by design |
 | Visual feedback loop | OK | components with snapshots; whole Shorts through the director loop |
 | Persistent sessions, iterative feedback, approval before replacing | OK | `agents/sessions.py`, studio agent tab, `tests/test_agent_sessions.py` |
 | Safe execution: sandbox, allowlist, audit, approval, rollback of versioned changes | OK | sandbox as before, `ComponentLibrary` versions and `rollback` |
-| Unified agent interface, selection in UI, Pyro AI may delegate | OK | `agents/sessions.py::delegate` with a stated reason (Codex adapter still unverified live) |
+| Unified agent interface, selection in UI, Pyro AI may delegate | OK | `agents/sessions.py::delegate` with a stated reason; the Codex adapter ran live once on a simple question (`scripts_dev/codex_live.py`, which found and fixed the Windows `.cmd` path bug); creating a component with Codex was not tried |
 | Independence from agents | OK | the director also runs without any agent (`--no-llm`) |

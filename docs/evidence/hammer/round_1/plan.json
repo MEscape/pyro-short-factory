@@ -1,0 +1,735 @@
+{
+ "version": 1,
+ "source": "llm",
+ "duration_s": 28.495454545454546,
+ "shots": [
+  {
+   "id": "s00",
+   "start_s": 0.0,
+   "end_s": 1.624,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Hook with face and pointing gesture",
+   "reason": "Opening claim needs the speaker"
+  },
+  {
+   "id": "s01",
+   "start_s": 1.624,
+   "end_s": 3.242,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "firework explosion night sky",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.4,
+     "content": {
+      "headline": "LAUTESTE SINGLESHOT",
+      "y": 1100,
+      "size": 150,
+      "highlight": [
+       "lauteste"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Illustrate loudness claim",
+   "reason": "Literal firework burst fits Deutschland claim"
+  },
+  {
+   "id": "s02",
+   "start_s": 3.242,
+   "end_s": 4.461,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Reaction to the no-license surprise",
+   "reason": "Face adds emphasis"
+  },
+  {
+   "id": "s03",
+   "start_s": 4.461,
+   "end_s": 5.642,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "EINEN SCHEIN",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "Schein"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Land the no-license point",
+   "reason": "Key phrase as bold headline"
+  },
+  {
+   "id": "s04",
+   "start_s": 5.642,
+   "end_s": 6.915,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_9775e1244f5a",
+    "query": null,
+    "label": "Gaoo Hammer"
+   },
+   "camera": "push_in",
+   "transition_in": "zoom",
+   "transition_s": 0.22,
+   "graphics": [
+    {
+     "skin": "mesc_circle",
+     "at_s": 0.4,
+     "duration_s": 0.8,
+     "content": {
+      "x": 540,
+      "y": 800,
+      "r": 190
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Reveal the named product",
+   "reason": "GAU Hammer is named here"
+  },
+  {
+   "id": "s05",
+   "start_s": 6.915,
+   "end_s": 8.178,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.1,
+     "content": {
+      "headline": "F2 FEUERWERKSARTIKEL",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "F2"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "State the F2 class",
+   "reason": "Spoken classification as headline"
+  },
+  {
+   "id": "s06",
+   "start_s": 8.178,
+   "end_s": 9.442,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "new year fireworks city skyline",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "iris",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.5,
+     "duration_s": 0.791,
+     "content": {
+      "headline": "SILVESTER",
+      "y": 260,
+      "size": 150,
+      "highlight": [
+       "Silvester"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Silvester context",
+   "reason": "Literal New Year fireworks scene"
+  },
+  {
+   "id": "s07",
+   "start_s": 9.442,
+   "end_s": 10.787,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "slice",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "sc_fx_glint",
+     "at_s": 0.605,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.605,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "Show the age limit",
+   "reason": "Spoken number as counter"
+  },
+  {
+   "id": "s08",
+   "start_s": 10.787,
+   "end_s": 12.639,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "lighting firework fuse night",
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "sc_fx_shockwave",
+     "at_s": 0.843,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.843,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "Illustrate igniting",
+   "reason": "Matches 'gezündet werden'"
+  },
+  {
+   "id": "s09",
+   "start_s": 12.639,
+   "end_s": 13.733,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_9775e1244f5a",
+    "query": null,
+    "label": "Gaoo Hammer"
+   },
+   "camera": "pull_out",
+   "transition_in": "whip",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "sc_fx_glint",
+     "at_s": 0.483,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.483,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "Show four tubes",
+   "reason": "Spoken 'vier' as counter"
+  },
+  {
+   "id": "s10a",
+   "start_s": 13.733,
+   "end_s": 15.0,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": "PyroNord clip"
+   },
+   "camera": "static",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.1,
+     "duration_s": 1.5,
+     "content": {
+      "headline": "30 MM",
+      "y": 260,
+      "size": 150,
+      "highlight": [
+       "30"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Product firing during the pause",
+   "reason": "Pause is a demonstration; own sound"
+  },
+  {
+   "id": "s10b",
+   "start_s": 15.0,
+   "end_s": 16.266,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": "PyroNord clip"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "sc_fx_shockwave",
+     "at_s": 0.57,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.57,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "Product firing during the pause",
+   "reason": "split from s10: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s10c",
+   "start_s": 16.266,
+   "end_s": 17.533,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": "PyroNord clip"
+   },
+   "camera": "pull_out",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "sc_fx_glint",
+     "at_s": 0.57,
+     "duration_s": 0.8,
+     "content": {},
+     "scene": {},
+     "stage": "o",
+     "asset_ids": [],
+     "sfx": null
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at_s": 0.57,
+     "gain_db": -15.0
+    }
+   ],
+   "effects": [],
+   "intent": "Product firing during the pause",
+   "reason": "split from s10: the picture changes framing, not standing still"
+  },
+  {
+   "id": "s11",
+   "start_s": 17.533,
+   "end_s": 18.805,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_9775e1244f5a",
+    "query": null,
+    "label": "Gaoo Hammer"
+   },
+   "camera": "punch",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_arrow",
+     "at_s": 0.1,
+     "duration_s": 1.0,
+     "content": {
+      "x": 800,
+      "y": 860,
+      "angle": 45.0,
+      "len": 330
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Point at the tubes",
+   "reason": "Rohre named, product shown"
+  },
+  {
+   "id": "s12",
+   "start_s": 18.805,
+   "end_s": 20.074,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "zoom",
+   "transition_s": 0.22,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Show the 25 g charge",
+   "reason": "Spoken number as counter"
+  },
+  {
+   "id": "s13",
+   "start_s": 20.074,
+   "end_s": 21.187,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 1.0,
+     "content": {
+      "headline": "NEM",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "NEM"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Emphasize the NEM fill",
+   "reason": "Spoken term on sparks grid"
+  },
+  {
+   "id": "s14",
+   "start_s": 21.187,
+   "end_s": 23.048,
+   "visual": {
+    "kind": "stock_video",
+    "asset_id": null,
+    "query": "silver sparkling firework burst",
+    "label": ""
+   },
+   "camera": "drift",
+   "transition_in": "blur",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.3,
+     "duration_s": 1.4,
+     "content": {
+      "headline": "TITANSALUT",
+      "y": 1100,
+      "size": 150,
+      "highlight": [
+       "titansalut"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Visualize titan salute",
+   "reason": "Literal sparkling burst matches effect"
+  },
+  {
+   "id": "s15",
+   "start_s": 23.048,
+   "end_s": 24.024,
+   "visual": {
+    "kind": "text_card",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "static",
+   "transition_in": "pixel",
+   "transition_s": 0.2,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 0.9,
+     "content": {
+      "headline": "VIERER PACK",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "vierer"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Set up the price",
+   "reason": "Pack named, headline on grid"
+  },
+  {
+   "id": "s16",
+   "start_s": 24.024,
+   "end_s": 25.005,
+   "visual": {
+    "kind": "product_image",
+    "asset_id": "ast_9775e1244f5a",
+    "query": null,
+    "label": "Gaoo Hammer"
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [
+    {
+     "skin": "price_swing",
+     "at_s": 0.1,
+     "duration_s": 0.882,
+     "content": {
+      "price": "16 EUR",
+      "headline": "GAOO HAMMER"
+     },
+     "scene": {},
+     "stage": "price",
+     "asset_ids": [],
+     "sfx": "shine"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Price with product",
+   "reason": "Price tag with its product"
+  },
+  {
+   "id": "s17",
+   "start_s": 25.005,
+   "end_s": 26.205,
+   "visual": {
+    "kind": "speaker",
+    "asset_id": null,
+    "query": null,
+    "label": ""
+   },
+   "camera": "push_in",
+   "transition_in": "cut",
+   "transition_s": 0.0,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Pivot: enough facts",
+   "reason": "Speaker sells the turn to sound"
+  },
+  {
+   "id": "s18",
+   "start_s": 26.205,
+   "end_s": 27.06,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "speed lines",
+    "label": ""
+   },
+   "camera": "punch",
+   "transition_in": "whip_right",
+   "transition_s": 0.16,
+   "graphics": [
+    {
+     "skin": "mesc_headline",
+     "at_s": 0.05,
+     "duration_s": 0.8,
+     "content": {
+      "headline": "SO KLINGT DER",
+      "y": 700,
+      "size": 150,
+      "highlight": [
+       "klingt"
+      ]
+     },
+     "scene": {},
+     "stage": "full",
+     "asset_ids": [],
+     "sfx": "pop"
+    }
+   ],
+   "sfx": [],
+   "effects": [],
+   "intent": "Build up to the sound",
+   "reason": "Speed lines build tension"
+  },
+  {
+   "id": "s19",
+   "start_s": 27.06,
+   "end_s": 28.495,
+   "visual": {
+    "kind": "fx_card",
+    "asset_id": null,
+    "query": "sparks",
+    "label": "PyroNord clip"
+   },
+   "camera": "static",
+   "transition_in": "flash",
+   "transition_s": 0.14,
+   "graphics": [],
+   "sfx": [],
+   "effects": [],
+   "intent": "Product sound payoff",
+   "reason": "Speech reaches the shot itself"
+  }
+ ],
+ "music_mood": "hype",
+ "music_query": "hype",
+ "avoid": [
+  "retailer logos (none named)",
+  "generic party or crowd filler",
+  "invented specs or prices",
+  "product shown before 'GAU Hammer' is named",
+  "speaker during the facts"
+ ],
+ "notes": [
+  "Fast facts on the loudest F2 single shot, then a sound payoff on the PyroNord clips.",
+  "s07: graphic dropped, it showed a number that was not spoken",
+  "s09: graphic dropped, it showed a number that was not spoken",
+  "s12: graphic dropped, it showed a number that was not spoken",
+  "2 extra match cuts from shots longer than 2.2s",
+  "5 light accents added to reach 1.3 visual events per second",
+  "5 cuts aligned to the beat of the music"
+ ]
+}

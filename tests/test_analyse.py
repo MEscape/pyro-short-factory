@@ -43,3 +43,22 @@ def test_footage_analysis_measures_format_loudness_silence_and_motion(tmp_path: 
     assert (a.width, a.height, a.fps) == (640, 360, 25.0) and a.has_audio and a.lufs is not None
     assert any(s[0] > 1.0 and s[1] < 3.2 for s in a.silences)
     assert a.to_json().startswith("{")
+
+
+def test_story_coherence_is_asked_with_the_kept_sentences() -> None:
+    from pyro_studio.director.coherence import StoryCheck, StoryIssue, check_story
+
+    seen: list[str] = []
+
+    class Stub:
+        def complete(self, task, messages, schema):  # type: ignore[no-untyped-def]
+            seen.append(messages[1]["content"])
+
+            class A:
+                value = StoryCheck(coherent=False, issues=[StoryIssue(segment_id="x", kind="missing_context", problem="er: wer?")])
+
+            return A()
+
+    p = _project(["Er kostet nur 16 Euro.", "Der Hammer ist laut."])
+    out = check_story(Stub(), p)  # type: ignore[arg-type]
+    assert not out.coherent and out.issues[0].kind == "missing_context" and "Er kostet" in seen[0]

@@ -142,6 +142,12 @@ def create_server(root: Path, drafts: Path | None = None, library: Path | None =
 
     @server.tool()
     @_guard
+    def render_scene_preview(name: str, shot_id: str, at_s: float = 0.6) -> Image:
+        """Render one scene (picture and graphics, draft quality, about 20 s) and look at a frame of it."""
+        return small_jpeg(workspace.render_scene_preview(name, shot_id, at_s))
+
+    @server.tool()
+    @_guard
     def graphics_catalogue() -> list[dict[str, Any]]:
         """Every graphic type with its skin and parameters; use the skin and params in add_graphic."""
         return workspace.graphics_catalogue()
