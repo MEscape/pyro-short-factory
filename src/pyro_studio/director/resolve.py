@@ -1,5 +1,6 @@
 """Resolve a visual of the plan to a file: project asset, shared library, or a fresh legal fetch."""
 
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from pyro_studio.assets.recognise import AssetCheck
 from pyro_studio.director.execute import Resolved, Resolver
 from pyro_studio.director.plan import Visual
 
+SEARCH_BUDGET_S = 150.0
 VIDEO_KINDS = {
     "stock_video": ("video",),
     "product_video": ("video",),
@@ -65,8 +67,11 @@ class LibraryResolver:
         asset = self._from_library(visual.query, kinds)
         skip: set[str] = set()
         words = visual.query.split()
+        deadline = time.monotonic() + SEARCH_BUDGET_S  # a visual that cannot be found fast falls back to a card
         for query in dict.fromkeys([visual.query, " ".join(words[:2]), words[0]]):
             for _ in range(5 if asset is None and self.online else 0):
+                if time.monotonic() > deadline:
+                    break
                 fetched = stock.fetch_video(query, self.lib, skip=skip, allow_standard=visual.kind in {"meme", "product_video"})
                 if fetched is None:
                     break
