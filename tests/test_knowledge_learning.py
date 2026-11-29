@@ -73,3 +73,22 @@ def test_learning_needs_approval_before_it_is_used(tmp_path: Path) -> None:
     learned = profile.learn_from_plan_decision(shots, approved=False, project="p1")
     assert {x.subject for x in learned} == {"transition:zoom", "visual:speaker", "visual:meme"}
     assert all(x.status == "pending" for x in learned)
+
+
+def test_label_facts_are_stored_with_label_provenance(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from pyro_studio.knowledge import _Label, read_label
+
+    class Stub:
+        def complete(self, task, messages, schema):  # type: ignore[no-untyped-def]
+            class A:
+                value = _Label(facts=[{"field": "shots", "value": "49", "quote": "49 SHOTS"}, {"field": "colour", "value": "x", "quote": "y"}])  # fmt: skip
+
+            return A()
+
+    image = tmp_path / "box.png"
+    Image.new("RGB", (80, 60), "red").save(image)
+    kb = Knowledge(tmp_path / "k.db")
+    got = read_label(kb, "Gold Salute", image, Stub())
+    assert [(f.field, f.value, f.provenance) for f in got] == [("shots", "49", "label")] and got[0].source_url == str(image)

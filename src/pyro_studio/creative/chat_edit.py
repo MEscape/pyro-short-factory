@@ -132,3 +132,15 @@ def apply_proposal(project: Project, proposal: Proposal) -> tuple[Project, list[
             current = ops.apply(current, op, actor="chat", reason=why, group=group)
             applied.append(f"{action.type}: {why[:60]}")
     return current, applied
+
+
+RESTRUCTURE_REQUEST = (
+    "Improve the story for a Short: if a stronger statement than the first one exists (a superlative, a number, "
+    "a surprise), move it to the front as the hook; remove a segment only if a later segment repeats it as a "
+    "retake. Do not remove anything else. If the story is already fine, return no actions and say so."
+)
+
+
+def suggest_restructure(router: Router, project: Project) -> Proposal:
+    """The model's proposal for hook and retakes; apply it with `apply_proposal` (one undo step)."""
+    return propose(router, project, RESTRUCTURE_REQUEST)

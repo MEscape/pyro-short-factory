@@ -8,6 +8,7 @@ person (`manual=1`) is never replaced by recognition or by a later import.
 
 import hashlib
 import json
+import os
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -78,12 +79,13 @@ def hamming(a: str, b: str) -> int:
 
 
 class Library:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path | None = None) -> None:
+        root = root or Path(os.environ.get("PYRO_LIBRARY") or DEFAULT_ROOT)
         self.root = root
         root.mkdir(parents=True, exist_ok=True)
         self.files = root / "files"
         self.files.mkdir(exist_ok=True)
-        self.db = sqlite3.connect(root / "assets.db")
+        self.db = sqlite3.connect(root / "assets.db", timeout=30)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
 

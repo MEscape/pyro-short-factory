@@ -1,0 +1,32 @@
+{
+ "scores": {
+  "hook": 8.0,
+  "rhythm": 8.0,
+  "relevance": 7.0,
+  "identity": 9.0,
+  "readability": 9.0,
+  "polish": 6.0
+ },
+ "verdict": "needs_work",
+ "summary": "The video generally follows the PyroStop style well, featuring the correct graphics, good pacing, and clear captions. However, it suffers from an empty dead frame, a cropped product shot, and an irrelevant B-roll clip that disrupt the professional feel.",
+ "issues": [
+  {
+   "time_s": 19.5,
+   "severity": "high",
+   "problem": "The frame is mostly empty, showing only the background grid and a tiny graphic, creating a dead frame.",
+   "fix": "Replace this empty frame with a relevant B-roll clip or extend the speaker shot to fill the gap."
+  },
+  {
+   "time_s": 15.9,
+   "severity": "medium",
+   "problem": "The 'Dicke Brummer' product box is cropped on the left side, violating the 'nothing cropped' rule.",
+   "fix": "Scale down the product image so the entire box is fully visible within the frame."
+  },
+  {
+   "time_s": 6.8,
+   "severity": "medium",
+   "problem": "The B-roll showing a dark street is irrelevant to the topic of fireworks and the spoken text.",
+   "fix": "Replace the dark street clip with a relevant fireworks B-roll or a suitable graphic (e.g., a magnifying glass for 'genauer ansehen')."
+  }
+ ]
+}

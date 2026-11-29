@@ -66,6 +66,8 @@ class Context:
     music: Path | None = None
     quality: str = "looks"
     captions: bool = True
+    caption_style: dict = field(default_factory=lambda: {"y": 1330})  # from project.captions_config
+    music_gain_db: float = -10.0
     stabilise: bool = False  # optional picture stabilisation of the talking head (deshake)
     fps: str = FPS  # follows the recording: 30000/1001 for NTSC 29.97, 25 for PAL, 30, 24, 60
     emphasis: set[str] = field(default_factory=set)
@@ -321,7 +323,7 @@ def render_plan(
                 "mesc_caption",
                 0.0,
                 plan.duration_s,
-                content={"words": _caption_words(ctx), "y": 1330},
+                content={"words": _caption_words(ctx), **ctx.caption_style},
             )
         )
     okey = _digest([c.__dict__ for c in cues], plan.duration_s)
@@ -360,7 +362,7 @@ def render_plan(
             if (rr := resolved.get(s.id)) is not None and rr.with_sound and rr.kind == "video"
         ]
         hits = [SfxHit(Path(e["path"]), e["at_s"], e["gain_db"]) for e in events]
-        return str(mix(voice, music, hits, footage, plan.duration_s, work / "soundtrack.wav"))
+        return str(mix(voice, music, hits, footage, plan.duration_s, work / "soundtrack.wav", music_gain_db=ctx.music_gain_db))
 
     def join_job(ctx_: JobContext) -> str:
         pieces = [

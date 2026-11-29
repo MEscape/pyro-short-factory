@@ -104,6 +104,14 @@ class ChangeTransition(_P):
     length_s: float = Field(default=0.16, ge=0, le=0.6)
 
 
+class MoveCut(_P):
+    """Move the cut at the START of a shot (the end of the previous one), as a timeline drag does."""
+
+    type: Literal["move_cut"] = "move_cut"
+    shot_id: str
+    at_s: float
+
+
 PlanOp = (
     SetPlan
     | SplitShot
@@ -117,6 +125,7 @@ PlanOp = (
     | AddSfx
     | AddVfx
     | ChangeTransition
+    | MoveCut
 )
 
 
@@ -183,6 +192,14 @@ def plan_after(plan: DirectorPlan | None, op: PlanOp) -> DirectorPlan | None:
             raise PlanOpError("new_index out of range")
         shots.insert(op.new_index, shots.pop(i))
         return _rebuild(plan, _retime(shots, plan.duration_s))
+    if isinstance(op, MoveCut):
+        i = _find(plan, op.shot_id)
+        if i == 0:
+            raise PlanOpError("the first shot has no cut to move")
+        if not (shots[i - 1].start_s + 0.3 <= op.at_s <= shots[i].end_s - 0.3):
+            raise PlanOpError("a cut must keep both shots at least 0.3 s long")
+        shots[i - 1].end_s = shots[i].start_s = round(op.at_s, 3)
+        return _rebuild(plan, shots)
     i = _find(plan, op.shot.id if isinstance(op, SetShot) else op.shot_id)
     s = shots[i]
     if isinstance(op, AssignAsset):

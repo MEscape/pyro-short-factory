@@ -230,12 +230,61 @@ class StudioWindow(QMainWindow):
         self.assets_panel = panels.AssetPanel(self.editor)
         self.audio_panel = panels.AudioPanel(self.editor, self.refresh)
         self.captions_panel = panels.CaptionsPanel(self.editor, self.refresh)
-        self.export_panel = panels.ExportPanel(self.editor, {"Export for DaVinci Resolve (FCPXML)": self.export_resolve}, self.refresh)
+        from pyro_studio.creative.learning import Profile
+
+        self.settings_panel = panels.SettingsPanel(self.editor, self.refresh)
+        self.learning_panel = panels.LearningPanel(Profile)
+        self.timeline.changed.connect(self.refresh)
+        self.export_panel = panels.ExportPanel(self.editor, {"Export for DaVinci Resolve (FCPXML)": self.export_resolve, "Preview: one frame per scene": self.preview_stills, "Preview: render the selected scene": self.preview_scene, "Preview: small proxy of the last build": self.preview_proxy}, self.refresh)
         for widget, name in (
             (scene_tab, "Timeline"), (self.catalogue_panel, "Graphics browser"), (self.assets_panel, "Assets"),
-            (self.audio_panel, "Audio"), (self.captions_panel, "Captions"), (self.export_panel, "Export"),
+            (self.audio_panel, "Audio"), (self.captions_panel, "Captions"), (self.settings_panel, "Settings"), (self.learning_panel, "Learning"), (self.export_panel, "Export"),
         ):  # fmt: skip
             self.tabs.addTab(widget, name)
+
+    def _preview_context(self):  # type: ignore[no-untyped-def]
+        from pyro_studio.director import pipeline
+        from pyro_studio.director.beats import timeline_tokens
+
+        project = self.model._current()
+        if project.director_plan is None:
+            raise ValueError("build the Short first: there is no director plan")
+        prep = pipeline.Prepared(self.model.store, project, {}, None)  # type: ignore[arg-type]
+        tokens = timeline_tokens(project, speed=project.voice_speed)
+        folder = self.model.folder()
+        return project.director_plan, pipeline.make_context(prep, folder / "build2", tokens, quality="draft"), self.editor.export_folder()
+
+    def preview_stills(self) -> None:
+        from pyro_studio.director.scene import stills
+
+        def work(log):  # type: ignore[no-untyped-def]
+            plan, ctx, out = self._preview_context()
+            return stills(plan, ctx, out / "stills.jpg")
+
+        self.run_job(work, lambda path: self.say(f"stills sheet: {path}"))
+
+    def preview_scene(self) -> None:
+        from pyro_studio.director.scene import render_scene
+
+        shot_id = self.scenes.selected()
+        if shot_id is None:
+            self.say("select a scene first")
+            return
+
+        def work(log):  # type: ignore[no-untyped-def]
+            plan, ctx, out = self._preview_context()
+            return render_scene(plan, ctx, shot_id, out / f"scene_{shot_id}.mp4")
+
+        self.run_job(work, lambda path: self.say(f"scene preview: {path}"))
+
+    def preview_proxy(self) -> None:
+        from pyro_studio.director.scene import make_proxy
+
+        video = self.model.video()
+        if video is None:
+            self.say("nothing built yet")
+            return
+        self.run_job(lambda log: make_proxy(video, self.editor.export_folder() / "proxy.mp4"), lambda path: self.say(f"proxy: {path}"))
 
     def export_resolve(self) -> None:
         import json
@@ -391,7 +440,7 @@ class StudioWindow(QMainWindow):
             f" · longest still {metrics.longest_still_s} s"
         )
         self.stale.setVisible(self.model.is_stale())
-        for panel in (self.scenes, self.audio_panel, self.captions_panel, self.export_panel, self.assets_panel):
+        for panel in (self.scenes, self.audio_panel, self.captions_panel, self.settings_panel, self.learning_panel, self.export_panel, self.assets_panel):
             panel.refresh()
         self.timeline.update()
 

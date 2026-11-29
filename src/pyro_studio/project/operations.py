@@ -59,6 +59,11 @@ class SetMusic(_Op):
     user_chosen: bool = True
 
 
+class SetRenderSettings(_Op):
+    type: Literal["set_render_settings"] = "set_render_settings"
+    patch: dict[str, object]
+
+
 AnyOp = (
     SetStory
     | RemoveSegment
@@ -66,6 +71,8 @@ AnyOp = (
     | SetSettings
     | SetCaptions
     | SetMusic
+    | SetRenderSettings
+    | plan_ops.MoveCut
     | plan_ops.SetPlan
     | plan_ops.SplitShot
     | plan_ops.RemoveShot
@@ -142,6 +149,7 @@ class OverrideLockedError(OperationError):
 
 
 PLAN_OPS = (
+    plan_ops.MoveCut,
     plan_ops.SetPlan,
     plan_ops.SplitShot,
     plan_ops.RemoveShot,
@@ -164,6 +172,8 @@ def _target(op: AnyOp) -> str | None:
         return "captions"
     if isinstance(op, SetMusic):
         return "music"
+    if isinstance(op, SetRenderSettings):
+        return "render_settings"
     return None
 
 
@@ -189,6 +199,12 @@ def _step(project: Project, op: AnyOp) -> Project:
         except ValueError as error:
             raise OperationError(f"invalid caption setting: {error}") from error
         return project.model_copy(update={"captions_config": config, "captions": config.enabled})
+    if isinstance(op, SetRenderSettings):
+        try:
+            settings = type(project.render_settings).model_validate({**project.render_settings.model_dump(), **op.patch})
+        except ValueError as error:
+            raise OperationError(f"invalid render setting: {error}") from error
+        return project.model_copy(update={"render_settings": settings})
     if isinstance(op, SetMusic):
         data = project.music.model_dump()
         data.update({k: v for k, v in op.model_dump().items() if k != "type" and v is not None})
@@ -211,6 +227,8 @@ def _inverse(project: Project, op: AnyOp) -> AnyOp:
         return SetSettings(voice_speed=project.voice_speed, captions=project.captions)
     if isinstance(op, SetCaptions):
         return SetCaptions(patch=project.captions_config.model_dump())
+    if isinstance(op, SetRenderSettings):
+        return SetRenderSettings(patch=project.render_settings.model_dump())
     if isinstance(op, SetMusic):
         m = project.music
         return SetMusic(

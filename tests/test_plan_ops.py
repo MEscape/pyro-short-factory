@@ -149,3 +149,19 @@ def test_versions_revert_backup_and_autosave(tmp_path: Path) -> None:
     assert len(list((store.folder / "backup").glob("project.*.json"))) == 1
     with pytest.raises(KeyError):
         versions.revert(store, 99)
+
+
+def test_moving_a_cut_and_render_settings_are_reversible_operations() -> None:
+    p0 = _project()
+    moved = ops.apply(p0, plan_ops.MoveCut(shot_id="s1", at_s=2.5))
+    shots = moved.director_plan.shots  # type: ignore[union-attr]
+    assert shots[0].end_s == 2.5 == shots[1].start_s and ops.undo(moved).director_plan == p0.director_plan
+    with pytest.raises(ops.OperationError, match=r"0\.3 s"):
+        ops.apply(p0, plan_ops.MoveCut(shot_id="s1", at_s=0.1))
+    with pytest.raises(ops.OperationError, match="first shot"):
+        ops.apply(p0, plan_ops.MoveCut(shot_id="s0", at_s=1.0))
+    p = ops.apply(p0, ops.SetRenderSettings(patch={"quality": "draft", "stabilise": True}), actor="user")
+    assert p.render_settings.quality == "draft" and p.render_settings.stabilise
+    assert ops.undo(p).render_settings.quality == "looks"
+    with pytest.raises(ops.OperationError, match="invalid render setting"):
+        ops.apply(p, ops.SetRenderSettings(patch={"nonsense": 1}))

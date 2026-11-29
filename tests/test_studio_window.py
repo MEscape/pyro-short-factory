@@ -27,7 +27,8 @@ def app() -> QApplication:
 
 
 @pytest.fixture
-def window(app: QApplication, tmp_path: Path) -> Iterator[StudioWindow]:
+def window(app: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[StudioWindow]:
+    monkeypatch.setenv("PYRO_LIBRARY", str(tmp_path / "shared_library"))
     ProjectStore(tmp_path / "demo").save(
         make_script_project(["Eins zwei.", "Drei vier.", "Fuenf sechs."])
     )
@@ -83,6 +84,8 @@ def test_it_lists_projects_and_shows_story_graphics_and_tabs(window: StudioWindo
         "Assets",
         "Audio",
         "Captions",
+        "Settings",
+        "Learning",
         "Export",
     ]
     assert window.windowTitle().endswith("demo")
@@ -251,3 +254,39 @@ def test_scene_editor_timeline_captions_and_versions_work_through_operations(win
     window.scenes.table.selectRow(0)
     window.scenes.remove()
     assert window.scenes.table.rowCount() == 2
+
+
+def test_timeline_cut_drag_vfx_settings_and_learning(window: StudioWindow, tmp_path: Path) -> None:
+    from PySide6.QtCore import QEvent, QPointF
+    from PySide6.QtGui import QMouseEvent
+
+    open_demo(window)
+    window.model._commit(ops.apply(window.model._current(), plan_ops.SetPlan(plan=_plan()), actor="system"))
+    window.refresh()
+    window.timeline.resize(616, 190)
+    scale = (window.timeline.width() - 16) / 6.0
+    press = QMouseEvent(QEvent.Type.MouseButtonPress, QPointF(8 + 2.0 * scale, 30), Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+    release = QMouseEvent(QEvent.Type.MouseButtonRelease, QPointF(8 + 2.6 * scale, 30), Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier)
+    window.timeline.mousePressEvent(press)
+    assert window.timeline.drag == "s1"
+    window.timeline.mouseReleaseEvent(release)
+    shots = window.model._current().director_plan.shots
+    assert abs(shots[0].end_s - 2.6) < 0.05 and shots[0].end_s == shots[1].start_s
+    window.timeline.selected.emit("s2")
+    window.scenes.effect.setCurrentText("glow")
+    window.scenes.add_effect()
+    assert window.model._current().director_plan.shots[2].effects[0].kind == "glow"
+    window.settings_panel.stabilise.setChecked(True)
+    window.settings_panel.apply()
+    assert window.model._current().render_settings.stabilise
+    assert window.learning_panel.table.rowCount() >= 0
+
+
+def test_preview_tiers_are_buttons_and_refuse_without_a_plan(window: StudioWindow) -> None:
+    open_demo(window)
+    labels = [b.text() for b in window.export_panel.findChildren(type(window.scenes.message.parent().findChildren(object)[0]) if False else __import__("PySide6.QtWidgets", fromlist=["QPushButton"]).QPushButton)]
+    assert any("one frame per scene" in t for t in labels) and any("selected scene" in t for t in labels) and any("proxy" in t for t in labels)
+    window.preview_scene()  # nothing selected: says so, does not crash
+    assert "select a scene" in window.log.toPlainText()
+    window.preview_proxy()
+    assert "nothing built" in window.log.toPlainText()

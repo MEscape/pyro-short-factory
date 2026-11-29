@@ -164,3 +164,26 @@ def research(kb: Knowledge, product: str, url: str, router: object, fetch: Calla
 
 def as_json(facts: list[Fact]) -> str:
     return json.dumps([f.__dict__ for f in facts], ensure_ascii=False, indent=1)
+
+
+class _Label(BaseModel):
+    facts: list[dict[str, str]] = []
+
+
+def read_label(kb: Knowledge, product: str, image: Path, router: object) -> list[Fact]:
+    """Facts printed on a packaging picture (shots, caliber, NEM, duration), read by a vision model and
+    stored with provenance `label`. Only what is printed; the picture path is the source."""
+    from pyro_studio.ai.session import image_part
+
+    prompt = (
+        f"Read the printed text of this firework packaging ('{product}'). Fields: {', '.join(FIELDS)}. "
+        'Answer JSON {"facts": [{"field": ..., "value": ..., "quote": the printed words}]}. Only what is printed; never guess.'
+    )
+    messages = [{"role": "system", "content": prompt}, {"role": "user", "content": [{"type": "text", "text": "Packaging:"}, image_part(image, width=900)]}]
+    answer = router.complete("classify_asset", messages, _Label)  # type: ignore[attr-defined]
+    stored = []
+    for item in answer.value.facts:
+        field, value, quote = item.get("field", ""), item.get("value", ""), item.get("quote", "")
+        if field in FIELDS and value and quote:
+            stored.append(kb.add(product, field, value, "label", source_url=str(image), quote=quote, confidence=0.7))
+    return stored

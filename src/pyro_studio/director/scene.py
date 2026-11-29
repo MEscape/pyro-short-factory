@@ -46,7 +46,7 @@ def render_scene(plan: DirectorPlan, ctx: Context, shot_id: str, out: Path) -> P
     cues = shot_cues(shot, r, offset=shot.start_s)
     if ctx.captions:
         words = [w for w in _caption_words(ctx) if shot.start_s <= w[1] < shot.end_s]
-        cues.append(SkinCue("captions", "mesc_caption", 0.0, shot.duration_s, content={"words": [[w[0], w[1] - shot.start_s, w[2] - shot.start_s, w[3]] for w in words], "y": 1330}))
+        cues.append(SkinCue("captions", "mesc_caption", 0.0, shot.duration_s, content={"words": [[w[0], w[1] - shot.start_s, w[2] - shot.start_s, w[3]] for w in words], **ctx.caption_style}))
     project = overlay.build(cues, ctx.workdir / f"scene_{shot.id}", gsap_js=hyperframes.locate().gsap, total_s=shot.duration_s)
     layer = ctx.workdir / f"scene_{shot.id}.webm"
     hyperframes.render(project, layer, fmt="webm", fps=30, quality="draft")

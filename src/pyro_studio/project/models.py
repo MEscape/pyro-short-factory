@@ -90,6 +90,8 @@ class Asset(Frozen):
 class CaptionsConfig(BaseModel):
     """How spoken-word captions look; the render reads it, the editor and chat edit it."""
 
+    model_config = ConfigDict(extra="forbid")
+
     enabled: bool = True
     y: int = Field(default=1330, ge=0, le=1800)  # top of the caption block in the 1920 px frame
     size: int = Field(default=112, ge=40, le=200)
@@ -99,13 +101,17 @@ class CaptionsConfig(BaseModel):
 
 
 class MusicChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     track_id: str | None = None  # a track of the music catalogue; None lets the director pick
     mood: str = "driving"
-    gain_db: float = -17.0
+    gain_db: float = -10.0
     user_chosen: bool = False  # a manual choice is never replaced by the director
 
 
 class RenderSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     fps: str = "30000/1001"  # follows the source; NTSC 29.97 for the supplied recordings
     quality: str = "looks"  # draft | looks | delivery
     grade: bool = True

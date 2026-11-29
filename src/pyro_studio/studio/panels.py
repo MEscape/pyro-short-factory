@@ -1,6 +1,7 @@
 """Studio panels for the director plan: timeline, scene editor, graphics browser, asset browser,
 audio, captions and export. Thin widgets over `PlanEditor`; each click is one validated operation."""
 
+import contextlib
 from collections.abc import Callable
 
 from PySide6.QtCore import QRectF, Qt, Signal
@@ -58,10 +59,12 @@ class TimelineWidget(QWidget):
     """Progressive multitrack timeline: picture, graphics, captions, sound-effect ticks, music."""
 
     selected = Signal(str)
+    changed = Signal()
 
     def __init__(self, editor: PlanEditor) -> None:
         super().__init__()
         self.editor, self.current = editor, ""
+        self.drag: str | None = None  # id of the shot whose start cut is being dragged
         self.setMinimumHeight(190)
 
     def paintEvent(self, event) -> None:  # type: ignore[no-untyped-def]  # noqa: N802
@@ -100,13 +103,30 @@ class TimelineWidget(QWidget):
         if not self.editor.has_plan():
             return
         plan = self.editor._plan()
-        t = (event.position().x() - 8) / ((self.width() - 16) / plan.duration_s)
+        scale = (self.width() - 16) / plan.duration_s
+        t = (event.position().x() - 8) / scale
+        for s in plan.shots[1:]:  # a press within 6 px of a cut grabs it
+            if abs(s.start_s - t) * scale < 6 and event.position().y() < 66:
+                self.drag = s.id
+                return
         for s in plan.shots:
             if s.start_s <= t < s.end_s:
                 self.current = s.id
                 self.selected.emit(s.id)
                 self.update()
                 return
+
+
+    def mouseReleaseEvent(self, event) -> None:  # type: ignore[no-untyped-def]  # noqa: N802
+        if self.drag is None:
+            return
+        shot_id, self.drag = self.drag, None
+        plan = self.editor._plan()
+        t = (event.position().x() - 8) / ((self.width() - 16) / plan.duration_s)
+        with contextlib.suppress(StudioError):  # a refused move leaves the plan as it was
+            self.editor.move_cut(shot_id, round(t, 2))
+        self.update()
+        self.changed.emit()
 
 
 class ScenePanel(QWidget):
@@ -127,11 +147,13 @@ class ScenePanel(QWidget):
         self.entry = QComboBox()
         for e in catalogue.ENTRIES:
             self.entry.addItem(f"{e.category}: {e.name}", e.id)
+        self.effect = QComboBox()
+        self.effect.addItems(["glow", "grain", "light_leak", "blur_region", "mosaic"])
         self.message = QLabel("")
         buttons = [
             ("Assign picture", self.assign), ("Set transition", self.set_transition), ("Split at", self.split),
             ("Remove scene", self.remove), ("Move up", lambda: self.move(-1)), ("Move down", lambda: self.move(1)),
-            ("Add graphic", self.add_graphic), ("Remove graphic", self.remove_graphic),
+            ("Add graphic", self.add_graphic), ("Remove graphic", self.remove_graphic), ("Add effect", self.add_effect),
         ]  # fmt: skip
         row = QHBoxLayout()
         for text, fn in buttons:
@@ -139,7 +161,7 @@ class ScenePanel(QWidget):
             b.clicked.connect(fn)
             row.addWidget(b)
         form = QHBoxLayout()
-        for w in (self.kind, self.query, self.transition, self.split_at, self.entry):
+        for w in (self.kind, self.query, self.transition, self.split_at, self.entry, self.effect):
             form.addWidget(w)
         layout = QVBoxLayout(self)
         for item in (self.table, form, row, self.graphics, self.message):
@@ -202,6 +224,9 @@ class ScenePanel(QWidget):
 
     def add_graphic(self) -> None:
         self._do(lambda s: self.editor.add_from_catalogue(s, self.entry.currentData()))
+
+    def add_effect(self) -> None:
+        self._do(lambda s: self.editor.add_effect(s, self.effect.currentText()))
 
     def remove_graphic(self) -> None:
         row = self.graphics.currentRow()
@@ -347,6 +372,62 @@ class ExportPanel(QWidget):
         if item is not None:
             self.editor.revert(int(item.text().split()[0][1:]))
             self.changed()
+
+
+class SettingsPanel(QWidget):
+    """Render settings of the project and the voice speed."""
+
+    def __init__(self, editor: PlanEditor, changed: Callable[[], None]) -> None:
+        super().__init__()
+        self.editor, self.changed = editor, changed
+        self.quality, self.grade, self.stabilise = QComboBox(), QCheckBox("Colour grade"), QCheckBox("Stabilise the speaker")
+        self.quality.addItems(["draft", "looks", "delivery"])
+        self.apply_button = QPushButton("Apply")
+        layout = QVBoxLayout(self)
+        for w in (QLabel("Render quality"), self.quality, self.grade, self.stabilise, self.apply_button):
+            layout.addWidget(w)
+        layout.addStretch(1)
+        self.apply_button.clicked.connect(self.apply)
+
+    def refresh(self) -> None:
+        r = self.editor.render_settings()
+        self.quality.setCurrentText(r.quality)
+        self.grade.setChecked(r.grade)
+        self.stabilise.setChecked(r.stabilise)
+
+    def apply(self) -> None:
+        try:
+            self.editor.set_render_settings(quality=self.quality.currentText(), grade=self.grade.isChecked(), stabilise=self.stabilise.isChecked())
+        except StudioError:
+            return
+        self.changed()
+
+
+class LearningPanel(QWidget):
+    """What the studio learned from decisions; nothing is used until the owner approves it."""
+
+    def __init__(self, profile_factory: Callable[[], object]) -> None:
+        super().__init__()
+        self.profile_factory = profile_factory
+        self.table = _table(["Id", "Subject", "Decision", "Scope", "Seen", "Status"])
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.table)
+        row = QHBoxLayout()
+        for text, fn in (("Approve", lambda: self._act("approve")), ("Reject", lambda: self._act("reject")), ("Delete", lambda: self._act("delete"))):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            row.addWidget(b)
+        layout.addLayout(row)
+
+    def refresh(self) -> None:
+        profile = self.profile_factory()
+        _fill(self.table, [[e.id, e.subject, e.decision, e.scope, e.count, e.status] for e in profile.entries])  # type: ignore[attr-defined]
+
+    def _act(self, what: str) -> None:
+        rows = self.table.selectionModel().selectedRows()
+        if rows:
+            getattr(self.profile_factory(), what)(int(self.table.item(rows[0].row(), 0).text()))
+            self.refresh()
 
 
 __all__ = ["CAMERA_ZOOM", "AssetPanel", "AudioPanel", "CaptionsPanel", "CataloguePanel", "ExportPanel", "ScenePanel", "TimelineWidget"]

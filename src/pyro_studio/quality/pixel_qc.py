@@ -104,7 +104,7 @@ def speech_masking_db(voice: Path, music: Path) -> float:
             "-i",
             str(voice),
             "-filter_complex",
-            f"[0:a]volume=-17dB[m];[1:a]asplit[a][b];[m][b]{DUCK}[d];[d]ebur128[o]",
+            f"[0:a]volume=-10dB,aresample=48000,aformat=channel_layouts=mono[m];[1:a]aresample=48000,aformat=channel_layouts=mono[v];[m][v]{DUCK}[d];[d]ebur128[o]",
             "-map",
             "[o]",
         ]
@@ -216,6 +216,8 @@ def analyse(video: Path, record_path: Path, work: Path | None = None) -> list[Fi
                         "speech_masking", "high", 0.0, f"music only {ratio:.1f} dB under the voice"
                     )
                 )
+            if ratio > 30:
+                out.append(Finding("music_inaudible", "low", 0.0, f"music {ratio:.0f} dB under the voice: it can hardly be heard"))
             for a, b in music_gaps(bed):
                 out.append(
                     Finding("music_gap", "medium", a, f"music silent from {a:.1f}s to {b:.1f}s")

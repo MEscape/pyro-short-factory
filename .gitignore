@@ -12,3 +12,4 @@ node_modules/
 projects/
 library/assets/
 scratch_tmp/
+library/bench_ledger.db

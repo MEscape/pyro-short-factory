@@ -309,3 +309,13 @@ def test_light_accents_lift_the_visual_event_rate() -> None:
     record = {"duration_s": 9.0, "shots": [{"start_s": s.start_s, "end_s": s.end_s, "kind": s.visual.kind, "transition": "cut"} for s in out.shots],
               "graphics": [{"skin": g.skin, "start_s": s.start_s + g.at_s, "duration_s": g.duration_s} for s in out.shots for g in s.graphics]}  # fmt: skip
     assert from_record(record).visual_events_per_s >= 1.0
+
+
+def test_director_effects_are_validated() -> None:
+    answer = llm.LlmPlan.model_validate({
+        "shots": [{"first": 0, "last": 5, "visual": {"kind": "stock_video", "query": "fireworks"},
+                   "effects": [{"kind": "glow", "strength": 0.4}, {"kind": "blur_region", "box": [0.1, 0.1, 0.2, 0.2], "track": True}, {"kind": "explode"}]}],
+    })  # fmt: skip
+    tokens = _tokens("Das ist der Hammer für 16 Euro")
+    plan, _ = llm.build_plan(answer, tokens, tokens[-1].end_s + 0.3, {}, "x")
+    assert [e.kind for e in plan.shots[0].effects] == ["glow", "blur_region"] and plan.shots[0].effects[1].track

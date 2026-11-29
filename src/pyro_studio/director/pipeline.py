@@ -124,6 +124,12 @@ def prepare(raw_video: Path, project_dir: Path, log: Log = print) -> Prepared:
     return Prepared(store, project, product_assets, find_retailer(text))
 
 
+def caption_style(project: Project) -> dict:
+    """The caption settings of the project as parameters of the caption skin."""
+    c = project.captions_config
+    return {"y": c.y, "size": c.size, "max_words": c.max_words, "color": c.emphasis_color, "uppercase": c.uppercase}
+
+
 def source_fps(video: Path) -> str:
     """The frame rate of the recording as ffmpeg's rational, when it is a standard one."""
     import subprocess
@@ -150,6 +156,24 @@ def plan_for(prep: Prepared, speed: float, *, seed: int = 7) -> tuple[DirectorPl
     return plan, tokens
 
 
+def make_context(prep: Prepared, workdir: Path, tokens: list, resolver: Resolver | None = None, music: Path | None = None, quality: str = "looks", log: Log = print) -> Context:
+    """Everything a render or a preview needs from the project: speaker framing, fps, settings."""
+    speed = prep.project.voice_speed
+    src = prep.project.sources[0]
+    first = cut_list(prep.project, pad_us=PAD_US)[0]
+    face = detect_face(Path(src.path), first[1] / 1e6, min(first[2] / 1e6, first[1] / 1e6 + 40))
+    ctx = Context(
+        prep.project, workdir, speed, face, resolver or ProjectResolver(prep.project), tokens, music, quality, log=log,
+        fps=source_fps(Path(src.path)), music_gain_db=prep.project.music.gain_db,
+        captions=prep.project.captions_config.enabled and prep.project.captions,
+        caption_style=caption_style(prep.project), stabilise=prep.project.render_settings.stabilise,
+    )  # fmt: skip
+    from pyro_studio.creative.planner import EMPHASIS_WORDS
+
+    ctx.emphasis = set(EMPHASIS_WORDS)
+    return ctx
+
+
 def direct(
     prep: Prepared, out: Path, workdir: Path, *, resolver: Resolver | None = None, plan: DirectorPlan | None = None,
     quality: str = "looks", log: Log = print, music: Path | None = None,
@@ -161,10 +185,14 @@ def direct(
     problems = fact_violations(plan, spoken)
     if problems:
         raise ValueError("graphics show facts that were not spoken: " + "; ".join(problems))
+    workdir.mkdir(parents=True, exist_ok=True)
     chosen = None
     if music is None:
         wpm = len(tokens) / max(plan.duration_s, 1) * 60
-        chosen = music_library.pick(music_library.load(), plan.music_mood, wpm)
+        tracks = music_library.load()
+        wanted = prep.project.music.track_id
+        chosen = next((t for t in tracks if t.id == wanted), None) if wanted else None
+        chosen = chosen or music_library.pick(tracks, plan.music_mood, wpm)
         if chosen is not None:
             music = music_library.prepare_bed(
                 chosen, plan.duration_s + 1.0, workdir / "music_bed.wav"
@@ -173,24 +201,7 @@ def direct(
             log(
                 f"music: {chosen.title} ({chosen.creator}, {chosen.bpm:.0f} BPM, {chosen.key}) for mood '{plan.music_mood}'"
             )
-    src = prep.project.sources[0]
-    first = cut_list(prep.project, pad_us=PAD_US)[0]
-    face = detect_face(Path(src.path), first[1] / 1e6, min(first[2] / 1e6, first[1] / 1e6 + 40))
-    ctx = Context(
-        prep.project,
-        workdir,
-        speed,
-        face,
-        resolver or ProjectResolver(prep.project),
-        tokens,
-        music,
-        quality,
-        log=log,
-        fps=source_fps(Path(src.path)),
-    )
-    from pyro_studio.creative.planner import EMPHASIS_WORDS
-
-    ctx.emphasis = set(EMPHASIS_WORDS)
+    ctx = make_context(prep, workdir, tokens, resolver, music, quality, log)
     rendered = render_plan(plan, ctx, out)
     record = {
         "duration_s": rendered.duration_s,

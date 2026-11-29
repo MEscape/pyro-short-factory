@@ -86,6 +86,9 @@ def cases(root: Path) -> list[Case]:
             {"role": "system", "content": REVIEW_SYSTEM},
             {"role": "user", "content": [{"type": "text", "text": json.dumps({"spoken_text": "ab dem 3. dezember gibt es bei aldi sued jugendfeuerwerk", "measured_metrics": {"shot_changes_per_s": 0.78}})}, image_part(sheet, width=1080)]}], FrameReview,
             lambda v: (all(1 <= x <= 10 for x in v.scores.values())) * 0.4 + (len(v.issues) >= 2) * 0.3 + (v.verdict == "needs_work") * 0.3))  # fmt: skip
+    from pyro_studio.ai.benchmark_story import story_case
+
+    out += story_case()
     out += _director_case(root)
     return out
 

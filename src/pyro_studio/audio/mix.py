@@ -10,7 +10,9 @@ TRUE_PEAK = -1.0
 # loudnorm alone can overshoot with loud footage, and AAC adds about 1 dB: leave headroom
 LIMITER = "alimiter=limit=0.794:attack=2:release=40:level=disabled"
 STEREO = "aresample=48000,aformat=channel_layouts=stereo"
-DUCK = "sidechaincompress=threshold=0.015:ratio=12:attack=12:release=420:makeup=1"
+# Measured on the real tracks (YungBrooke, about -11 LUFS): -10 dB and ratio 3 leave the music about 17 dB
+# under the voice while speaking (audible, never masking) and let it swell back in pauses.
+DUCK = "sidechaincompress=threshold=0.03:ratio=3:attack=20:release=600:makeup=1"
 
 
 class MixError(RuntimeError):
@@ -85,7 +87,7 @@ def mix(
     duration_s: float,
     out: Path,
     *,
-    music_gain_db: float = -17.0,
+    music_gain_db: float = -10.0,
 ) -> Path:
     """Render a 48 kHz stereo WAV of the finished soundtrack."""
     graph = build_filter(sfx, footage, duration_s, music_gain_db=music_gain_db)

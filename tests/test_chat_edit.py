@@ -158,3 +158,22 @@ def test_one_request_is_one_undo_and_one_redo() -> None:
     assert [s.id for s in replayed.story] == [ids[0], ids[2]]
     assert (replayed.voice_speed, replayed.captions) == (1.3, False)
     assert len(replayed.history) == len(after.history)
+
+
+def test_the_model_can_propose_a_hook_and_retake_restructure() -> None:
+    from pyro_studio.creative.chat_edit import RESTRUCTURE_REQUEST, Proposal, suggest_restructure
+    from tests.helpers import make_project
+
+    seen: list[str] = []
+
+    class Stub:
+        def complete(self, task, messages, schema):  # type: ignore[no-untyped-def]
+            seen.append(messages[1]["content"])
+
+            class A:
+                value = Proposal(explanation="the second sentence is stronger", actions=[])
+
+            return A()
+
+    proposal = suggest_restructure(Stub(), make_project())  # type: ignore[arg-type]
+    assert proposal.explanation and RESTRUCTURE_REQUEST in seen[0]

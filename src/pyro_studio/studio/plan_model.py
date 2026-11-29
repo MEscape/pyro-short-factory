@@ -78,6 +78,20 @@ class PlanEditor:
     def show(self, shot_id: str, kind: str, query: str = "", label: str = "", asset_id: str | None = None) -> None:
         self.edit(plan_ops.AssignAsset(shot_id=shot_id, visual=Visual(kind=kind, query=query or None, label=label, asset_id=asset_id)))  # type: ignore[arg-type]
 
+    def move_cut(self, shot_id: str, at_s: float) -> None:
+        self.edit(plan_ops.MoveCut(shot_id=shot_id, at_s=at_s))
+
+    def add_effect(self, shot_id: str, kind: str, strength: float = 0.6) -> None:
+        from pyro_studio.director.plan import Effect
+
+        self.edit(plan_ops.AddVfx(shot_id=shot_id, effect=Effect(kind=kind, strength=strength)))  # type: ignore[arg-type]
+
+    def set_render_settings(self, **patch: object) -> None:
+        self.edit(ops.SetRenderSettings(patch=patch))
+
+    def render_settings(self):  # type: ignore[no-untyped-def]
+        return self.model._current().render_settings
+
     def set_transition(self, shot_id: str, transition: str, length_s: float = 0.16) -> None:
         self.edit(plan_ops.ChangeTransition(shot_id=shot_id, transition=transition, length_s=length_s))  # type: ignore[arg-type]
 

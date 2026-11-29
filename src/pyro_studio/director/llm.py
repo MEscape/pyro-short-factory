@@ -19,6 +19,7 @@ from pyro_studio.creative.planner import Token
 from pyro_studio.director.plan import (
     CAMERA_ZOOM,
     DirectorPlan,
+    Effect,
     GraphicSpec,
     Shot,
     Transition,
@@ -63,6 +64,7 @@ Rules:
 - Show products and retailers only when they are named in that stretch. Think about what does NOT belong: no generic filler, no clip about something else, no logo of a retailer nobody mentioned. List what you deliberately leave out in "avoid".
 - Graphics may only contain words and numbers that were SPOKEN (copy them), never invented facts, prices or specs. Skins: {json.dumps(SKINS_FOR_LLM)}.
 - Targets the review will check: at least 4 different transition kinds, at least 25 % of the time real footage (stock_video, product_video), the speaker at most 35 %, never two headlines at the same position in a shot, no more than 3 graphics per shot, a price tag only together with the product it belongs to.
+- Effects (VFX, optional, at most 2 per shot, tasteful): glow (product cards), light_leak, grain, and blur_region or mosaic ONLY for something that must not be recognisable (a face of a bystander, a licence plate) with box [x, y, w, h] as fractions and track true when it moves. Put them in the shot's "effects" list.
 - Camera: {sorted(CAMERA_ZOOM)}; transition into a shot: cut (most), {", ".join(TRANSITIONS)}; give a transition only where it feels motivated (a change of subject, a hit).
 - music_mood: one of sleepless, atmospheric, driving, hype, chill, epic.
 Be compact: "reason" and "intent" at most 10 words each, no empty graphic fields, omit fields that keep their default. Answer with JSON only: {{"concept": str, "music_mood": str, "avoid": [str], "shots": [{{"first": word index, "last": word index, "visual": {{"kind": ..., "label": str, "query": str}}, "camera": str, "transition": str, "graphics": [{{"skin": str, "text": str, "value": number|null, "price": str, "position": str, "target": str, "angle": number, "at": seconds after shot start, "dur": seconds}}], "intent": str, "reason": str}}]}}"""
@@ -95,6 +97,7 @@ class _Shot(BaseModel):
     camera: str = "static"
     transition: str = "cut"
     graphics: list[_Graphic] = Field(default_factory=list)
+    effects: list[dict[str, Any]] = Field(default_factory=list)  # VFX: kind, box, track, strength
     intent: str = ""
     reason: str = ""
 
@@ -212,6 +215,12 @@ def build_plan(
             at = min(max(g.at, 0.0), max(end - start - 0.3, 0.0))
             graphics.append(GraphicSpec(skin=g.skin, at_s=round(at, 3), duration_s=round(max(0.3, min(g.dur, end - start - at)), 3), content=content, stage=stage,
                                         sfx={"mesc_headline": "pop", "price_swing": "shine", "mesc_number": "tick", "mesc_arrow": "pop"}.get(g.skin)))  # fmt: skip
+        effects = []
+        for e in s.effects[:2]:
+            try:
+                effects.append(Effect(kind=e.get("kind", ""), box=tuple(e.get("box", (0.3, 0.3, 0.4, 0.2))), track=bool(e.get("track", False)), strength=float(e.get("strength", 0.5))))
+            except (ValueError, TypeError):
+                notes.append(f"shot {k}: effect {e!r} dropped")
         seen_y: set[int] = set()
         for g in graphics:
             y = g.content.get("y")
@@ -226,7 +235,7 @@ def build_plan(
         camera = s.camera if s.camera in CAMERA_ZOOM else "static"
         shots.append(Shot(id=f"s{k:02d}", start_s=round(start, 3), end_s=round(end, 3), visual=Visual(kind=kind, asset_id=asset_id, query=s.visual.query or None, label=label),  # type: ignore[arg-type]
                           camera=camera, transition_in=trans if k else "cut", transition_s={"flash": 0.14, "zoom": 0.22, "pixel": 0.2}.get(trans, 0.16) if trans != "cut" and k else 0.0,  # type: ignore[arg-type]
-                          graphics=graphics, intent=s.intent, reason=s.reason))  # fmt: skip
+                          graphics=graphics, effects=effects, intent=s.intent, reason=s.reason))  # fmt: skip
     plan = DirectorPlan(
         source="llm",
         duration_s=duration_s,
